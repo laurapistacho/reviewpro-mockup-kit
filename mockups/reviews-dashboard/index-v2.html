@@ -38,9 +38,9 @@
     .segments { display: flex; gap: 2px; width: 220px; height: 8px; margin-top: var(--spacing-1); }
     .segments span { flex: 1; }
 
-    /* V2 only (reviewpro-ui-modernise): the AI quota chip keeps the neon tint (the V2 info chip would turn it blue);
+    /* V2 only (reviewpro-ui-modernise): the AI quota chip is the library's AI chip (Chip Neon: ai/background-subtle, ai/border);
        hero numbers in the display font with tabular figures (DE-2337). Page title: theme-v2.css */
-    .insights-title .rp-chip.insights-chip { background: var(--neon-20); border-color: var(--neon-30); color: var(--neon-90); }
+    .insights-title .rp-chip.insights-chip { background: var(--ai-background-subtle); border-color: var(--ai-border); color: var(--text-primary); }
     .summary-donut text:first-of-type { font-family: var(--v2-font-display); font-weight: 500; font-variant-numeric: tabular-nums; }
     /* V2 accessibility (WCAG 1.4.1): what each donut colour means is written next to it; goals say on track or off track
        in words; the word cloud uses text colours with 4.5:1 and a legend */
