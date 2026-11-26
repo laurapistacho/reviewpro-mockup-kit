@@ -108,11 +108,74 @@
     .site-main .rp-default-button { border-color: #D5ECFF; background: #fff; }
     .site-main .rp-default-button:hover { border-color: var(--site-blue); }
     @media (max-width: 979px) { .site-nav { width: 200px; } .site-steps, .site-two { grid-template-columns: minmax(0, 1fr); } }
+    /* The Presentation Designer kit site, rule for rule (26 Nov 2026): Day Sans text, a white page, flat day-blue cards,
+       the same menu, headings, code, buttons and tables. Only the website: the kit pages in the frames keep Noto Sans */
+    body { --font-family: "Shiji Day Sans", system-ui, sans-serif; font: 16px/1.6 "Shiji Day Sans", system-ui, sans-serif; color: #172554; background: #FFFFFF; }
+    .site-main { background: #FFFFFF; }
+    /* menu */
+    .site-nav { width: 260px; padding: 32px 20px; background: radial-gradient(55% 75% at 92% 0%, rgba(59, 130, 246, 0.32) 0%, rgba(59, 130, 246, 0) 100%), linear-gradient(#172554, #172554); }
+    .site-logo { gap: 12px; padding: 0 0 28px 8px; }
+    .site-logo span { font: 500 12px "Noto Sans", sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: #D5ECFF; }
+    .site-nav .rp-side-bar-panel-list { display: flex; flex-direction: column; gap: 2px; padding: 0; }
+    .site-nav .rp-side-bar-panel-item { height: auto; padding: 10px 14px; border: 0; border-left: 3px solid transparent; border-radius: 0 10px 10px 0; color: #EEF1FF; font: 500 15px "Shiji Day Sans", sans-serif; line-height: normal; }
+    .site-nav .rp-side-bar-panel-item:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+    .site-nav .rp-side-bar-panel-item-active, .site-nav .rp-side-bar-panel-item-active:hover { background: rgba(255, 255, 255, 0.1); border-left-color: #0AFFAB; color: #fff; font-weight: 500; }
+    .site-nav .rp-side-bar-panel-item-active::before { display: none; }
+    .site-nav-footer { padding: 0 8px; color: #D5ECFF; font-size: 12px; line-height: 1.5; }
+    .site-nav-footer .rp-link, .site-nav-footer a { color: #0AFFAB; font-weight: 400; text-decoration: underline; text-underline-offset: 2px; }
+    /* page */
+    .site-content { max-width: 980px; padding: 56px 56px 96px; }
+    .site-content h1 { margin-bottom: 16px; font: 900 52px/1.1 "Shiji Night Serif", Georgia, serif; letter-spacing: -0.01em; color: #172554; }
+    .site-content h2:not(.rp-tile-title-label) { margin: 44px 0 14px; font: 700 22px/1.3 "Shiji Day Sans", sans-serif; color: #172554; }
+    .site-content h3:not(.rp-tile-title-label) { margin-bottom: 10px; font: 700 18px/1.3 "Shiji Day Sans", sans-serif; }
+    .site-content p, .site-content li { color: #172554; font-size: 16px; line-height: 1.6; }
+    .site-content p + p { margin-top: 12px; }
+    .site-content ul { margin-top: 8px; padding-left: 22px; }
+    .site-content li + li { margin-top: 6px; }
+    .site-content ul + p, .site-content table + p { margin-top: 16px; }
+    .site-lead { max-width: 780px; color: rgba(23, 37, 84, 0.78) !important; font-size: 19px !important; line-height: 1.6 !important; }
+    .site-content code { padding: 1px 6px; border-radius: 6px; background: #E8F5FF; color: #172554; font: 13px ui-monospace, Menlo, monospace; }
+    .site-content a.rp-link, .site-content .rp-link { color: #0030FF; font-weight: inherit; text-decoration: underline; text-underline-offset: 2px; }
+    .site-content .rp-text-secondary { color: rgba(23, 37, 84, 0.72); }
+    /* cards: flat day-blue, as the Presentation Designer site; their titles sit on one line with their icon */
+    .site-content .rp-tile, .site-content .site-step { padding: 20px; border: 1px solid #D5ECFF !important; border-radius: 16px; background: #F1F9FF !important; box-shadow: none !important; }
+    .site-content .rp-tile-title { align-items: center; gap: 10px; min-height: 0; margin: 0 0 10px; }
+    .site-content .rp-tile-title > .rp-icon { width: 24px; height: 24px; }
+    .site-content .rp-tile-title-label { margin: 0; color: #172554; font: 700 18px/1.3 "Shiji Day Sans", sans-serif; letter-spacing: 0; }
+    .site-content .rp-tile-content { margin: 0; padding: 0; }
+    .site-content .rp-tile p, .site-content .rp-tile li, .site-content .v2-cards .rp-tile-content p { font-size: 15px; line-height: 1.6; }
+    .site-content .rp-tile ul { margin-top: 0; }
+    .site-two { gap: 16px; }
+    .v2-cards { gap: 16px; }
+    /* quick start */
+    .site-steps { gap: 16px; }
+    .site-step { gap: 0; }
+    .site-step-num { width: 30px; height: 30px; margin-bottom: 10px; background: #172554; color: #0AFFAB; font: 700 14px "Noto Sans", sans-serif; }
+    .site-step strong { display: block; margin-bottom: 4px; color: #172554; font: 700 18px/1.3 "Shiji Day Sans", sans-serif; }
+    .site-step .rp-text-secondary { color: #172554; font-size: 15px; line-height: 1.6; }
+    /* buttons: pills */
+    .site-content .rp-main-button, .site-content .rp-default-button { height: auto; padding: 12px 26px; border-radius: 999px; font: 700 15px/1.6 "Shiji Day Sans", sans-serif; letter-spacing: 0; }
+    .site-content .rp-main-button { background: #0030FF; border-color: #0030FF; color: #fff; }
+    .site-content .rp-main-button:hover { background: #1E3A8A; border-color: #1E3A8A; }
+    .site-content .rp-default-button { border: 1.5px solid #D5ECFF; background: #fff; color: #172554; }
+    .site-content .rp-default-button:hover { border-color: #0030FF; background: #fff; }
+    .site-download { gap: 12px 16px; margin: 28px 0 4px; }
+    .site-download .rp-text-secondary { font-size: 14px; }
+    .site-content .rp-ghost-button { font-family: "Shiji Day Sans", sans-serif; font-weight: 700; color: #0030FF; }
+    /* pattern cards: white with a day-blue line */
+    .pattern-card { border: 1px solid #D5ECFF; border-radius: 16px; background: #fff; box-shadow: none; }
+    .pattern-card:hover { border-color: #0030FF; box-shadow: none; }
+    .pattern-card, .pattern-name { color: #172554; }
+    .pattern-name { font-weight: 700; }
+    .ds-bar, .site-viewer-bar { border-bottom-color: #D5ECFF; }
+    .ds-bar-title, .site-viewer-title { font-family: "Shiji Day Sans", sans-serif; }
+    @media (max-width: 979px) { .site-nav { width: 220px; } .site-content { padding: 40px 32px 72px; } }
+    @media (max-width: 900px) { body { flex-direction: column; height: auto; overflow: auto; } .site-nav { width: auto; } .site-main { min-height: 80vh; } }
     /* Versions: the table of the Presentation Designer kit site (day-blue lines, the current version marked) */
-    .site-content table.site-versions { width: 100%; margin-top: var(--spacing-2); border-collapse: collapse; background: #fff; border: 1px solid #D5ECFF; font-size: 15px; line-height: 24px; }
-    .site-content table.site-versions th, .site-content table.site-versions td { padding: 12px 16px; border: 1px solid #D5ECFF; vertical-align: top; text-align: left; }
-    .site-content table.site-versions thead th { background: #F1F9FF; color: var(--site-midnight); font-weight: 700; }
-    .site-content table.site-versions td.site-vnum { width: 150px; white-space: nowrap; font-size: 17px; color: var(--site-midnight); }
+    .site-content table.site-versions { width: 100%; margin-top: 14px; border-collapse: collapse; background: #fff; border: 1px solid #D5ECFF; }
+    .site-content table.site-versions th, .site-content table.site-versions td { padding: 12px 16px; border: 1px solid #D5ECFF; vertical-align: top; text-align: left; font-size: 14px; line-height: 1.6; color: #172554; }
+    .site-content table.site-versions thead th { background: #F1F9FF; color: rgba(23, 37, 84, 0.72); font: 700 12px "Noto Sans", sans-serif; letter-spacing: 0.08em; text-transform: uppercase; }
+    .site-content table.site-versions td.site-vnum { width: 150px; white-space: nowrap; font-size: 17px; }
     .site-content table.site-versions td.site-vdate { width: 130px; white-space: nowrap; color: rgba(23, 37, 84, 0.72); }
     .site-badge { margin-left: 6px; padding: 2px 9px; border-radius: 999px; background: #172554; color: #0AFFAB; font: 700 10px "Noto Sans", sans-serif; letter-spacing: 0.1em; text-transform: uppercase; vertical-align: 2px; }
   </style>
@@ -132,7 +195,7 @@
       <li><button type="button" class="rp-side-bar-panel-item" data-site-panel="examples">Examples</button></li>
       <li><button type="button" class="rp-side-bar-panel-item" data-site-panel="versions">Versions</button></li>
     </ul>
-    <p class="site-nav-footer">Reviewpro UI App · @reviewpro/ui-components names · <a class="rp-link" href="https://www.figma.com/design/ubE7R2jeqiwS8BZ4a5vwHw" target="_blank" rel="noopener">Figma UI App file</a><br>Version 5.0 · 26 Nov 2026 · <a class="rp-link" href="#versions" data-site-go="versions">What changed</a></p>
+    <p class="site-nav-footer">Reviewpro UI App · HTML mockups<br>Version 5.0 · 26 Nov 2026<br><a class="rp-link" href="download/kiro-mockup-designer.zip" download>Download the kit</a> · <a class="rp-link" href="#versions" data-site-go="versions">What changed</a><br><a class="rp-link" href="https://www.figma.com/design/ubE7R2jeqiwS8BZ4a5vwHw" target="_blank" rel="noopener">Figma UI App file</a></p>
   </nav>
 
   <main class="site-main">
