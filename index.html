@@ -108,6 +108,13 @@
     .site-main .rp-default-button { border-color: #D5ECFF; background: #fff; }
     .site-main .rp-default-button:hover { border-color: var(--site-blue); }
     @media (max-width: 979px) { .site-nav { width: 200px; } .site-steps, .site-two { grid-template-columns: minmax(0, 1fr); } }
+    /* Versions: the table of the Presentation Designer kit site (day-blue lines, the current version marked) */
+    .site-content table.site-versions { width: 100%; margin-top: var(--spacing-2); border-collapse: collapse; background: #fff; border: 1px solid #D5ECFF; font-size: 15px; line-height: 24px; }
+    .site-content table.site-versions th, .site-content table.site-versions td { padding: 12px 16px; border: 1px solid #D5ECFF; vertical-align: top; text-align: left; }
+    .site-content table.site-versions thead th { background: #F1F9FF; color: var(--site-midnight); font-weight: 700; }
+    .site-content table.site-versions td.site-vnum { width: 150px; white-space: nowrap; font-size: 17px; color: var(--site-midnight); }
+    .site-content table.site-versions td.site-vdate { width: 130px; white-space: nowrap; color: rgba(23, 37, 84, 0.72); }
+    .site-badge { margin-left: 6px; padding: 2px 9px; border-radius: 999px; background: #172554; color: #0AFFAB; font: 700 10px "Noto Sans", sans-serif; letter-spacing: 0.1em; text-transform: uppercase; vertical-align: 2px; }
   </style>
 </head>
 <body>
@@ -123,8 +130,9 @@
       <li><button type="button" class="rp-side-bar-panel-item" data-site-panel="modernised">Modernised (V2)</button></li>
       <li><button type="button" class="rp-side-bar-panel-item" data-site-panel="patterns">Pattern Pages</button></li>
       <li><button type="button" class="rp-side-bar-panel-item" data-site-panel="examples">Examples</button></li>
+      <li><button type="button" class="rp-side-bar-panel-item" data-site-panel="versions">Versions</button></li>
     </ul>
-    <p class="site-nav-footer">Reviewpro UI App · @reviewpro/ui-components names · <a class="rp-link" href="https://www.figma.com/design/ubE7R2jeqiwS8BZ4a5vwHw" target="_blank" rel="noopener">Figma UI App file</a></p>
+    <p class="site-nav-footer">Reviewpro UI App · @reviewpro/ui-components names · <a class="rp-link" href="https://www.figma.com/design/ubE7R2jeqiwS8BZ4a5vwHw" target="_blank" rel="noopener">Figma UI App file</a><br>Version 5.0 · 26 Nov 2026 · <a class="rp-link" href="#versions" data-site-go="versions">What changed</a></p>
   </nav>
 
   <main class="site-main">
@@ -226,15 +234,15 @@
     <section class="site-panel" id="panel-modernised" aria-labelledby="v2-title">
       <div class="site-content">
         <h1 class="rp-text-h4" id="v2-title">Modernised (V2)</h1>
-        <p class="site-lead">A design concept for a modernised Reviewpro UI: the Shiji brand colours, softer cards, calmer charts, a dark mode, restrained motion and full accessibility. It is shown next to the current UI so the two can be compared screen by screen.</p>
+        <p class="site-lead">A design concept for a modernised Reviewpro UI, built on the UI App library: its colours, corners and shadows, calmer charts, a dark mode, restrained motion and full accessibility. It is shown next to the current UI so the two can be compared screen by screen.</p>
         <div class="rp-alert rp-alert-warning" role="note" style="margin-top: var(--spacing-3)"><span class="rp-icon rp-icon-warning"></span><div class="rp-alert-content"><strong>For the Design team.</strong> V2 is an idea and a concept, not the UI App library and not a decision to build. If you are not in Design, build and specify from the Current UI, and read V2 screens as proposals. Every V2 page shows a <strong>Concept</strong> tag in the switch at the bottom.</div></div>
         <h2 class="rp-text-h6">What It Changes</h2>
         <div class="v2-cards">
-          <section class="rp-tile"><div class="rp-tile-title"><div class="rp-tile-title-text"><h3 class="rp-tile-title-label">Brand and Colour</h3></div></div><div class="rp-tile-content"><p>Reviewpro Blue for actions, Midnight text, tints by opacity, no gradients. Energetic Green only for the AI call to action.</p></div></section>
-          <section class="rp-tile"><div class="rp-tile-title"><div class="rp-tile-title-text"><h3 class="rp-tile-title-label">Shape and Type</h3></div></div><div class="rp-tile-content"><p>Cards with 16px corners and soft shadows, buttons with 10px corners. Shiji Day Sans only for the page title and hero numbers.</p></div></section>
+          <section class="rp-tile"><div class="rp-tile-title"><div class="rp-tile-title-text"><h3 class="rp-tile-title-label">Library Colours</h3></div></div><div class="rp-tile-content"><p>Every colour is a UI App library token, with its Figma name, in Light and Dark. Hover and selected are layers over the element's own colour. No gradients; Energetic Green only for AI.</p></div></section>
+          <section class="rp-tile"><div class="rp-tile-title"><div class="rp-tile-title-text"><h3 class="rp-tile-title-label">Shape and Type</h3></div></div><div class="rp-tile-content"><p>The library's corners: 16px cards with a soft shadow, 8px buttons, 6px fields. Shiji Day Sans only for the page title and hero numbers.</p></div></section>
           <section class="rp-tile"><div class="rp-tile-title"><div class="rp-tile-title-text"><h3 class="rp-tile-title-label">Navigation</h3></div></div><div class="rp-tile-content"><p>The top bar colour still tells establishment from account view, in Light and Dark. Softer side bar with a hover response.</p></div></section>
-          <section class="rp-tile"><div class="rp-tile-title"><div class="rp-tile-title-text"><h3 class="rp-tile-title-label">Charts and Motion</h3></div></div><div class="rp-tile-content"><p>Thicker lines, legends with values, an accessible palette. Charts draw once; buttons and menus respond, nothing loops.</p></div></section>
-          <section class="rp-tile"><div class="rp-tile-title"><div class="rp-tile-title-text"><h3 class="rp-tile-title-label">Dark Mode</h3></div></div><div class="rp-tile-content"><p>Neutral greys with a calm blue accent and softened status colours. Every V2 screen works in both themes.</p></div></section>
+          <section class="rp-tile"><div class="rp-tile-title"><div class="rp-tile-title-text"><h3 class="rp-tile-title-label">Charts and Motion</h3></div></div><div class="rp-tile-content"><p>Thicker lines, legends with values, the library's chart colours. Charts draw once and the Perkins pictograms play once; buttons and menus respond, nothing loops.</p></div></section>
+          <section class="rp-tile"><div class="rp-tile-title"><div class="rp-tile-title-text"><h3 class="rp-tile-title-label">Dark Mode</h3></div></div><div class="rp-tile-content"><p>The library's dark mode: neutral greys, light blue accents and softer status colours. Every V2 screen works in both themes.</p></div></section>
           <section class="rp-tile"><div class="rp-tile-title"><div class="rp-tile-title-text"><h3 class="rp-tile-title-label">Accessibility</h3></div></div><div class="rp-tile-content"><p>WCAG 2.2 AA, the level of EN 301 549 v4.1.1: contrast, one visible focus ring, full keyboard use, nothing told by colour alone, 400% zoom.</p></div></section>
         </div>
         <h2 class="rp-text-h6">How to See It</h2>
@@ -254,7 +262,7 @@
         </ul>
         <p class="rp-text-secondary">Confluence pages need a Shiji sign-in.</p>
         <h2 class="rp-text-h6">V2 and the KTW Decisions</h2>
-        <p>V2 was designed before the KTW workshop decisions were applied, and some of them differ: the action blue, fully round buttons, the page background, cards without shadow and rectangular labels. For now these differences are documented in the Confluence plan (Part 0, decisions to take) and V2 stays as it is.</p>        <div class="site-actions">
+        <p>V2 was designed before the KTW workshop decisions were applied. Since 26 November 2026 it takes its colours, corners and shadows from the UI App library (the new Reviewpro colour tokens, in review). The Confluence plan (Part 0, decisions to take) still describes V2 as it was before that date, with its differences from the KTW decisions.</p>        <div class="site-actions">
           <button type="button" class="rp-main-button" id="openV2System"><span>Open the V2 Design System</span></button>
           <a class="rp-default-button" href="mockups/reviews-dashboard/index-v2.html" data-site-viewer="mockups/reviews-dashboard/index-v2.html" data-site-title="Reviews dashboard (V2 concept)" data-site-from="modernised"><span>Open the Reviews dashboard in V2</span></a>
         </div>
@@ -333,6 +341,55 @@
           <a class="pattern-card" href="mockups/example-review-alerts/index.html" data-site-viewer="mockups/example-review-alerts/index.html" data-site-title="Review alerts"><span class="pattern-num">EX</span><span class="pattern-name">Review alerts (list, create dialog, linked inbox)</span></a>
           <a class="pattern-card" href="mockups/reviews-dashboard/index.html" data-site-viewer="mockups/reviews-dashboard/index.html" data-site-title="Reviews dashboard"><span class="pattern-num">V2</span><span class="pattern-name">Reviews dashboard: current UI and Modernised (switch at the bottom, light and dark)</span></a>
         </div>
+      </div>
+    </section>
+
+    <!-- ══ Versions ══ -->
+    <section class="site-panel" id="panel-versions" aria-labelledby="versions-title">
+      <div class="site-content">
+        <h1 class="rp-text-h4" id="versions-title">Versions</h1>
+        <p class="site-lead">5 versions so far. The kit is at version <strong>5.0</strong>, updated on 26 Nov 2026. Download it again from <strong>Install</strong> when a new version comes out, and move your <code>mockups/</code> folder into the new kit.</p>
+        <div class="site-two" style="margin-top: var(--spacing-3)">
+          <section class="rp-tile">
+            <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-tile-title-label">Maintainer</h2></div></div>
+            <div class="rp-tile-content"><p><strong>Laura Casas</strong> (Design) is the only maintainer of the kit right now. Changes to the kit, its design system and this website go through her.</p></div>
+          </section>
+          <section class="rp-tile">
+            <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-tile-title-label">Requests for components and patterns</h2></div></div>
+            <div class="rp-tile-content"><p>Need a component, a page pattern or a rule the kit does not have yet? Write to Laura Casas on Teams: say what the screen is for, and send a screenshot or a Figma link if you have one. She takes every request into account for the next versions.</p></div>
+          </section>
+        </div>
+        <h2 class="rp-text-h6">What Changed</h2>
+        <table class="site-versions">
+          <thead><tr><th scope="col">Version</th><th scope="col">Date</th><th scope="col">What changed</th></tr></thead>
+          <tbody>
+            <tr><td class="site-vnum" rowspan="6"><strong>5.0</strong> <span class="site-badge">Current</span></td><td class="site-vdate" rowspan="6">26 Nov 2026</td><td>Modernised (V2) is built on the UI App library: every colour, corner, surface and shadow comes from the library's tokens, in Light and Dark, with their Figma names (<code>text/primary</code> is <code>--text-primary</code>).</td></tr>
+            <tr><td>V2 components look like the library's: 8 px buttons, 6 px fields, 16 px tiles with a soft shadow, the switch without an outline, the library chips, tabs on a stronger divider, menus with 8 px highlights, square alerts.</td></tr>
+            <tr><td>V2 dark mode is the library's: a #111111 page, #262626 cards, light blue accents and softer status colours.</td></tr>
+            <tr><td>The Perkins pictograms of empty and error states (Not found, No data, Failed, Time out and six more) move on V2 pages: they play once and are still within 5 seconds. With reduced motion they don't move.</td></tr>
+            <tr><td>The V2 rules (<a class="rp-link" href="design-system/v2/README.md">design-system/v2/README.md</a>) are rewritten for the library. The chart animations are unchanged.</td></tr>
+            <tr><td>Reviews dashboard (V2): the AI quota chip is the library's AI chip.</td></tr>
+            <tr><td class="site-vnum" rowspan="4"><strong>4.0</strong></td><td class="site-vdate" rowspan="4">18 Nov 2026</td><td>Tables: seven new page patterns (10 to 16): analysis, accordion, hybrid, index, index navigation, editable and operations tables, with densities, header filters and searchers, child pagination, Sort by, a bulk bar and footer counts. The table documentation is rewritten around type, construction and density.</td></tr>
+            <tr><td>Rules from the design review of the table patterns: every value column sorts, a searchable or filterable column doesn't; the header search opens from the whole cell and searches only its column; 16 px under an open row; rows open through their name link; no tile title that repeats the page title. The checker warns about each one.</td></tr>
+            <tr><td>Sample data from Kafka's <em>The Metamorphosis</em>: Gregor Samsa is the signed-in user, and filler text quotes David Wyllie's translation.</td></tr>
+            <tr><td>A <a class="rp-link" href="design-system/foundation/ux-glossary.md">UX glossary</a>: one verb for each action and one noun for each thing, used by the writing rules.</td></tr>
+            <tr><td class="site-vnum" rowspan="6"><strong>3.0</strong></td><td class="site-vdate" rowspan="6">18 Nov 2026</td><td>The Modernised (V2) rules written down and numbered (V2-1 to V2-22), with the rejected ideas and a review log. The Modernise skill works step by step, so every designer gets the same result.</td></tr>
+            <tr><td>Accessibility: <code>a11y-check.py</code> checks WCAG 2.2 AA in Chrome with real keyboard presses, in Light and Dark. V2 pages meet it: one visible focus ring, 3:1 field outlines, a skip link, pages that reflow at 320 px.</td></tr>
+            <tr><td>The checker also checks the V2 rules and the page header (its divider, one primary page action). A new PageHeader component; the dashboard pattern follows the production dashboard.</td></tr>
+            <tr><td>Keyboard: popovers take the focus, tooltips show on keyboard focus too, and required fields say so.</td></tr>
+            <tr><td>The website: Current UI and Modernised V2 side by side in the Design System, a Modernised (V2) page, links to Confluence and Figma, the Shiji look. Install explains the hidden <code>.kiro</code> folder and opening the kit as its own folder.</td></tr>
+            <tr><td>Reviews dashboard: rounded GRI impact bars.</td></tr>
+            <tr><td class="site-vnum" rowspan="5"><strong>2.0</strong></td><td class="site-vdate" rowspan="5">17 Nov 2026</td><td>Checked against the Figma UI App library: 63 pixel checks, with the component fixes they found. One kit: it takes over from the older mockup-kit, with its table values and its pixel-check method.</td></tr>
+            <tr><td>The navigation of the Figma Navigation page (top bar, side bar, section panels, top bar menus) with the product's behaviour and labels. Fields without a fill and 32 px icons, like the product. Icons from the Figma Pictograms and Icons library (574 of 672).</td></tr>
+            <tr><td>New components: Slider, Uploader, Timeline, the AI disclaimer, Neon and Topic chips and the MainButton accent variants. A tool that turns a Figma frame into a kit outline.</td></tr>
+            <tr><td>A new skill, <code>reviewpro-ui-modernise</code>: a Modernised (V2) copy of a finished mockup, with a switch to compare it with the current UI.</td></tr>
+            <tr><td>The Reviews dashboard rebuilt from the product code (AI disclaimer, quota chip, Generate Insights), in both versions.</td></tr>
+            <tr><td class="site-vnum" rowspan="4"><strong>1.0</strong></td><td class="site-vdate" rowspan="4">17 Nov 2026</td><td>First version: the Reviewpro version of the Daylight team's Kiro Mockup Designer. Describe a screen, or drop in a screenshot, and Kiro builds an interactive HTML mockup.</td></tr>
+            <tr><td>The design system: one CSS file, one JS file and the Reviewpro icons, with class names that match <code>@reviewpro/ui-components</code>.</td></tr>
+            <tr><td>Page patterns to start from, Tweak mode to change a mockup in the browser, and a checker that catches invented components and dead buttons.</td></tr>
+            <tr><td>The kit's website and download.</td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
