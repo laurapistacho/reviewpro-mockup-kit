@@ -773,7 +773,7 @@
   function showTip(el) {
     var msg = el.getAttribute('data-rp-tooltip');
     if (!msg || (el.classList.contains('rp-side-bar-item') && closest(el, '.rp-side-bar-expanded'))) return;
-    if (!tip) { tip = doc.createElement('div'); tip.className = 'rp-tooltip'; tip.setAttribute('role', 'tooltip'); tip.setAttribute('data-dl-runtime', ''); doc.body.appendChild(tip); }
+    if (!tip) { tip = doc.createElement('div'); tip.className = 'rp-tooltip'; tip.setAttribute('role', 'tooltip'); tip.setAttribute('data-dl-runtime', ''); tip.setAttribute('data-h2d-ignore', 'true'); doc.body.appendChild(tip); }
     tip.textContent = msg;
     tip.hidden = false;
     tipFor = el;
@@ -1458,6 +1458,108 @@
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init); else init();
 })();
 
+/* ═══ MOVABLE KIT TOOLS ═══ */
+/* rpKitMove(el, handle, key, o): the kit's floating tools (version switch, Edit button, Tweak toolbar) move out of the
+   way like a call toolbar. Drag the handle (a selector inside el) to move el; a click on it (or Enter) sends el to the
+   other edge, top or bottom, which is the way to move it without dragging; arrow keys on it nudge el (Shift: bigger
+   steps). The spot is saved per browser under `key` as a share of the free room (0 = left or top edge, 1 = right or
+   bottom edge), so el stays at the same edge in any window and when its width changes. Until it is moved, el keeps
+   the default spot of its own CSS. Options: placed / dragging (classes for those states), narrow (a media query where
+   el keeps its default spot and cannot move), onMove (called after each move by the user), dodge (step aside when
+   keyboard focus lands on something el covers). */
+(function () {
+  var EDGE = 8;
+  window.rpKitMove = function (el, handle, key, o) {
+    o = o || {};
+    var narrow = o.narrow ? window.matchMedia(o.narrow) : null, drag = null, dragged = false;
+    function isNarrow() { return !!(narrow && narrow.matches); }
+    function onHandle(e) { return !!(e.target && e.target.closest && e.target.closest(handle)); }
+    function room() { return [Math.max(0, window.innerWidth - el.offsetWidth - 2 * EDGE), Math.max(0, window.innerHeight - el.offsetHeight - 2 * EDGE)]; }
+    function placeAt(fx, fy) {
+      var r = room();
+      fx = Math.min(Math.max(fx, 0), 1); fy = Math.min(Math.max(fy, 0), 1);
+      if (o.placed) el.classList.add(o.placed);
+      el.style.left = Math.round(EDGE + fx * r[0]) + 'px'; el.style.top = Math.round(EDGE + fy * r[1]) + 'px';
+      el.style.right = 'auto'; el.style.bottom = 'auto'; el.style.transform = 'none';
+      return [fx, fy];
+    }
+    function moveTo(left, top) { var r = room(); return placeAt(r[0] ? (left - EDGE) / r[0] : 0, r[1] ? (top - EDGE) / r[1] : 0); }
+    function keep(f) {
+      try { localStorage.setItem(key, JSON.stringify({ x: f[0], y: f[1] })); } catch (err) { /* storage off */ }
+      if (o.onMove) o.onMove();
+    }
+    function restore() {
+      if (drag || !el.offsetWidth) return; /* hidden or not in the page: its size is unknown, it is placed when it shows */
+      var s = null;
+      try { s = JSON.parse(localStorage.getItem(key)); } catch (err) { /* storage off */ }
+      if (s && isFinite(s.x) && isFinite(s.y) && !isNarrow()) { placeAt(s.x, s.y); return; }
+      if (o.placed) el.classList.remove(o.placed);
+      el.style.left = el.style.top = el.style.right = el.style.bottom = el.style.transform = '';
+    }
+    el.addEventListener('pointerdown', function (e) {
+      if (!onHandle(e) || e.button !== 0 || isNarrow()) return;
+      var r = el.getBoundingClientRect();
+      drag = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top, x: e.clientX, y: e.clientY, moved: false };
+      dragged = false;
+      try { e.target.closest(handle).setPointerCapture(e.pointerId); } catch (err) { /* not an active pointer */ }
+      e.preventDefault();
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.moved && Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) < 4) return;
+      if (!drag.moved && o.dragging) el.classList.add(o.dragging);
+      drag.moved = true;
+      drag.f = moveTo(e.clientX - drag.dx, e.clientY - drag.dy);
+    });
+    function drop(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var d = drag; drag = null;
+      if (o.dragging) el.classList.remove(o.dragging);
+      if (d.moved) { dragged = true; setTimeout(function () { dragged = false; }, 0); keep(d.f); }
+    }
+    el.addEventListener('pointerup', drop);
+    el.addEventListener('pointercancel', drop);
+    el.addEventListener('lostpointercapture', drop);
+    el.addEventListener('click', function (e) {
+      if (!onHandle(e)) return;
+      if (dragged) { dragged = false; return; } /* the click that ends a drag */
+      var r = el.getBoundingClientRect(), f = moveTo(r.left, r.top);
+      keep(placeAt(f[0], r.top + r.height / 2 < window.innerHeight / 2 ? 1 : 0));
+    });
+    el.addEventListener('keydown', function (e) {
+      if (!onHandle(e) || isNarrow()) return;
+      var step = e.shiftKey ? 64 : 16, d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      var r = el.getBoundingClientRect();
+      keep(moveTo(r.left + d[0], r.top + d[1]));
+    });
+    /* o.dodge: when keyboard focus lands on a page control that el covers, el steps to the other edge, so it never hides
+       the focused control (WCAG 2.4.11). Not saved: the user's spot comes back on the next load. Checked again after
+       the browser has scrolled the control into view. */
+    function dodge(t) {
+      if (drag || !t.isConnected || !el.offsetWidth) return;
+      try { if (!t.matches(':focus-visible')) return; } catch (err) { /* no :focus-visible: always */ }
+      var a = t.getBoundingClientRect(), r = el.getBoundingClientRect();
+      function cover(top) { return Math.max(0, Math.min(a.right, r.right) - Math.max(a.left, r.left)) * Math.max(0, Math.min(a.bottom, top + r.height) - Math.max(a.top, top)); }
+      var now = cover(r.top);
+      if (!now) return;
+      var rm = room(), fy = r.top + r.height / 2 < window.innerHeight / 2 ? 1 : 0;
+      if (cover(EDGE + fy * rm[1]) < now) placeAt(rm[0] ? (r.left - EDGE) / rm[0] : 0, fy);
+    }
+    if (o.dodge) document.addEventListener('focusin', function (e) {
+      var t = e.target;
+      if (!t || !t.getBoundingClientRect || el.contains(t) || (e.composedPath && e.composedPath()[0] !== t)) return; /* not inside a shadow root (the Tweak UI) */
+      dodge(t);
+      requestAnimationFrame(function () { if (document.activeElement === t) dodge(t); });
+    }, true);
+    restore();
+    window.addEventListener('resize', restore);
+    if (window.ResizeObserver) new ResizeObserver(function () { restore(); }).observe(el); /* shown again, fonts, a wider label */
+    return { restore: restore };
+  };
+})();
+
 /* ═══ TWEAK MODE (loader) ═══ */
 /* The Edit button (bottom left, on pages opened from this computer), #edit in the URL or
    Alt+Shift+E opens the visual editor (Tweak mode; #tweak and Alt+Shift+T still work). It lives in ONE place, the kit
@@ -1499,18 +1601,30 @@
   var framed = false; try { framed = window.top !== window; } catch (e) { framed = true; }
   function editButton() {
     if (!local || framed || document.getElementById('dlEditButton')) return;
-    var b = document.createElement('button');
-    b.id = 'dlEditButton'; b.type = 'button'; b.setAttribute('data-dl-runtime', '');
-    b.title = 'Edit this page: change layout, spacing, text and components, comment for Kiro (Alt+Shift+E)';
-    b.innerHTML = '<span class="rp-icon rp-icon-size-16 rp-icon-edit" style="color:inherit"></span>Edit';
-    b.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:1650;display:flex;align-items:center;gap:6px;height:28px;padding:0 12px;border:1px solid var(--neutral-30);border-radius:14px;background:var(--background-paper);color:var(--text-primary);font:600 12px var(--font-family);box-shadow:0 2px 8px rgba(0,0,0,.12);cursor:pointer;opacity:.75';
-    b.onmouseenter = function() { b.style.opacity = '1'; }; b.onmouseleave = function() { b.style.opacity = '.75'; };
-    b.onclick = function(e) { e.stopPropagation(); load(); };
-    document.body.appendChild(b);
+    /* a pill with two buttons: Edit, and the handle on its right that moves the pill (rpKitMove) */
+    var w = document.createElement('div');
+    w.id = 'dlEditButton'; w.setAttribute('data-dl-runtime', ''); w.setAttribute('data-h2d-ignore', 'true');
+    w.setAttribute('role', 'group'); w.setAttribute('aria-label', 'Edit this page');
+    w.innerHTML = '<button type="button" class="dl-edit-go" title="Edit this page: change layout, spacing, text and components, comment for Kiro (Alt+Shift+E)">' +
+      '<span class="rp-icon rp-icon-size-16 rp-icon-edit" style="color:inherit" aria-hidden="true"></span>Edit</button>' +
+      '<button type="button" class="dl-edit-move" data-kit-move aria-label="Move the Edit button" title="Drag to move it. Click to send it to the other edge. Arrow keys move it too.">' +
+      '<span class="rp-icon rp-icon-size-16 rp-icon-drag-handle" style="color:inherit" aria-hidden="true"></span></button>';
+    w.querySelector('.dl-edit-go').onclick = function(e) { e.stopPropagation(); load(); };
+    document.body.appendChild(w);
     var st = document.createElement('style'); st.setAttribute('data-dl-runtime', '');
-    /* above the items pinned to the bottom of the rail (rp-side-bar-spacer), and above a snackbar */
-    st.textContent = '@media print { #dlEditButton { display: none !important } } html.dl-tweaking #dlEditButton, html:has(#dl-tweak-host) #dlEditButton { display: none !important } body:has(.rp-side-bar-spacer, .rp-side-bar-knowledge-hub) #dlEditButton { bottom: 64px !important } body:has(.rp-snackbar) #dlEditButton { bottom: 88px !important }';
+    /* bottom left by default, above the items pinned to the bottom of the rail (rp-side-bar-spacer) and above a snackbar;
+       once moved, rpKitMove sets its spot */
+    st.textContent = '#dlEditButton { position: fixed; left: 16px; bottom: 16px; z-index: 1650; display: flex; align-items: center; box-sizing: border-box; height: 28px; padding: 0 1px 0 0; border: 1px solid var(--neutral-30); border-radius: 14px; background: var(--background-paper); color: var(--text-primary); font: 600 12px var(--font-family); box-shadow: 0 2px 8px rgba(0,0,0,.12); opacity: .75 }' +
+      ' #dlEditButton:hover, #dlEditButton:focus-within, #dlEditButton.dl-edit-dragging { opacity: 1 }' +
+      ' #dlEditButton > button { display: flex; align-items: center; margin: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer }' +
+      ' #dlEditButton .dl-edit-go { gap: 6px; height: 100%; padding: 0 4px 0 12px; border-radius: 13px 0 0 13px }' +
+      ' #dlEditButton .dl-edit-move { justify-content: center; width: 24px; height: 24px; padding: 0; border-radius: 12px; color: var(--text-secondary); cursor: grab; touch-action: none }' +
+      ' #dlEditButton .dl-edit-move:hover { background: var(--neutral-10); color: var(--text-primary) }' +
+      ' #dlEditButton.dl-edit-dragging { box-shadow: 0 6px 18px rgba(0,0,0,.2) } #dlEditButton.dl-edit-dragging, #dlEditButton.dl-edit-dragging .dl-edit-move { cursor: grabbing }' +
+      ' @media print { #dlEditButton { display: none !important } } html.dl-tweaking #dlEditButton, html:has(#dl-tweak-host) #dlEditButton { display: none !important }' +
+      ' body:has(.rp-side-bar-spacer, .rp-side-bar-knowledge-hub) #dlEditButton { bottom: 64px } body:has(.rp-snackbar) #dlEditButton { bottom: 88px }';
     document.head.appendChild(st);
+    window.rpKitMove(w, '[data-kit-move]', 'rp-edit-button-spot', { placed: 'dl-edit-placed', dragging: 'dl-edit-dragging' });
   }
   function ready() { fromHash(); editButton(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
@@ -1567,6 +1681,9 @@
 //   <link rel="alternate" data-rp-version="v2" href="index-v2.html" title="Modernised">   (in the current page)
 //   <link rel="alternate" data-rp-version="current" href="index.html" title="Current UI"> (in the V2 page)
 // The pill keeps the scroll position across the two files; on V2 it also switches Light / Dark (saved per browser).
+// The handle at its right end moves the pill out of the way (rpKitMove): drag it, click it to send the pill to the other
+// edge (top or bottom), or press the arrow keys on it (Shift for bigger steps). The spot is saved per browser. When keyboard
+// focus lands on a control the pill covers, the pill steps to the other edge by itself.
 (function () {
   var root = document.documentElement, KEY = 'rp-v2-theme';
   if (root.getAttribute('data-rp-version') === 'v2') {
@@ -1581,7 +1698,7 @@
     Array.prototype.forEach.call(links, function (l) { opts.push({ v: l.getAttribute('data-rp-version'), href: l.getAttribute('href'), title: l.getAttribute('title') || l.getAttribute('data-rp-version') }); });
     opts.sort(function (a, b) { return a.v === 'current' ? -1 : b.v === 'current' ? 1 : 0; });
     var bar = document.createElement('div');
-    bar.id = 'kitVersionSwitch'; bar.className = 'kit-version-switch'; bar.setAttribute('data-dl-runtime', '');
+    bar.id = 'kitVersionSwitch'; bar.className = 'kit-version-switch'; bar.setAttribute('data-dl-runtime', ''); bar.setAttribute('data-h2d-ignore', 'true');
     bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'UI version');
     var html = '<span class="kit-version-switch-label">UI</span>';
     opts.forEach(function (o) {
@@ -1595,8 +1712,13 @@
       html += '<span class="kit-version-switch-divider"></span><button type="button" class="kit-version-switch-option' + (dark ? '' : ' kit-version-switch-option-selected') + '" data-rp-theme-set="light" aria-pressed="' + !dark + '">Light</button>' +
         '<button type="button" class="kit-version-switch-option' + (dark ? ' kit-version-switch-option-selected' : '') + '" data-rp-theme-set="dark" aria-pressed="' + dark + '">Dark</button>';
     }
+    html += '<button type="button" class="kit-version-switch-handle" data-kit-move aria-label="Move the UI switch"' +
+      ' title="Drag to move it. Click to send it to the other edge. Arrow keys move it too.">' +
+      '<span class="rp-icon rp-icon-drag-handle rp-icon-size-16" aria-hidden="true"></span></button>';
     bar.innerHTML = html;
     document.body.appendChild(bar);
+    window.rpKitMove(bar, '[data-kit-move]', 'rp-version-switch-spot',
+      { placed: 'kit-version-switch-placed', dragging: 'kit-version-switch-dragging', narrow: '(max-width: 480px)', dodge: true }); /* narrow: full-width pill at the bottom */
     var saved = sessionStorage.getItem('rp-version-scroll');
     if (saved) { sessionStorage.removeItem('rp-version-scroll'); setTimeout(function () { window.scrollTo(0, +saved); }, 30); }
     bar.addEventListener('click', function (e) {
@@ -1626,4 +1748,21 @@
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+/* ═══ FIGMA EXTRACT DESIGNS ═══ */
+/* Inside Figma (a code layer or a Make preview: the page is framed), or with #figma / ?figma in the URL, load
+   rp-figma.js from this folder. It tags each kit component with its UI App library component, so Figma's
+   Extract designs can place library instances. Nothing visible changes. data-h2d-ignore="true" (version switch,
+   Edit button, tooltip) keeps the kit's own chrome out of the extracted design. Source: design-system/figma/README.md. */
+(function () {
+  var framed = false; try { framed = window.top !== window; } catch (e) { framed = true; }
+  var inFigma = framed || /figma/i.test(location.hostname) || /^https:\/\/([a-z0-9-]+\.)*figma\.(com|site)\//i.test(document.referrer);
+  if (!inFigma && !/[?#&](figma\b|figmacapture=)/.test(location.search + location.hash)) return;
+  if (document.documentElement.getAttribute('data-rp-version') === 'v2' || window.__rpFigmaTags) return;
+  var me = document.querySelector('script[src$="shared.js"]');
+  var src = (me ? me.getAttribute('src') : 'shared.js').replace(/shared\.js(\?.*)?$/, 'rp-figma.js');
+  var s = document.createElement('script');
+  s.src = src; s.setAttribute('data-dl-runtime', ''); s.setAttribute('data-h2d-ignore', 'true');
+  s.onerror = function () { s.remove(); }; /* a folder without rp-figma.js: plain layers, as before */
+  (document.head || document.documentElement).appendChild(s);
 })();

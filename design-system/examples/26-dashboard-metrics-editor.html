@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Metrics Editor · Reviewpro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../foundation/shared.css" />
+  <link rel="stylesheet" href="../foundation/rp-icons.css" />
+  <style>
+    /* Page layout only (tokens). Pattern 26, the dashboard metrics editor (Dynamic Dashboard › Add Metric). Three panels side by side under the top bar:
+       the steps (A), the options of the open step (B) and the preview (C). A collapses to an icon strip, B closes, and the preview can take the width.
+       Two cases (the Cases pill): Single Metric (one metric card) and Chart (one chart of up to 10 metrics). The chart in the preview is the only inline SVG. */
+    .me { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); height: calc(100vh - var(--top-bar-height) - 88px); min-height: 520px; background: var(--background-paper); --rp-surface: var(--background-paper); }
+    .me[hidden] { display: none; }
+    .me.me-a-collapsed { grid-template-columns: 48px minmax(0, 1fr) 340px; }
+    .me.me-a-collapsed.me-wide { grid-template-columns: 48px 340px minmax(0, 1fr); }
+    .me.me-b-closed { grid-template-columns: 340px minmax(0, 1fr); }
+    .me.me-b-closed.me-a-collapsed { grid-template-columns: 48px minmax(0, 1fr); }
+    .me.me-b-closed .me-b { display: none; }
+    .me > section, .me > nav { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; border-right: 1px solid var(--divider); }
+    .me > :last-child { border-right: 0; }
+    .me-a, .me-c { background: var(--background-paper); }
+    .me-h { margin: 0; }
+    .me-handle { position: absolute; top: 12px; left: -10px; z-index: 3; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: var(--radius-round); background: var(--blue-main); color: var(--text-inverse); cursor: pointer; }
+    .me-handle .rp-icon { color: inherit; }
+    .me-handle:hover { background: var(--blue-60); }
+    /* A: the steps */
+    .me-a-full { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+    .me-a-collapsed .me-a-full { display: none; }
+    .me-rail { display: none; flex-direction: column; flex: 1; min-height: 0; align-items: stretch; padding-top: var(--spacing-1); }
+    .me-a-collapsed .me-rail { display: flex; }
+    .me-rail-btn { display: flex; align-items: center; justify-content: center; width: 100%; height: 48px; padding: 0; border: 0; background: transparent; color: var(--text-secondary); cursor: pointer; }
+    .me-rail-btn:hover { background: var(--neutral-05); }
+    .me-rail-btn.me-rail-active { background: var(--blue-10); color: var(--text-primary); }
+    .me-rail-end { margin-top: auto; padding-bottom: var(--spacing-1); }
+    .me-a-head { display: grid; grid-template-columns: 48px minmax(0, 1fr); padding: var(--spacing-2) var(--spacing-2) var(--spacing-1-5) 0; }
+    .me-a-head > .rp-icon { justify-self: center; margin-top: 2px; color: var(--text-secondary); }
+    .me-a-head p { margin: 0; }
+    .me-steps { flex: 1; min-height: 0; overflow-y: auto; }
+    .me-group { border-top: 1px solid var(--divider); }
+    .me-group-active, .me-group:focus-within { background: var(--blue-05); }
+    .me-step { display: grid; grid-template-columns: 48px minmax(0, 1fr) 32px; align-items: start; width: 100%; padding: var(--spacing-2) var(--spacing-1) var(--spacing-2) 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; }
+    button.me-step { cursor: pointer; }
+    .me-step-ico { justify-self: center; color: var(--text-secondary); }
+    .me-step-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .me-step-title { font-size: 14px; line-height: 22px; font-weight: 600; letter-spacing: 0.0025em; }
+    .me-step-desc { color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+    .me-step-meta { display: flex; flex-direction: column; margin-top: var(--spacing-1); font-size: 12px; line-height: 18px; color: var(--text-secondary); } .me-step-meta strong { color: var(--text-primary); font-size: 14px; line-height: 22px; font-weight: 400; }
+    .me-step-go { align-self: center; grid-column: 3; color: var(--text-primary); }
+    .me-chips { display: flex; flex-wrap: wrap; gap: var(--spacing-0-5); margin-top: var(--spacing-0-5); }
+    .me-step-field { margin-top: var(--spacing-1-5); }
+    .me-mrows { padding-bottom: var(--spacing-1); }
+    .me-mrow { display: flex; align-items: center; gap: var(--spacing-1-5); padding: var(--spacing-0-5) var(--spacing-1) var(--spacing-0-5) var(--spacing-2); }
+    .me-swatch { flex: none; width: 16px; height: 16px; border-radius: 2px; }
+    .me-mrow-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+    .me-a-foot { display: flex; justify-content: space-between; gap: var(--spacing-1); padding: var(--spacing-2); border-top: 1px solid var(--divider); }
+    /* B: the options */
+    .me-b-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--spacing-1); padding: var(--spacing-2) var(--spacing-2) var(--spacing-1-5) var(--spacing-3); }
+    .me-b-head p { margin: 0; }
+    .me-b-body { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: var(--spacing-2); overflow-y: auto; padding: 0 var(--spacing-2) var(--spacing-2); }
+    .me-b-body > * { flex: none; }
+    .me .rp-search { width: 100%; }
+    .me-b-flush { gap: 0; padding: 0; }
+    .me .rp-accordion-title { display: flex; align-items: center; width: 100%; }
+    .me .rp-accordion-summary { min-height: 72px; }
+    .me .rp-accordion-details { padding: 0; } /* the metric rows run edge to edge: they do not keep the 16px of the panel */
+    .me-acc-title > span:first-child { font-weight: 600; }
+    .me-b-pad { padding: 0 var(--spacing-2) var(--spacing-1-5); }
+    .me-sec { margin: 0; }
+    .me-fields { display: flex; flex-direction: column; gap: var(--spacing-2); }
+    .me-fields .rp-select, .me-fields .rp-text-field { width: 100%; }
+    .me-lib-list { display: flex; flex-direction: column; }
+    .me-acc-title { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+    .me-acc-title .rp-text-caption { color: var(--text-secondary); font-weight: 400; }
+    .me-acc-count { margin-left: auto; padding-right: var(--spacing-1); color: var(--text-secondary); font-size: 12px; line-height: 18px; white-space: nowrap; }
+    .me-sub { padding: var(--spacing-1) var(--spacing-2); color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+    .me-item { display: flex; align-items: center; gap: var(--spacing-1-5); width: 100%; padding: var(--spacing-1-5) var(--spacing-2); border: 0; border-top: 1px solid var(--divider); background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+    .me-item:hover { background: var(--neutral-05); }
+    .me-item-selected, .me-item-selected:hover { background: var(--blue-10); }
+    .me-item .rp-icon:first-child { flex: none; color: var(--text-secondary); }
+    .me-item-main { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+    .me-item-sub { color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+    .me-empty { padding: var(--spacing-3) var(--spacing-2); }
+    .me-switches { display: flex; flex-direction: column; gap: var(--spacing-1); }
+    .me-resp { display: flex; flex-direction: column; align-items: flex-end; margin-top: var(--spacing-1); font-size: 12px; line-height: 18px; color: var(--text-secondary); } .me-resp strong { font-size: 20px; line-height: 28px; font-weight: 500; color: var(--text-primary); } .me-resp span { font-weight: 400; color: var(--text-secondary); }
+    .me-row { display: flex; align-items: flex-end; gap: var(--spacing-1); } .me-row > .rp-select { flex: 1; }
+    .me-flag-head { display: flex; align-items: center; gap: var(--spacing-1); }
+    .me-axis { display: flex; flex-direction: column; gap: var(--spacing-0-5); }
+    .me-axis-head { display: flex; align-items: center; justify-content: space-between; min-height: 24px; }
+    .me-unassigned { display: flex; flex-direction: column; gap: var(--spacing-1); padding: var(--spacing-2); border: 1px solid var(--neutral-10); border-radius: var(--radius-xs); }
+    .me-unassigned p { margin: 0; }
+    /* C: the preview */
+    .me-c-head { padding: var(--spacing-2) var(--spacing-2) var(--spacing-1-5) var(--spacing-3); }
+    .me-c-head p { margin: 0; }
+    .me-stage { position: relative; display: flex; flex: 1; align-items: center; justify-content: center; min-height: 0; margin: 0 var(--spacing-2); overflow: auto; background: var(--background-default); --rp-surface: var(--background-default); }
+    .me-fit { position: relative; flex: none; }
+    .me-canvas { position: absolute; top: 0; left: 0; transform-origin: 0 0; --rp-surface: var(--background-paper); }
+    .me-zoom { display: flex; align-items: center; justify-content: flex-end; gap: var(--spacing-0-5); min-height: 48px; padding: 0 var(--spacing-2); }
+    .me-zoom[hidden] { display: none; }
+    .me-zoom-pct { min-width: 48px; text-align: center; }
+    .me-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-1); padding: var(--spacing-1-5) var(--spacing-2) var(--spacing-2); }
+    .me-foot:has(> :only-child) { justify-content: flex-end; }
+    .me-card-title { display: flex; align-items: center; gap: var(--spacing-1); margin: 0 0 var(--spacing-1); }
+    .me-card-title .rp-icon { color: var(--blue-main); }
+    .me-score { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-2); }
+    .me-score .kit-kpi-value { font-size: 40px; line-height: 48px; font-weight: 500; }
+    .me-delta { margin: 0 0 var(--spacing-1); color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+    .me-goal { display: flex; align-items: center; gap: var(--spacing-1); font-size: 14px; line-height: 18px; } .me-goal .rp-icon { flex: none; color: var(--green-main); } .me-goal small { display: block; color: var(--text-secondary); font-size: 12px; line-height: 16px; }
+    .me-bar .rp-progress-bar-track { overflow: visible; height: 8px; }
+    .me-bar .rp-progress-bar-value { background: var(--green-main); }
+    .me-tone-orange .rp-progress-bar-value { background: var(--orange-main); }
+    .me-bar-goal { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--background-paper); }
+    .me-donut { display: block; margin: var(--spacing-1) auto 0; }
+    .me-donut-goal { display: flex; justify-content: center; margin-top: var(--spacing-1); }
+    .me-card-chart .kit-legend { flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <header class="rp-top-bar">
+    <div class="rp-top-bar-left">
+      <img class="rp-top-bar-logo" src="../brand/establishment-logo.png" alt="" />
+      <button type="button" class="rp-top-bar-button rp-top-bar-establishment" data-rp-top-bar="establishment" aria-label="Select establishment">
+        <span class="rp-top-bar-establishment-text"><strong>Grand Marina Resort &amp; Spa</strong><span>Establishment view</span></span><span class="rp-icon rp-icon-size-32 rp-icon-down-big"></span>
+      </button>
+      <button type="button" class="rp-top-bar-button rp-top-bar-date-range" data-rp-top-bar="date" aria-label="Date range">
+        <span class="rp-icon rp-icon-size-32 rp-icon-calendar"></span>
+        <span class="rp-top-bar-date-text"><strong>1 Jan 2026 - 31 Mar 2026</strong><span>vs. 1 Oct 2025 - 31 Dec 2025</span></span><span class="rp-icon rp-icon-size-32 rp-icon-down-big"></span>
+      </button>
+    </div>
+    <div class="rp-top-bar-right">
+      <button type="button" class="rp-icon-button" data-rp-top-bar="notifications" aria-label="Notifications" data-rp-tooltip="Notifications" data-rp-tooltip-placement="bottom"><span class="rp-badge rp-badge-error rp-badge-size-small"><span class="rp-icon rp-icon-alert"></span><span class="rp-badge-content">4</span></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="help" aria-label="Help" data-rp-tooltip="Help" data-rp-tooltip-placement="bottom"><span class="rp-icon rp-icon-question-mark"></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="apps" aria-label="App Launcher" data-rp-tooltip="App Launcher" data-rp-tooltip-placement="bottom"><span class="rp-icon rp-icon-size-32 rp-icon-shiji-menu"></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="account" aria-label="Account menu, Gregor Samsa" data-rp-user-name="Gregor Samsa" data-rp-user-email="gregor.samsa@coastalhotels.com"><span class="rp-avatar">GS</span></button>
+    </div>
+  </header>
+  <main id="main">
+    <h1 class="rp-visually-hidden">Add metric</h1>
+    <div class="me" id="sm" data-kind="single" data-kit-case="Single Metric" data-kit-case-detail="Add Metric › Metric: pick one metric, refine it, choose its layout and title">
+      <nav class="me-a" aria-label="Metric configuration steps"></nav>
+      <section class="me-b" aria-label="Metric options"></section>
+      <section class="me-c" aria-label="Preview">
+        <button type="button" class="me-handle" data-act="widen" aria-label="Expand the preview" data-rp-tooltip="Expand the preview" data-rp-tooltip-placement="bottom"><span class="rp-icon rp-icon-size-12 rp-icon-left"></span></button>
+        <div class="me-c-head"><h2 class="rp-text-h6 me-h">Preview</h2><p class="rp-text-caption rp-text-secondary" data-ref="hint" hidden></p></div>
+        <div class="me-stage" data-ref="stage"><div class="me-fit" data-ref="fit"><div class="me-canvas" data-ref="canvas"></div></div></div>
+        <div class="me-zoom" data-ref="zoom">
+          <button type="button" class="rp-icon-button" data-act="zoomReset" aria-label="Reset the zoom" data-rp-tooltip="Reset the zoom" data-rp-tooltip-placement="top"><span class="rp-icon rp-icon-refresh"></span></button>
+          <button type="button" class="rp-icon-button" data-act="zoomOut" aria-label="Zoom out" data-rp-tooltip="Zoom out" data-rp-tooltip-placement="top"><span class="rp-icon rp-icon-zoom-minus"></span></button>
+          <span class="rp-text-body2 me-zoom-pct" data-ref="pct" aria-live="polite"></span>
+          <button type="button" class="rp-icon-button" data-act="zoomIn" aria-label="Zoom in" data-rp-tooltip="Zoom in" data-rp-tooltip-placement="top"><span class="rp-icon rp-icon-zoom-plus"></span></button>
+        </div>
+        <div class="me-foot" data-ref="foot"></div>
+      </section>
+    </div>
+    <div class="me" id="ch" data-kind="chart" data-kit-case="Chart" data-kit-case-detail="Add Metric › Evolution Chart: build a chart from up to 10 metrics, set each one up, then the axes" hidden>
+      <nav class="me-a" aria-label="Chart configuration steps"></nav>
+      <section class="me-b" aria-label="Chart options"></section>
+      <section class="me-c" aria-label="Preview">
+        <button type="button" class="me-handle" data-act="widen" aria-label="Expand the preview" data-rp-tooltip="Expand the preview" data-rp-tooltip-placement="bottom"><span class="rp-icon rp-icon-size-12 rp-icon-left"></span></button>
+        <div class="me-c-head"><h2 class="rp-text-h6 me-h">Preview</h2><p class="rp-text-caption rp-text-secondary" data-ref="hint" hidden></p></div>
+        <div class="me-stage" data-ref="stage"><div class="me-fit" data-ref="fit"><div class="me-canvas" data-ref="canvas"></div></div></div>
+        <div class="me-zoom" data-ref="zoom">
+          <button type="button" class="rp-icon-button" data-act="zoomReset" aria-label="Reset the zoom" data-rp-tooltip="Reset the zoom" data-rp-tooltip-placement="top"><span class="rp-icon rp-icon-refresh"></span></button>
+          <button type="button" class="rp-icon-button" data-act="zoomOut" aria-label="Zoom out" data-rp-tooltip="Zoom out" data-rp-tooltip-placement="top"><span class="rp-icon rp-icon-zoom-minus"></span></button>
+          <span class="rp-text-body2 me-zoom-pct" data-ref="pct" aria-live="polite"></span>
+          <button type="button" class="rp-icon-button" data-act="zoomIn" aria-label="Zoom in" data-rp-tooltip="Zoom in" data-rp-tooltip-placement="top"><span class="rp-icon rp-icon-zoom-plus"></span></button>
+        </div>
+        <div class="me-foot" data-ref="foot"></div>
+      </section>
+    </div>
+  </main>
+  <script src="../foundation/shared.js"></script>
+  <script>
+    /* Page logic. makeEditor(root) runs one case. STATE holds the editor (the metric being configured, or the chart and its metrics, the open step, which panels
+       are collapsed); render() draws the steps (A), the options (B) and the preview (C) from it. Fields write into STATE through data-f attributes. */
+    (function () {
+      var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+      function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+      function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+      var MAX = 10, SURVEYS = ['Post-Stay', 'Pre-Stay', 'In-Stay'];
+      var P_IDX = { label: 'Index type', chip: 'Index type', opts: ['Global Review Index™', 'Department Index', 'Sources Index', 'Languages Index'] };
+      var P_SRC = { label: 'Source', chip: 'Source', opts: ['All sources', 'Google', 'Booking.com', 'Tripadvisor', 'Expedia'] };
+      var P_SURV = { label: 'Survey', chip: 'Surveys', opts: SURVEYS };
+      var P_SEM = { label: 'Analysis', chip: 'Analysis', opts: ['Concepts', 'Topics'] };
+      function M(id, name, page, cat, sub, pop, scale, param, val, frac, goal, gf, tone) { return { id: id, name: name, page: page, cat: cat, sub: sub, pop: pop, scale: scale, param: param, val: val, frac: frac, goal: goal, gf: gf, tone: tone }; }
+      var CATALOG = [
+        M('gri', 'Global Review Index™', 'Reviews Dashboard', 'Reviews', 'Individual KPIs', 1, 'GRI', P_IDX, '85.3%', 0.853, '77.7%', 0.777, 'green'),
+        M('dep', 'Department Index', 'Reviews Results', 'Reviews', 'Individual KPIs', 1, 'GRI', P_IDX, '88.1%', 0.881, '80.0%', 0.8, 'green'),
+        M('src', 'Sources Index', 'Reviews Results', 'Reviews', 'Individual KPIs', 1, 'GRI', P_IDX, '90.4%', 0.904, '85.0%', 0.85, 'green'),
+        M('lang', 'Languages Index', 'Reviews Results', 'Reviews', 'Individual KPIs', 0, 'GRI', P_IDX, '86.9%', 0.869, '80.0%', 0.8, 'green'),
+        M('area', 'Countries/Areas Index', 'Reviews Results', 'Reviews', 'Individual KPIs', 0, 'GRI', P_IDX, '84.2%', 0.842, '80.0%', 0.8, 'green'),
+        M('rv', 'Reviews Volume', 'Reviews Dashboard', 'Reviews', 'Individual KPIs', 1, 'Volume', P_SRC, '1,842', 0.92, '1,600', 0.8, 'green'),
+        M('cqi', 'Competitive Quality Index (CQI)™', 'Reviews Competition', 'Reviews', 'Competition KPIs', 1, 'CQI', P_SRC, '91.2%', 0.912, '90.0%', 0.9, 'green'),
+        M('cavg', 'Competition Average GRI™', 'Reviews Competition', 'Reviews', 'Competition KPIs', 0, 'GRI', P_SRC, '83.6%', 0.836, '80.0%', 0.8, 'green'),
+        M('cavr', 'Competition Average Reviews', 'Reviews Competition', 'Reviews', 'Competition KPIs', 0, 'Volume', P_SRC, '1,420', 0.71, '1,500', 0.75, 'orange'),
+        M('mrp', 'Management Response Percentage', 'Reviews Management Response', 'Reviews', 'Management response', 1, 'Percentage', P_SRC, '76.4%', 0.764, '80.0%', 0.8, 'orange'),
+        M('mrt', 'Management Response Average Time', 'Reviews Management Response', 'Reviews', 'Management response', 1, 'Time', P_SRC, '4.2 h', 0.35, '4.0 h', 0.33, 'orange'),
+        M('os', 'Overall Score', 'Surveys Results', 'Surveys', '', 1, 'Rating', P_SURV, '3.96 / 5', 0.792, '4.20 / 5', 0.84, 'orange'),
+        M('nps', 'NPS®', 'Surveys Results', 'Surveys', '', 1, 'NPS', P_SURV, '54', 0.54, '60', 0.6, 'orange'),
+        M('rr', 'Response Rate', 'Surveys Results', 'Surveys', '', 0, 'Percentage', P_SURV, '62.5%', 0.625, '70.0%', 0.7, 'orange'),
+        M('sv', 'Surveys Volume', 'Surveys Dashboard', 'Surveys', '', 0, 'Volume', P_SURV, '14,490', 0.9, '12,000', 0.75, 'green'),
+        M('mv', 'Mentions Volume', 'Semantic Dashboard', 'Semantic', '', 1, 'Volume', P_SEM, '8,214', 0.82, '7,000', 0.7, 'green')
+      ];
+      var DEF = {}; CATALOG.forEach(function (d) { DEF[d.id] = d; });
+      var ICON = { Reviews: 'reviews', Surveys: 'survey', Semantic: 'semantic' };
+      var SCALE = { GRI: { base: 86, amp: 4, min: 60, max: 100, goal: 77.7 }, CQI: { base: 90, amp: 3, min: 70, max: 100, goal: 90 }, Percentage: { base: 74, amp: 9, min: 30, max: 100, goal: 80 },
+        Time: { base: 5, amp: 1.6, min: 1, max: 12, goal: 4 }, Volume: { base: 1800, amp: 700, min: 100, max: 6000, goal: 2000, spike: 1 }, NPS: { base: 55, amp: 9, min: 10, max: 90, goal: 60 }, Rating: { base: 3.96, amp: 0.25, min: 1, max: 5, goal: 4.2 } };
+      var COLORS = ['9F1853', 'FF5A5F', 'F2599A', '1E88E5', '43A047', '8E24AA', 'FB8C00', '00ACC1', '6D4C41', '546E7A'];
+      var FLAGS = ['Not flagged responses', 'Flagged responses', 'All responses'], FLAG_N = { 'Not flagged responses': '14,504', 'Flagged responses': '90', 'All responses': '14,594' };
+      var VIEWS = ['All data', 'Last quarter', 'Detractors only'], GROUPS = ['Daily', 'Weekly', 'Monthly'], GROUP_K = { Daily: 1, Weekly: 7, Monthly: 30 };
+      var QUESTIONS = ['Overall score', 'Room', 'Staff', 'Value for money'];
+      var uidN = 0;
+      /* data: a steady pseudo-random series per metric (the same every time), 90 days */
+      function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+      function hash(s) { var h = 7; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
+      function series(id, shift) {
+        var d = DEF[id], s = SCALE[d.scale], r = rng(hash(id) + (shift || 0) * 977), out = [], b = s.base * (1 + ((hash(id) % 7) - 3) / 100), v = b;
+        for (var i = 0; i < 90; i++) {
+          v += (b - v) * 0.12 + (r() - 0.5) * s.amp * 0.55; var x = v + Math.sin(i / 11 + (shift || 0)) * s.amp * 0.35;
+          if (s.spike && r() > 0.96) x += s.amp * 1.8;
+          out.push(Math.max(s.min, Math.min(s.max, x)));
+        }
+        return out;
+      }
+      function agg(a, k) { if (k === 1) return a; var o = []; for (var i = 0; i < a.length; i += k) { var c = a.slice(i, i + k); o.push(c.reduce(function (p, q) { return p + q; }, 0) / c.length); } return o; }
+      function niceStep(span, n) { var raw = span / n, p = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), f = raw / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
+      function fmt(v, step) { return step < 1 ? v.toFixed(1) : Math.round(v).toLocaleString('en'); }
+      function cfg(id, kind) {
+        var d = DEF[id], p = d.param.opts.indexOf(d.name) >= 0 ? d.name : d.param.opts[0];
+        return { uid: ++uidN, id: id, p: p, goal: false, prev: false, ftab: 'filters', stab: 'filters', flag: 'Not flagged responses', view: 'All data', layout: kind === 'single' ? 'Score Chart' : 'Line', color: COLORS[(uidN - 1) % COLORS.length], opacity: 75, title: d.name, edited: false };
+      }
+      function isSurvey(c) { return DEF[c.id].cat === 'Surveys'; }
+      function filtersOn(c) { return isSurvey(c) && c.ftab === 'filters' && c.flag !== 'All responses'; }
+      function copy(o) { return JSON.parse(JSON.stringify(o)); }
+
+      function makeEditor(root) {
+        var kind = root.getAttribute('data-kind'), pre = root.id, st;
+        var A = $('.me-a', root), B = $('.me-b', root), C = $('.me-c', root), ref = function (n) { return $('[data-ref="' + n + '"]', root); };
+        var stage = ref('stage'), fitEl = ref('fit'), canvas = ref('canvas'), hint = ref('hint'), zoomBar = ref('zoom'), pct = ref('pct'), foot = ref('foot'), widen = $('[data-act="widen"]', root);
+        function init() {
+          st = { step: 0, bOpen: true, aCol: false, wide: false, zoom: null, q: '', tab: 'single', open: kind === 'single' ? { Popular: 1 } : {}, screen: 'main', editIdx: -1, draft: null,
+            m: kind === 'single' ? cfg('gri', kind) : null, metrics: [], axes: [], group: 'Daily', title: 'Custom Chart' };
+        }
+        init();
+        function cur() { return kind === 'single' ? st.m : st.draft; }
+        function steps() {
+          if (kind === 'single') return ['library', 'refine', 'layout', 'title'];
+          if (st.screen === 'setup') return ['refine', 'layout', 'title'];
+          return st.metrics.length ? ['library', 'refine', 'title'] : ['library'];
+        }
+        function hasB(id) { return id === 'library' || id === 'refine' || (id === 'layout' && kind === 'chart'); }
+        function stepId() { return steps()[st.step]; }
+        function go(i) { var ids = steps(); st.step = Math.max(0, Math.min(i, ids.length - 1)); st.bOpen = hasB(ids[st.step]); if (st.aCol && !st.bOpen) { st.aCol = false; st.wide = false; } render(); }
+        function snack(msg, v) { if (window.rpSnackbar) rpSnackbar(msg, v || 'confirmation'); }
+
+        /* ═══ A: the steps ═══ */
+        function chipsHTML(list) { return '<span class="me-chips">' + list.map(function (t) { return '<span class="rp-chip rp-chip-size-small rp-chip-brand">' + esc(t) + '</span>'; }).join('') + '</span>'; }
+        function metaHTML(label, value) { return '<span class="me-step-meta">' + esc(label) + '<strong>' + esc(value) + '</strong></span>'; }
+        function metricChips(c) {
+          var d = DEF[c.id], l = [d.param.chip];
+          if (kind === 'chart') l.push('Data grouping');
+          if (isSurvey(c) && c.ftab === 'filters') l.push('Survey filters');
+          if (c.goal) l.push('Goal');
+          if (c.prev) l.push('Previous period');
+          return l;
+        }
+        function layoutChips(c) { return c.layout === 'Area' ? ['Type', 'Color', 'Opacity'] : ['Type', 'Color']; }
+        function field(f, label, val) { return '<div class="rp-text-field rp-text-field-size-small"><label class="rp-field-label" for="' + pre + '-' + f + '">' + esc(label) + '</label><div class="rp-field-box"><input class="rp-field-input" id="' + pre + '-' + f + '" type="text" value="' + esc(val) + '" data-f="' + f + '" data-fk="' + f + '" autocomplete="off" /></div></div>'; }
+        function select(f, label, opts, val) {
+          return '<div class="rp-select rp-select-size-small rp-select-full-width" data-f="' + f + '" data-fk="' + f + '" data-rp-placeholder="Select"><span class="rp-field-label">' + esc(label) + '</span><button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="' + esc(label) + '"><span class="rp-select-value">' + esc(val) + '</span></button><div class="rp-menu" role="listbox">' +
+            opts.map(function (o) { var on = o === val; return '<button type="button" class="rp-menu-item' + (on ? ' rp-menu-item-selected' : '') + '" role="option" aria-selected="' + on + '">' + esc(o) + '</button>'; }).join('') + '</div></div>';
+        }
+        function stepDefs() {
+          var c = cur(), d = c && DEF[c.id], ids = steps(), out = [];
+          ids.forEach(function (id) {
+            var s = { id: id };
+            if (kind === 'single') {
+              if (id === 'library') { s.icon = 'library'; s.title = 'Metric Library'; s.desc = 'Select the metric to add'; s.meta = metaHTML('Selected metric', d.name); s.nav = 1; }
+              if (id === 'refine') { s.icon = 'data-base'; s.title = 'Refine Metric'; s.desc = 'Select parameters, filters or use an existing view'; s.chips = chipsHTML(metricChips(c)); s.meta = '<span class="me-step-meta">Selected parameters</span>'; s.nav = 1; }
+              if (id === 'layout') { s.icon = 'image'; s.title = 'Layout'; s.desc = 'Choose how to display the metric data'; s.field = select('layout', 'Layout', ['Score Chart', 'Donut Chart'], c.layout); }
+              if (id === 'title') { s.icon = 'text'; s.title = 'Metric Title'; s.desc = 'Customise the metric name for ' + d.cat + ': ' + d.name; s.field = field('title', 'Title', c.title); }
+            } else if (st.screen === 'setup') {
+              if (id === 'refine') { s.icon = 'data-base'; s.title = 'Refine Metric'; s.desc = 'Select parameters, filters or use an existing view'; s.chips = chipsHTML(metricChips(c)); s.meta = '<span class="me-step-meta">Selected parameters</span>'; s.nav = 1; }
+              if (id === 'layout') { s.icon = 'template'; s.title = 'Layout Configuration'; s.desc = 'Adapt the layout to your needs'; s.chips = chipsHTML(layoutChips(c)); s.meta = '<span class="me-step-meta">Selected parameters</span>'; s.nav = 1; }
+              if (id === 'title') { s.icon = 'text'; s.title = 'Metric Title'; s.desc = 'Customise the metric name for ' + d.cat + ': ' + d.name; s.field = field('title', 'Title', c.title); }
+            } else {
+              if (id === 'library') { s.icon = 'library'; s.title = 'Metric selection · ' + st.metrics.length + '/' + MAX; s.desc = 'Choose up to ' + MAX + ' metrics to display in one chart'; s.nav = 1; s.rows = 1; }
+              if (id === 'refine') { s.icon = 'data-base'; s.title = 'Refine Chart'; s.desc = 'Set how to group the selected metrics on the X and Y axes'; s.chips = chipsHTML(['Data grouping', 'Scales']); s.meta = '<span class="me-step-meta">Selected parameters</span>'; s.nav = 1; }
+              if (id === 'title') { s.icon = 'text'; s.title = 'Chart Title'; s.desc = 'Name your chart'; s.field = field('ctitle', 'Title', st.title); }
+            }
+            out.push(s);
+          });
+          return out;
+        }
+        function headA() {
+          var c = cur(), t, dsc, icon = 'organization';
+          if (kind === 'single') { t = 'Metric Configuration'; dsc = 'Select a metric, then refine it with filters, views or settings'; }
+          else if (st.screen === 'setup') { t = DEF[c.id].name + ' Setup'; dsc = 'Select a metric, then refine it with filters, views or settings'; }
+          else { t = 'Chart Configuration'; dsc = 'Select and configure metrics and apply settings to the chart'; }
+          return { t: t, d: dsc, icon: icon };
+        }
+        function finalLabel() { return kind === 'chart' && st.screen === 'setup' ? (st.editIdx >= 0 ? 'Update chart' : 'Add to chart') : 'Ready to place'; }
+        function renderA() {
+          var fk = document.activeElement && A.contains(document.activeElement) ? (document.activeElement.closest('[data-fk]') || {}).getAttribute && document.activeElement.closest('[data-fk]').getAttribute('data-fk') : null;
+          var defs = stepDefs(), h = headA();
+          var html = '<div class="me-a-full"><div class="me-a-head"><span class="rp-icon rp-icon-' + h.icon + '"></span><div><h2 class="rp-text-h6 me-h">' + esc(h.t) + '</h2><p class="rp-text-caption rp-text-secondary">' + esc(h.d) + '</p></div></div><div class="me-steps">';
+          defs.forEach(function (s, i) {
+            var active = st.step === i, inner;
+            var main = '<span class="me-step-main"><span class="me-step-title">' + esc(s.title) + '</span><span class="me-step-desc">' + esc(s.desc) + '</span>' + (s.meta || '') + (s.chips || '') + (s.field ? '<span class="me-step-field">' + s.field + '</span>' : '') + '</span>';
+            var ico = '<span class="me-step-ico"><span class="rp-icon rp-icon-' + s.icon + '"></span></span>';
+            if (s.nav) inner = '<button type="button" class="me-step" data-act="step" data-i="' + i + '" data-fk="step-' + s.id + '"' + (active ? ' aria-current="step"' : '') + '>' + ico + main + '<span class="rp-icon rp-icon-right me-step-go"></span></button>';
+            else inner = '<div class="me-step" data-step-form="' + i + '">' + ico + main + '</div>';
+            var rows = '';
+            if (s.rows && st.metrics.length) rows = '<div class="me-mrows">' + st.metrics.map(function (m, j) {
+              return '<div class="me-mrow"><span class="me-swatch" style="background: #' + m.color + '"></span><span class="me-mrow-name" data-rp-tooltip="' + esc(DEF[m.id].name) + '">' + esc(DEF[m.id].name) + '</span>' +
+                '<button type="button" class="rp-icon-button" data-act="delMetric" data-i="' + j + '" aria-label="Remove ' + esc(DEF[m.id].name) + '" data-rp-tooltip="Remove"><span class="rp-icon rp-icon-delete"></span></button>' +
+                '<button type="button" class="rp-icon-button" data-act="editMetric" data-i="' + j + '" aria-label="Edit ' + esc(DEF[m.id].name) + '" data-rp-tooltip="Edit"><span class="rp-icon rp-icon-edit"></span></button></div>';
+            }).join('') + '</div>';
+            html += '<div class="me-group' + (active ? ' me-group-active' : '') + '">' + inner + rows + '</div>';
+          });
+          html += '</div><div class="me-a-foot"><button type="button" class="rp-default-button rp-default-button-size-small" data-act="cancel">Cancel</button>' +
+            (kind === 'chart' && st.screen === 'setup' ? '<button type="button" class="rp-default-button rp-default-button-size-small" data-act="back">Back to chart</button>' : '') + '</div></div>';
+          /* the icon strip: the same steps as icons, the Cancel and the final action at the bottom */
+          html += '<div class="me-rail">' + defs.map(function (s, i) { return '<button type="button" class="me-rail-btn' + (st.step === i ? ' me-rail-active' : '') + '" data-act="step" data-i="' + i + '" aria-label="' + esc(s.title) + '" data-rp-tooltip="' + esc(s.title) + '" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-' + s.icon + '"></span></button>'; }).join('') +
+            '<div class="me-rail-end"><button type="button" class="me-rail-btn" data-act="cancel" aria-label="Cancel" data-rp-tooltip="Cancel" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-close"></span></button>' +
+            '<button type="button" class="me-rail-btn" data-act="final" aria-label="' + finalLabel() + '" data-rp-tooltip="' + finalLabel() + '" data-rp-tooltip-placement="right"' + (chartEmpty() ? ' disabled' : '') + '><span class="rp-icon rp-icon-check"></span></button></div></div>';
+          A.innerHTML = html; A.classList.toggle('me-a-collapsed', st.aCol);
+          if (fk) { var el = $('[data-fk="' + fk + '"]', A); if (el) { var t = $('.rp-select-trigger', el) || el; t.focus(); } }
+        }
+
+        /* ═══ B: the options of the open step ═══ */
+        function bHead(title, desc, handle) {
+          return '<button type="button" class="me-handle" data-act="collapseA" aria-label="' + (st.aCol ? 'Expand the steps' : 'Collapse the steps') + '" data-rp-tooltip="' + (st.aCol ? 'Expand the steps' : 'Collapse the steps') + '" data-rp-tooltip-placement="bottom"><span class="rp-icon rp-icon-size-12 rp-icon-' + (st.aCol ? 'right' : 'left') + '"></span></button>' +
+            '<div class="me-b-head"><div><h2 class="rp-text-h6 me-h">' + esc(title) + '</h2>' + (desc ? '<p class="rp-text-caption rp-text-secondary">' + esc(desc) + '</p>' : '') + '</div><button type="button" class="rp-icon-button" data-act="closeB" aria-label="Close the panel" data-rp-tooltip="Close" data-rp-tooltip-placement="bottom"><span class="rp-icon rp-icon-close"></span></button></div>';
+        }
+        function itemHTML(d, selId) {
+          var sel = kind === 'single' && selId === d.id;
+          return '<button type="button" class="me-item' + (sel ? ' me-item-selected' : '') + '" data-act="pick" data-id="' + d.id + '"><span class="rp-icon rp-icon-' + ICON[d.cat] + '"></span><span class="me-item-main"><span>' + esc(d.name) + '</span><span class="me-item-sub">' + esc(d.page) + '</span></span>' + (sel ? '<span class="rp-icon rp-icon-right"></span>' : '') + '</button>';
+        }
+        function accHTML(key, title, desc, count, bodyHTML, forceOpen) {
+          var on = forceOpen || st.open[key], id = pre + '-acc-' + key.replace(/[^a-z0-9]/gi, '');
+          return '<div class="rp-accordion rp-accordion-secondary rp-accordion-show-dividers' + (on ? ' rp-accordion-expanded' : '') + '" data-acc="' + esc(key) + '"><button type="button" class="rp-accordion-summary" aria-expanded="' + !!on + '" aria-controls="' + id + '"><span class="rp-accordion-title"><span class="me-acc-title"><span>' + esc(title) + '</span>' + (desc ? '<span class="rp-text-caption">' + esc(desc) + '</span>' : '') + '</span><span class="me-acc-count">' + plural(count, 'metric') + '</span></span></button><div class="rp-accordion-details" id="' + id + '">' + bodyHTML + '</div></div>';
+        }
+        function libList() {
+          var q = st.q.trim().toLowerCase(), searching = q.length >= 3, selId = kind === 'single' && st.m ? st.m.id : null;
+          var pool = CATALOG.filter(function (d) { return !searching || (d.name + ' ' + d.page + ' ' + d.cat).toLowerCase().indexOf(q) >= 0; });
+          var html = '';
+          function group(key, title, desc, list, subs) {
+            if (!list.length) return;
+            var body = '', last = null;
+            list.forEach(function (d) { var s = subs === 'cat' ? d.cat : subs === 'sub' ? d.sub : ''; if (s && s !== last) { body += '<div class="me-sub">' + esc(s) + '</div>'; last = s; } body += itemHTML(d, selId); });
+            html += accHTML(key, title, desc, list.length, body, searching);
+          }
+          if (kind === 'single' && st.tab === 'page') {
+            var pages = []; pool.forEach(function (d) { if (pages.indexOf(d.page) < 0) pages.push(d.page); });
+            pages.forEach(function (p) { group(p, p, '', pool.filter(function (d) { return d.page === p; }), '')} );
+          } else {
+            group('Popular', 'Popular Metrics', 'Our most used metrics across sections', pool.filter(function (d) { return d.pop; }), 'cat');
+            ['Reviews', 'Surveys', 'Semantic'].forEach(function (c) { group(c, c, '', pool.filter(function (d) { return d.cat === c; }), 'sub'); });
+          }
+          if (!html) html = '<div class="rp-placeholder rp-placeholder-show me-empty"><span class="rp-icon rp-icon-size-80 rp-icon-not-found"></span><div class="rp-placeholder-content"><span class="rp-placeholder-title">No metrics found</span><span>Try another keyword</span></div></div>';
+          return html;
+        }
+        function libBody() {
+          var tabs = kind === 'single' ? '<div class="rp-tabs" role="tablist" aria-label="Metric kind"><button type="button" class="rp-tab' + (st.tab === 'single' ? ' rp-tab-selected' : '') + '" role="tab" aria-selected="' + (st.tab === 'single') + '" data-act="libtab" data-tab="single"><span class="rp-icon rp-icon-score-chart"></span> Single <span class="rp-tab-counter">' + CATALOG.length + '</span></button><button type="button" class="rp-tab' + (st.tab === 'page' ? ' rp-tab-selected' : '') + '" role="tab" aria-selected="' + (st.tab === 'page') + '" data-act="libtab" data-tab="page"><span class="rp-icon rp-icon-dashboard"></span> By page <span class="rp-tab-counter">' + CATALOG.length + '</span></button></div>' : '';
+          return bHead('Metric Library', 'Select the metric to add') + '<div class="me-b-body me-b-flush"><div class="me-b-pad"><div class="rp-search rp-search-size-small"><div class="rp-field-box"><span class="rp-icon rp-icon-search"></span><input class="rp-field-input" type="search" placeholder="Search by metric name" aria-label="Search metrics" data-q value="' + esc(st.q) + '" /><button type="button" class="rp-icon-button rp-icon-button-size-small rp-search-clear" aria-label="Clear search"><span class="rp-icon rp-icon-close"></span></button></div></div></div>' + tabs + '<div class="me-lib-list" data-ref="lib">' + libList() + '</div></div>';
+        }
+        function sw(f, label, on) { return '<label class="rp-form-control-label"><button type="button" class="rp-switch rp-switch-size-small' + (on ? ' rp-switch-checked' : '') + '" role="switch" aria-checked="' + !!on + '" data-f="' + f + '"></button> ' + esc(label) + '</label>'; }
+        function refineBody() {
+          var c = cur(), d = DEF[c.id], html = '';
+          html += '<h3 class="rp-text-subtitle1 me-sec">Parameters</h3><div class="me-fields">' + select('p', d.param.label, d.param.opts, c.p) + '<div class="me-switches">' + sw('goal', 'Show goal', c.goal) + (kind === 'chart' ? sw('prev', 'Show previous period', c.prev) : '') + '</div></div>';
+          if (kind === 'chart') html += '';
+          if (isSurvey(c)) {
+            html += '<hr class="rp-divider" /><h3 class="rp-text-subtitle1 me-sec">Filters and Views</h3><div class="rp-toggle-button-group rp-toggle-button-group-size-small" role="group" aria-label="Filters and views"><button type="button" class="rp-toggle-button' + (c.ftab === 'filters' ? ' rp-toggle-button-selected' : '') + '" aria-pressed="' + (c.ftab === 'filters') + '" data-act="ftab" data-tab="filters">Survey filters</button><button type="button" class="rp-toggle-button' + (c.ftab === 'views' ? ' rp-toggle-button-selected' : '') + '" aria-pressed="' + (c.ftab === 'views') + '" data-act="ftab" data-tab="views">Views</button></div>';
+            if (c.ftab === 'views') html += '<div class="me-fields">' + select('view', 'View', VIEWS, c.view) + '</div>';
+            else {
+              var n = c.flag === 'All responses' ? 0 : 1;
+              html += '<div class="rp-search rp-search-size-small"><div class="rp-field-box"><span class="rp-icon rp-icon-search"></span><input class="rp-field-input" type="search" placeholder="Search by filter name" aria-label="Search filters" /><button type="button" class="rp-icon-button rp-icon-button-size-small rp-search-clear" aria-label="Clear search"><span class="rp-icon rp-icon-close"></span></button></div></div>' +
+                '<div class="rp-tabs" role="tablist" aria-label="Filter options"><button type="button" class="rp-tab' + (c.stab === 'filters' ? ' rp-tab-selected' : '') + '" role="tab" aria-selected="' + (c.stab === 'filters') + '" data-act="stab" data-tab="filters">Filters <span class="rp-tab-counter">' + n + '</span></button><button type="button" class="rp-tab' + (c.stab === 'questions' ? ' rp-tab-selected' : '') + '" role="tab" aria-selected="' + (c.stab === 'questions') + '" data-act="stab" data-tab="questions">Questions</button></div>';
+              if (c.stab === 'questions') html += '<div class="me-fields">' + QUESTIONS.map(function (q) { return '<label class="rp-form-control-label"><input type="checkbox" class="rp-checkbox" checked /> ' + esc(q) + '</label>'; }).join('') + '</div>';
+              else html += '<h4 class="rp-text-subtitle2 me-sec">Filter responses</h4><div class="me-flag-head"><span class="rp-text-body2">Flagged responses</span><span class="rp-chip rp-chip-size-small rp-chip-info">Common filters</span></div><div class="me-row">' + select('flag', 'Flagged responses', FLAGS, c.flag) + '<button type="button" class="rp-default-button rp-default-button-size-small" data-act="stub" data-msg="Combining filters with OR is not part of this pattern"><span class="rp-icon rp-icon-add"></span>OR</button></div>' +
+                '<div><button type="button" class="rp-default-button rp-default-button-size-small" data-act="stub" data-msg="More response filters are not part of this pattern"><span class="rp-icon rp-icon-add"></span>Add response filters</button></div>' +
+                '<div class="me-resp">Responses<strong data-ref="resp">' + FLAG_N[c.flag] + ' <span>/ 14,594</span></strong></div><div><button type="button" class="rp-ghost-button" data-act="clearFilters"><span class="rp-icon rp-icon-reset"></span>Clear filters</button></div>';
+            }
+          }
+          return html;
+        }
+        function layoutBody() {
+          var c = cur();
+          return '<h3 class="rp-text-subtitle1 me-sec">Visualisation type</h3><div class="me-fields">' + select('layout', 'Layout', ['Line', 'Area'], c.layout) +
+            '<div class="rp-text-field rp-text-field-size-small rp-color-field"><label class="rp-field-label" for="' + pre + '-color">Color</label><div class="rp-field-box"><span class="rp-field-adornment">#</span><input class="rp-field-input" id="' + pre + '-color" type="text" maxlength="6" value="' + c.color + '" spellcheck="false" data-f="color" /><label class="rp-color-field-swatch"><input type="color" value="#' + c.color.toLowerCase() + '" aria-label="Pick the colour" /></label></div></div>' +
+            (c.layout === 'Area' ? '<div class="rp-text-field rp-text-field-size-small"><label class="rp-field-label" for="' + pre + '-opacity">Fill opacity</label><div class="rp-field-box"><input class="rp-field-input" id="' + pre + '-opacity" type="text" inputmode="numeric" value="' + c.opacity + '" data-f="opacity" /><span class="rp-field-adornment">%</span></div></div>' : '') + '</div>';
+        }
+        function axisName(i) { return i === 0 ? 'Left Y axis 1' : 'Right Y axis ' + i; }
+        function axisScale(a) { var m = byUid(a.ids[0]); return m ? SCALE_LABEL(m) : 'None'; }
+        function SCALE_LABEL(m) { return DEF[m.id].scale; }
+        function byUid(u) { return st.metrics.filter(function (m) { return m.uid === u; })[0]; }
+        function assigned() { var s = {}; st.axes.forEach(function (a) { a.ids.forEach(function (u) { s[u] = 1; }); }); return s; }
+        function axisHTML(a, i) {
+          var asg = assigned(), sc = axisScale(a), cands = st.metrics.filter(function (m) { return a.ids.indexOf(m.uid) >= 0 || (!asg[m.uid] && (sc === 'None' || SCALE_LABEL(m) === sc)); });
+          var val = a.ids.map(function (u) { return DEF[byUid(u).id].name; });
+          var shown = !val.length ? 'Select' : val.length > 2 ? val.length + ' selected' : val.join(', ');
+          var menu = (sc !== 'None' ? '<div class="rp-list-subheader">Scale: ' + esc(sc) + '</div>' : '') + cands.map(function (m) { var on = a.ids.indexOf(m.uid) >= 0; return '<button type="button" class="rp-menu-item' + (on ? ' rp-menu-item-selected' : '') + '" role="option" aria-selected="' + on + '" data-rp-value="' + m.uid + '"><span class="rp-checkbox-glyph"></span>' + esc(DEF[m.id].name) + '</button>'; }).join('');
+          return '<div class="me-axis" data-axis="' + i + '"><div class="me-axis-head"><span class="rp-text-caption rp-text-secondary" data-ref="scale">Scale: ' + esc(sc) + '</span>' + (i > 0 ? '<button type="button" class="rp-icon-button rp-icon-button-size-small" data-act="delAxis" data-i="' + i + '" aria-label="Delete ' + axisName(i) + '" data-rp-tooltip="Delete axis"><span class="rp-icon rp-icon-delete"></span></button>' : '') + '</div>' +
+            '<div class="rp-select rp-select-size-small rp-select-full-width rp-select-multiple" data-axis-select="' + i + '" data-rp-placeholder="Select"><span class="rp-field-label">' + axisName(i) + '</span><button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="' + axisName(i) + '"><span class="rp-select-value' + (val.length ? '' : ' rp-select-placeholder') + '">' + esc(shown) + '</span></button><div class="rp-menu" role="listbox" aria-multiselectable="true">' + menu + '</div></div></div>';
+        }
+        function unassignedHTML() {
+          var asg = assigned(), un = st.metrics.filter(function (m) { return !asg[m.uid]; });
+          return '<div class="me-unassigned" data-ref="unassigned"><h4 class="rp-text-subtitle2 me-sec">Unassigned metrics</h4>' + (un.length ? '<span class="me-chips">' + un.map(function (m) { return '<span class="rp-chip rp-chip-size-small rp-chip-info">' + esc(DEF[m.id].name) + ' · ' + SCALE_LABEL(m) + '</span>'; }).join('') + '</span>' : '<p class="rp-text-body2 rp-text-secondary">All metrics are assigned</p>') + '</div>';
+        }
+        function chartRefineBody() {
+          return '<h3 class="rp-text-subtitle1 me-sec">X axis</h3><div class="me-fields">' + select('group', 'Data grouping', GROUPS, st.group) + '</div><h3 class="rp-text-subtitle1 me-sec">Y axes</h3><div class="me-fields" data-ref="axes">' + st.axes.map(axisHTML).join('') + '</div>' +
+            '<div><button type="button" class="rp-default-button rp-default-button-size-small" data-act="addAxis"><span class="rp-icon rp-icon-add"></span>Add axis</button></div>' + unassignedHTML();
+        }
+        function renderB() {
+          var id = stepId(); if (!st.bOpen || !hasB(id)) { B.innerHTML = ''; return; }
+          var html;
+          if (id === 'library') html = libBody();
+          else {
+            var title, desc, body;
+            if (kind === 'chart' && st.screen === 'main') { title = 'Refine Chart'; desc = ''; body = chartRefineBody(); }
+            else { title = kind === 'chart' ? 'Metric Setup' : 'Refine Metric'; desc = kind === 'chart' ? 'Select parameters, filters or a view, then the layout and the title' : 'Select parameters, filters or use an existing view'; body = id === 'layout' ? layoutBody() : refineBody(); }
+            html = bHead(title, desc) + '<div class="me-b-body">' + body + '</div>';
+          }
+          B.innerHTML = html;
+        }
+
+        /* ═══ C: the preview ═══ */
+        function goalBlock(c, d) { return c.goal ? '<span class="me-goal"><span class="rp-icon rp-icon-goal"></span><span>Goal ' + d.goal + '<small>by 31 Dec 2026</small></span></span>' : ''; }
+        function cardHTML(c) {
+          var d = DEF[c.id], f = filtersOn(c), title = '<h3 class="rp-text-subtitle2 me-card-title">' + esc(c.title) + (f ? '<span class="rp-icon rp-icon-filter" aria-label="Filters applied"></span>' : '') + '</h3>', body;
+          if (c.layout === 'Donut Chart') {
+            var R = 70, L = 2 * Math.PI * R, v = d.frac * L, gA = d.gf * 360 - 90, gx = 90 + Math.cos(gA * Math.PI / 180) * R, gy = 90 + Math.sin(gA * Math.PI / 180) * R, gx2 = 90 + Math.cos(gA * Math.PI / 180) * (R - 7), gy2 = 90 + Math.sin(gA * Math.PI / 180) * (R - 7);
+            body = '<svg class="me-donut" width="180" height="180" viewBox="0 0 180 180" role="img" aria-label="' + esc(d.name) + ' ' + d.val + '"><circle cx="90" cy="90" r="' + R + '" fill="none" style="stroke: var(--neutral-08)" stroke-width="8" /><circle cx="90" cy="90" r="' + R + '" fill="none" style="stroke: var(--' + (d.tone === 'green' ? 'green-main' : 'orange-main') + ')" stroke-width="8" stroke-linecap="butt" stroke-dasharray="' + v.toFixed(1) + ' ' + L.toFixed(1) + '" transform="rotate(-90 90 90)" />' +
+              (c.goal ? '<line x1="' + gx.toFixed(1) + '" y1="' + gy.toFixed(1) + '" x2="' + gx2.toFixed(1) + '" y2="' + gy2.toFixed(1) + '" style="stroke: var(--background-paper)" stroke-width="3" />' : '') +
+              '<text x="90" y="92" text-anchor="middle" style="fill: var(--text-primary); font-size: 28px">' + esc(d.val) + '</text><text x="90" y="112" text-anchor="middle" style="fill: var(--text-secondary); font-size: 12px">-</text></svg><div class="me-donut-goal">' + goalBlock(c, d) + '</div>';
+          } else {
+            body = '<div class="me-score"><span class="kit-kpi-value">' + esc(d.val) + '</span>' + goalBlock(c, d) + '</div><p class="me-delta">-</p><div class="rp-progress-bar me-bar me-tone-' + d.tone + '"><div class="rp-progress-bar-track" role="progressbar" aria-label="' + esc(d.name) + '" aria-valuenow="' + (d.frac * 100).toFixed(1) + '" aria-valuemin="0" aria-valuemax="100"><div class="rp-progress-bar-value" style="width: ' + (d.frac * 100).toFixed(1) + '%"></div>' + (c.goal ? '<span class="me-bar-goal" style="left: ' + (d.gf * 100).toFixed(1) + '%"></span>' : '') + '</div></div>';
+          }
+          return '<section class="rp-tile me-card" aria-label="' + esc(c.title) + '"><div class="rp-tile-content">' + title + body + '</div></section>';
+        }
+        function chartHTML() {
+          var asg = assigned(), W = 1000, R = Math.max(0, st.axes.length - 1), x0 = 64, x1 = W - 24 - 56 * R, y0 = 16, y1 = 290, k = GROUP_K[st.group], svg = '', i;
+          var ax = st.axes.map(function (a) {
+            var vals = []; a.ids.forEach(function (u) { var m = byUid(u); if (!m) return; vals = vals.concat(agg(series(m.id, 0), k)); if (m.prev) vals = vals.concat(agg(series(m.id, 1), k)); if (m.goal) vals.push(SCALE[DEF[m.id].scale].goal); });
+            if (!vals.length) return null;
+            var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), pad = (hi - lo) * 0.1 || 1, step = niceStep(hi - lo + 2 * pad, 4);
+            lo = Math.floor((lo - pad) / step) * step; hi = Math.ceil((hi + pad) / step) * step; return { lo: lo, hi: hi, step: step };
+          });
+          function Y(a, v) { return y1 - (v - ax[a].lo) / (ax[a].hi - ax[a].lo) * (y1 - y0); }
+          var firstAx = ax.map(function (a) { return !!a; }).indexOf(true);
+          ax.forEach(function (a, ai) {
+            if (!a) return;
+            for (var t = a.lo; t <= a.hi + a.step / 2; t += a.step) {
+              var y = Y(ai, t).toFixed(1);
+              if (ai === firstAx) svg += '<line x1="' + x0 + '" x2="' + x1 + '" y1="' + y + '" y2="' + y + '" style="stroke: var(--neutral-10)" />';
+              svg += '<text x="' + (ai === 0 ? x0 - 8 : x1 + 10 + 56 * (ai - 1)) + '" y="' + (+y + 4) + '" text-anchor="' + (ai === 0 ? 'end' : 'start') + '" style="fill: var(--text-secondary); font-size: 11px">' + fmt(t, a.step) + '</text>';
+            }
+          });
+          [['1 Jan', 0], ['1 Feb', 31 / 89], ['1 Mar', 59 / 89]].forEach(function (t) { svg += '<text x="' + (x0 + (x1 - x0) * t[1]).toFixed(1) + '" y="' + (y1 + 22) + '" text-anchor="middle" style="fill: var(--text-secondary); font-size: 11px">' + t[0] + '</text>'; });
+          function path(arr, ai) { var n = arr.length; return arr.map(function (v, j) { return (j ? 'L' : 'M') + (x0 + (x1 - x0) * (n > 1 ? j / (n - 1) : 0.5)).toFixed(1) + ' ' + Y(ai, v).toFixed(1); }).join(' '); }
+          st.axes.forEach(function (a, ai) {
+            a.ids.forEach(function (u) {
+              var m = byUid(u); if (!m || !ax[ai]) return; var col = '#' + m.color, s = agg(series(m.id, 0), k);
+              if (m.prev) svg += '<path d="' + path(agg(series(m.id, 1), k), ai) + '" fill="none" stroke="' + col + '" stroke-width="1.5" stroke-opacity="0.4" />';
+              if (m.layout === 'Area') svg += '<path d="' + path(s, ai) + ' L' + x1 + ' ' + y1 + ' L' + x0 + ' ' + y1 + ' Z" fill="' + col + '" fill-opacity="' + (m.opacity / 100) + '" stroke="none" />';
+              svg += '<path d="' + path(s, ai) + '" fill="none" stroke="' + col + '" stroke-width="2" />';
+              if (m.goal) { var gy = Y(ai, SCALE[DEF[m.id].scale].goal).toFixed(1); svg += '<line x1="' + x0 + '" x2="' + x1 + '" y1="' + gy + '" y2="' + gy + '" stroke="' + col + '" stroke-width="1.5" stroke-dasharray="5 4" /><rect x="' + x0 + '" y="' + (gy - 8) + '" width="36" height="16" rx="2" fill="' + col + '" /><text x="' + (x0 + 18) + '" y="' + (+gy + 4) + '" text-anchor="middle" style="fill: var(--text-inverse); font-size: 10px">Goal</text>'; }
+            });
+          });
+          var legend = st.axes.reduce(function (p, a) { return p.concat(a.ids); }, []).map(function (u) { var m = byUid(u); return '<span class="kit-legend-item"><span class="kit-legend-mark" style="background: #' + m.color + '"></span>' + esc(DEF[m.id].name) + '</span>'; }).join('');
+          var f = st.metrics.some(filtersOn);
+          return '<section class="rp-tile me-card me-card-chart" aria-label="' + esc(st.title) + '"><div class="rp-tile-content"><h3 class="rp-text-subtitle2 me-card-title">' + esc(st.title) + (f ? '<span class="rp-icon rp-icon-filter" aria-label="Filters applied"></span>' : '') + '</h3><svg class="kit-chart" viewBox="0 0 ' + W + ' 320" role="img" aria-label="' + esc(st.title) + ': ' + st.metrics.length + ' metrics, ' + st.group.toLowerCase() + ', 1 Jan 2026 to 31 Mar 2026">' + svg + '</svg><div class="kit-legend">' + legend + '</div></div></section>';
+        }
+        function previewMetric() { return kind === 'single' ? st.m : (st.screen === 'setup' ? st.draft : null); }
+        function renderPreview() {
+          var html, W = 320;
+          if (kind === 'single' || st.screen === 'setup') {
+            var c = previewMetric();
+            if (kind === 'single') html = cardHTML(c);
+            else { var keepM = st.metrics, keepA = st.axes, keepT = st.title, tmp = copy(c); st.metrics = [tmp]; st.axes = [{ ids: [tmp.uid] }]; st.title = tmp.title; html = chartHTML(); st.metrics = keepM; st.axes = keepA; st.title = keepT; }
+            W = kind === 'single' ? 320 : 1000; hint.hidden = true;
+          } else if (!st.metrics.length) { html = '<div class="rp-placeholder rp-placeholder-show"><span class="rp-icon rp-icon-size-80 rp-icon-no-data"></span><div class="rp-placeholder-content"><span class="rp-placeholder-title">Add a metric to get started</span><span>The chart preview appears once you configure at least one metric</span></div></div>'; W = 420; }
+          else { html = chartHTML(); W = 1000; }
+          hint.hidden = !(kind === 'chart' && st.screen === 'main' && !st.metrics.length);
+          if (!hint.hidden) hint.textContent = 'Data appears once you configure your first metric';
+          st.W = W; canvas.innerHTML = html; fit();
+        }
+        function fit() {
+          var W = st.W || 320, sw = stage.clientWidth, s = st.zoom;
+          if (s == null) s = Math.max(0.1, Math.min(1, (sw - 32) / W));
+          st.cur = s; canvas.style.width = W + 'px'; canvas.style.transform = 'scale(' + s + ')'; fitEl.style.width = (W * s) + 'px'; fitEl.style.height = (canvas.offsetHeight * s) + 'px';
+          pct.textContent = Math.round(s * 100) + ' %';
+          zoomBar.hidden = (kind === 'single' && sw > 480) || (kind === 'chart' && st.screen === 'main' && !st.metrics.length);
+        }
+        function chartEmpty() { return kind === 'chart' && st.screen === 'main' && !st.metrics.length; }
+        function renderFoot() {
+          var ids = steps(), last = ids.length - 1, empty = chartEmpty(), isLast = st.step >= last && !empty, html = '';
+          function dis(btn, tip) { return '<span data-rp-tooltip="' + tip + '" data-rp-tooltip-placement="top">' + btn + '</span>'; }
+          var nextBtn = '<button type="button" class="rp-main-button rp-main-button-size-small" data-act="next"' + (empty ? ' disabled' : '') + '>Next</button>';
+          var finBtn = '<button type="button" class="' + (isLast ? 'rp-main-button' : 'rp-default-button') + ' ' + (isLast ? 'rp-main-button-size-small' : 'rp-default-button-size-small') + '" data-act="final"' + (empty ? ' disabled' : '') + '>' + finalLabel() + '</button>';
+          if (empty) { nextBtn = dis(nextBtn, 'Select a metric first'); finBtn = dis(finBtn, 'Select a metric first'); }
+          if (!isLast) html += nextBtn; html += finBtn; foot.innerHTML = html;
+        }
+        function renderC() {
+          widen.setAttribute('aria-label', st.wide ? 'Shrink the preview' : 'Expand the preview'); widen.setAttribute('data-rp-tooltip', st.wide ? 'Shrink the preview' : 'Expand the preview');
+          widen.firstElementChild.className = 'rp-icon rp-icon-size-12 rp-icon-' + (st.wide ? 'right' : 'left'); widen.hidden = !st.bOpen;
+          renderPreview(); renderFoot();
+        }
+        function render() {
+          root.classList.toggle('me-a-collapsed', st.aCol); root.classList.toggle('me-b-closed', !(st.bOpen && hasB(stepId()))); root.classList.toggle('me-wide', st.wide);
+          renderA(); renderB(); renderC();
+        }
+
+        /* ═══ the chart: axes and metrics ═══ */
+        function addToAxes(m) {
+          var sc = SCALE_LABEL(m), a = st.axes.filter(function (x) { return x.ids.length && axisScale(x) === sc; })[0];
+          if (!a) { a = st.axes.filter(function (x) { return !x.ids.length; })[0]; if (!a) { a = { ids: [] }; st.axes.push(a); } }
+          a.ids.push(m.uid);
+        }
+        function removeFromAxes(u) { st.axes.forEach(function (a) { a.ids = a.ids.filter(function (x) { return x !== u; }); }); if (!st.metrics.length) st.axes = []; }
+
+        /* ═══ actions ═══ */
+        function reset() { init(); render(); }
+        function pick(id) {
+          if (kind === 'single') { st.m = cfg(id, kind); renderA(); renderPreview(); renderFoot(); $$('.me-item', B).forEach(function (b) { var on = b.getAttribute('data-id') === id; b.classList.toggle('me-item-selected', on); var ch = $('.rp-icon-right', b); if (on && !ch) b.insertAdjacentHTML('beforeend', '<span class="rp-icon rp-icon-right"></span>'); if (!on && ch) ch.remove(); }); return; }
+          if (st.metrics.length >= MAX) { snack('You can add up to ' + MAX + ' metrics', 'error'); return; }
+          st.draft = cfg(id, kind); st.screen = 'setup'; st.editIdx = -1; st.step = 0; st.bOpen = true; st.zoom = null; render();
+        }
+        function finish() {
+          if (kind === 'single') { snack('Metric configured'); return; }
+          if (st.screen === 'setup') {
+            var d = st.draft;
+            if (st.editIdx >= 0) { st.metrics[st.editIdx] = d; snack('Chart updated'); } else { st.metrics.push(d); addToAxes(d); snack('Metric added to chart'); }
+            st.screen = 'main'; st.draft = null; st.step = 0; st.bOpen = true; st.zoom = null; render(); return;
+          }
+          snack('Chart configured');
+        }
+        function setF(f, v, el) {
+          var c = cur(), redrawB = false;
+          if (f === 'ctitle') st.title = v;
+          else if (f === 'group') st.group = v;
+          else if (c) {
+            if (f === 'goal' || f === 'prev') c[f] = v === true;
+            else if (f === 'color') { if (!/^[0-9a-f]{6}$/i.test(v)) return; c.color = v.toUpperCase(); }
+            else if (f === 'opacity') { var n = parseInt(v, 10); if (isNaN(n)) return; c.opacity = Math.max(0, Math.min(100, n)); }
+            else if (f === 'title') { c.title = v; c.edited = true; }
+            else if (f === 'p') { c.p = v; if (kind === 'single' && DEF[c.id].param.opts.indexOf(DEF[c.id].name) >= 0 && !c.edited) { /* the title keeps the metric name */ } }
+            else if (f === 'layout') { c.layout = v; redrawB = kind === 'chart'; }
+            else c[f] = v;
+          }
+          if (f === 'title' || f === 'ctitle') { renderPreview(); return; }
+          if (f === 'flag') { var r = $('[data-ref="resp"]', B); if (r) r.innerHTML = FLAG_N[v] + ' <span>/ 14,594</span>'; var tc = $('.rp-tab-counter', B); if (tc) tc.textContent = v === 'All responses' ? 0 : 1; }
+          renderA(); renderPreview(); if (redrawB) renderB();
+        }
+        function refreshAxes(skip) {
+          $$('.me-axis', B).forEach(function (el) { var i = +el.getAttribute('data-axis'); if (i === skip) { var s = $('[data-ref="scale"]', el); if (s) s.textContent = 'Scale: ' + axisScale(st.axes[i]); return; } el.outerHTML = axisHTML(st.axes[i], i); });
+          var un = $('[data-ref="unassigned"]', B); if (un) un.outerHTML = unassignedHTML();
+          renderA(); renderPreview();
+        }
+        root.addEventListener('click', function (e) {
+          var t = e.target.closest('[data-act]'); if (!t || !root.contains(t)) { var fm = e.target.closest('[data-step-form]'); if (fm && !e.target.closest('.me-step-field') && +fm.getAttribute('data-step-form') !== st.step) go(+fm.getAttribute('data-step-form')); return; }
+          var a = t.getAttribute('data-act'), i = +t.getAttribute('data-i');
+          if (a === 'step') { st.zoom = null; go(i); }
+          else if (a === 'next') { go(st.step + 1); }
+          else if (a === 'final') finish();
+          else if (a === 'cancel') { reset(); snack('Changes discarded', 'info'); }
+          else if (a === 'back') { st.screen = 'main'; st.draft = null; st.step = 0; st.bOpen = true; st.zoom = null; render(); }
+          else if (a === 'closeB') { st.bOpen = false; st.wide = false; render(); }
+          else if (a === 'collapseA') { if (st.aCol) { st.aCol = false; st.wide = false; } else st.aCol = true; render(); }
+          else if (a === 'widen') { if (!st.wide) { st.wide = true; st.aCol = true; } else st.wide = false; st.zoom = null; render(); }
+          else if (a === 'pick') pick(t.getAttribute('data-id'));
+          else if (a === 'libtab') { st.tab = t.getAttribute('data-tab'); renderB(); }
+          else if (a === 'ftab') { cur().ftab = t.getAttribute('data-tab'); renderA(); renderB(); renderPreview(); }
+          else if (a === 'stab') { cur().stab = t.getAttribute('data-tab'); renderB(); }
+          else if (a === 'clearFilters') { cur().flag = 'All responses'; renderA(); renderB(); renderPreview(); }
+          else if (a === 'stub') snack(t.getAttribute('data-msg'), 'info');
+          else if (a === 'zoomIn') { st.zoom = Math.min(2, Math.round((st.cur + 0.1) * 10) / 10); fit(); }
+          else if (a === 'zoomOut') { st.zoom = Math.max(0.1, Math.round((st.cur - 0.1) * 10) / 10); fit(); }
+          else if (a === 'zoomReset') { st.zoom = null; fit(); }
+          else if (a === 'delMetric') { var m = st.metrics.splice(i, 1)[0]; removeFromAxes(m.uid); snack('Metric removed'); if (!st.metrics.length) { st.step = 0; st.bOpen = true; } render(); }
+          else if (a === 'editMetric') { st.draft = copy(st.metrics[i]); st.editIdx = i; st.screen = 'setup'; st.step = 0; st.bOpen = true; st.zoom = null; render(); }
+          else if (a === 'addAxis') { st.axes.push({ ids: [] }); renderB(); }
+          else if (a === 'delAxis') { st.axes.splice(i, 1); renderB(); renderA(); renderPreview(); }
+        });
+        root.addEventListener('pointerdown', function (e) {
+          var fm = e.target.closest('[data-step-form]'); if (!fm) return; var i = +fm.getAttribute('data-step-form');
+          if (i === st.step && !st.bOpen) return;
+          st.step = i; st.bOpen = false; $$('.me-group', A).forEach(function (g, j) { g.classList.toggle('me-group-active', j === i); }); root.classList.toggle('me-b-closed', true); renderB(); renderFoot(); fit();
+        });
+        root.addEventListener('input', function (e) {
+          var el = e.target;
+          if (el.hasAttribute('data-q')) { st.q = el.value; var l = ref('lib') || $('.me-lib-list', B); if (l) l.innerHTML = libList(); return; }
+          var f = el.getAttribute('data-f'); if (f && (el.tagName === 'INPUT')) setF(f, el.value, el);
+        });
+        root.addEventListener('change', function (e) {
+          var el = e.target, ax = el.closest('[data-axis-select]');
+          if (ax) { var i = +ax.getAttribute('data-axis-select'); st.axes[i].ids = rpSelectValues(ax).map(Number); refreshAxes(i); return; }
+          var s = el.closest('.rp-select[data-f]'); if (s && root.contains(s)) { setF(s.getAttribute('data-f'), rpSelectValues(s)[0], s); return; }
+          if (el.matches && el.matches('.rp-switch[data-f]')) setF(el.getAttribute('data-f'), el.getAttribute('aria-checked') === 'true', el);
+        });
+        /* the accordions of the library toggle themselves (shared.js): remember which are open */
+        root.addEventListener('click', function (e) { var s = e.target.closest('.rp-accordion-summary'); if (!s) return; var acc = s.closest('[data-acc]'); if (acc) setTimeout(function () { st.open[acc.getAttribute('data-acc')] = acc.classList.contains('rp-accordion-expanded') ? 1 : 0; }, 0); });
+        if (window.ResizeObserver) new ResizeObserver(function () { if (st.zoom == null && !root.hidden) fit(); }).observe(stage);
+        document.addEventListener('kit-case-change', function () { setTimeout(fit, 0); });
+        render();
+      }
+      $$('.me').forEach(makeEditor);
+    })();
+  </script>
+</body>
+</html>

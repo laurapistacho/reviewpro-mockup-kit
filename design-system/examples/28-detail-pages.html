@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profiles · Reviewpro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../foundation/shared.css" />
+  <link rel="stylesheet" href="../foundation/rp-icons.css" />
+  <style>
+    /* Page only: the colour of a middle score (as starter 17) and a clickable row. Layout is kit-detail-* (shared.css, components/kit-detail-pages.md). */
+    .tone-mid { color: var(--orange-60); }
+    .score-cell { font-weight: 600; }
+    .profile-select { width: 200px; margin: 16px 0; }
+  </style>
+</head>
+<body>
+  <header class="rp-top-bar rp-top-bar-corporate">
+    <div class="rp-top-bar-left">
+      <img class="rp-top-bar-logo" src="../brand/establishment-logo.png" alt="" />
+      <span class="rp-top-bar-establishment-text"><strong>Gregor Samsa</strong></span>
+    </div>
+    <div class="rp-top-bar-right">
+      <button type="button" class="rp-icon-button" data-rp-top-bar="notifications" aria-label="Notifications" data-rp-tooltip="Notifications" data-rp-tooltip-placement="bottom"><span class="rp-badge rp-badge-error rp-badge-size-small"><span class="rp-icon rp-icon-alert"></span><span class="rp-badge-content">4</span></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="help" aria-label="Help" data-rp-tooltip="Help" data-rp-tooltip-placement="bottom"><span class="rp-icon rp-icon-question-mark"></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="apps" aria-label="App Launcher" data-rp-tooltip="App Launcher" data-rp-tooltip-placement="bottom"><span class="rp-icon rp-icon-size-32 rp-icon-shiji-menu"></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="account" aria-label="Account menu, Gregor Samsa" data-rp-user-name="Gregor Samsa" data-rp-user-email="gregor.samsa@coastalhotels.com"><span class="rp-avatar">GS</span></button>
+    </div>
+  </header>
+  <div class="rp-shell-body">
+    <nav class="rp-side-bar" aria-label="Main navigation">
+      <a class="rp-side-bar-item" href="#" data-rp-section="dashboard" aria-label="Dynamic Dashboard" data-rp-tooltip="Dynamic Dashboard" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-dashboard"></span></a>
+      <a class="rp-side-bar-item" href="#" data-rp-section="home" aria-label="My Page" data-rp-tooltip="My Page" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-home"></span></a>
+      <button type="button" class="rp-side-bar-item" data-rp-section="reviews" aria-label="Reviews" data-rp-tooltip="Reviews" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-reviews"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="surveys" aria-label="Surveys" data-rp-tooltip="Surveys" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-survey"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="semantic" aria-label="Semantic" data-rp-tooltip="Semantic" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-semantic"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="cases" aria-label="Cases" data-rp-tooltip="Cases" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-case"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="messaging" aria-label="Messaging" data-rp-tooltip="Messaging" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-messaging"></span></button>
+      <button type="button" class="rp-side-bar-item rp-side-bar-item-active" data-rp-section="guests" aria-label="Guests" data-rp-tooltip="Guests" data-rp-tooltip-placement="right" aria-controls="panel-guests" aria-expanded="false" data-rp-current><span class="rp-icon rp-icon-guest"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="revenue" aria-label="Revenue Optimizer" data-rp-tooltip="Revenue Optimizer" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-revenue-optimizer"></span></button>
+      <a class="rp-side-bar-item" href="#" data-rp-section="analytics" aria-label="Analytics" data-rp-tooltip="Analytics" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-analytics"></span></a>
+      <button type="button" class="rp-side-bar-item" data-rp-section="manage" aria-label="Manage" data-rp-tooltip="Manage" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-manage"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="settings" aria-label="Settings" data-rp-tooltip="Settings" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-settings-outlined"></span></button>
+      <button type="button" class="rp-side-bar-item rp-side-bar-knowledge-hub" aria-label="Knowledge Hub" data-rp-tooltip="Knowledge Hub" data-rp-tooltip-placement="right" data-rp-snackbar="Opens the Knowledge Hub" data-rp-snackbar-variant="info"><span class="rp-side-bar-knowledge-hub-glyph"><span class="rp-icon rp-icon-learning"></span></span></button>
+    </nav>
+    <aside class="rp-side-bar-panel" id="panel-guests" aria-label="Guests pages">
+      <div class="rp-side-bar-panel-header">Guests</div>
+      <ul class="rp-side-bar-panel-list">
+        <li><a class="rp-side-bar-panel-item" href="#" data-case-nav="stay"><span>Stays</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="#"><span>Delivery</span></a></li>
+        <li><a class="rp-side-bar-panel-item rp-side-bar-panel-item-active" href="#" aria-current="page" data-case-nav="list"><span>Profiles</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="#"><span>Activities</span></a></li>
+      </ul>
+      <img class="rp-side-bar-panel-logo" src="../brand/reviewpro-reputation-logo.svg" alt="Reviewpro Reputation" />
+    </aside>
+    <main class="rp-content">
+      <div class="rp-content-wrapper" data-kit-case="Profile list" data-kit-case-detail="Guests › Profiles: a list of guests with a search in each column header; a click on a row opens the profile" data-page-title="Profiles" data-nav="list">
+        <div class="rp-page-header"><h1 class="rp-page-header-title">Profiles</h1></div>
+        <hr class="rp-divider rp-page-header-divider" />
+        <div class="kit-stack">
+          <div class="rp-select rp-select-size-small profile-select" data-rp-placeholder="Select">
+            <span class="rp-field-label">Stay list</span>
+            <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Stay list"><span class="rp-select-value">All stay lists</span></button>
+            <div class="rp-menu" role="listbox">
+              <button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">All stay lists</button>
+              <button type="button" class="rp-menu-item" role="option" aria-selected="false">Daylight PMS - group 3 hotels</button>
+              <button type="button" class="rp-menu-item" role="option" aria-selected="false">Custom API Integration</button>
+            </div>
+          </div>
+          <section class="rp-tile">
+            <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-tile-title-label">Profiles list</h2></div></div>
+            <div class="rp-tile-table">
+              <table class="rp-table rp-table-density-regular" id="profilesTable">
+                <thead><tr><th class="rp-table-head-search rp-table-cell-primary"><div class="rp-table-head">Guest name<button type="button" class="rp-icon-button rp-icon-button-size-small rp-table-head-action" data-rp-head-search aria-label="Search by guest name"><span class="rp-icon rp-icon-search"></span></button></div><div class="rp-search rp-search-size-small rp-table-head-search-field" data-rp-filter="profilesTable" data-rp-chip-label="Guest name"><div class="rp-field-box"><span class="rp-icon rp-icon-search"></span><input class="rp-field-input" type="search" placeholder="Guest name" aria-label="Search by guest name" /><button type="button" class="rp-icon-button rp-icon-button-size-small rp-search-clear" aria-label="Clear search" hidden><span class="rp-icon rp-icon-close"></span></button></div></div></th><th class="rp-table-head-search"><div class="rp-table-head">Guest ID<button type="button" class="rp-icon-button rp-icon-button-size-small rp-table-head-action" data-rp-head-search aria-label="Search by guest id"><span class="rp-icon rp-icon-search"></span></button></div><div class="rp-search rp-search-size-small rp-table-head-search-field" data-rp-filter="profilesTable" data-rp-chip-label="Guest ID"><div class="rp-field-box"><span class="rp-icon rp-icon-search"></span><input class="rp-field-input" type="search" placeholder="Guest ID" aria-label="Search by guest id" /><button type="button" class="rp-icon-button rp-icon-button-size-small rp-search-clear" aria-label="Clear search" hidden><span class="rp-icon rp-icon-close"></span></button></div></div></th><th class="rp-table-head-search"><div class="rp-table-head">Phone number<button type="button" class="rp-icon-button rp-icon-button-size-small rp-table-head-action" data-rp-head-search aria-label="Search by phone number"><span class="rp-icon rp-icon-search"></span></button></div><div class="rp-search rp-search-size-small rp-table-head-search-field" data-rp-filter="profilesTable" data-rp-chip-label="Phone number"><div class="rp-field-box"><span class="rp-icon rp-icon-search"></span><input class="rp-field-input" type="search" placeholder="Phone number" aria-label="Search by phone number" /><button type="button" class="rp-icon-button rp-icon-button-size-small rp-search-clear" aria-label="Clear search" hidden><span class="rp-icon rp-icon-close"></span></button></div></div></th><th class="rp-table-head-search"><div class="rp-table-head">Email<button type="button" class="rp-icon-button rp-icon-button-size-small rp-table-head-action" data-rp-head-search aria-label="Search by email"><span class="rp-icon rp-icon-search"></span></button></div><div class="rp-search rp-search-size-small rp-table-head-search-field" data-rp-filter="profilesTable" data-rp-chip-label="Email"><div class="rp-field-box"><span class="rp-icon rp-icon-search"></span><input class="rp-field-input" type="search" placeholder="Email" aria-label="Search by email" /><button type="button" class="rp-icon-button rp-icon-button-size-small rp-search-clear" aria-label="Clear search" hidden><span class="rp-icon rp-icon-close"></span></button></div></div></th><th class="rp-table-numeric">Profile score</th></tr></thead>
+                <tbody>
+                    <tr class="rp-table-row-clickable" tabindex="0" data-go="profile"><td class="rp-table-cell-primary"><div class="rp-table-person"><span class="rp-avatar rp-avatar-round rp-avatar-size-24">AC</span><span>Amelia Costa</span></div></td><td>guest_1611202601</td><td>+34 612 345 601</td><td>amelia.costa@mail.com</td><td class="rp-table-numeric">-</td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" data-go="profile"><td class="rp-table-cell-primary"><div class="rp-table-person"><span class="rp-avatar rp-avatar-round rp-avatar-size-24">DW</span><span>Daniel Wright</span></div></td><td>guest_2909202601</td><td>+44 7700 900 112</td><td>d.wright@mail.com</td><td class="rp-table-numeric">-</td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" data-go="profile"><td class="rp-table-cell-primary"><div class="rp-table-person"><span class="rp-avatar rp-avatar-round rp-avatar-size-24">CF</span><span>Camille Fontaine</span></div></td><td>guest_2309202603</td><td>+33 6 12 34 56 78</td><td>camille.f@mail.com</td><td class="rp-table-numeric">-</td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" data-go="profile"><td class="rp-table-cell-primary"><div class="rp-table-person"><span class="rp-avatar rp-avatar-round rp-avatar-size-24">TK</span><span>Tomas Kowalski</span></div></td><td>guest_2309202604</td><td>+48 601 234 567</td><td>tomas.k@mail.com</td><td class="rp-table-numeric"><span class="tone-mid score-cell">60%</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" data-go="profile"><td class="rp-table-cell-primary"><div class="rp-table-person"><span class="rp-avatar rp-avatar-round rp-avatar-size-24">PN</span><span>Priya Nair</span></div></td><td>guest_2309202602</td><td>+91 98765 43210</td><td>priya.nair@mail.com</td><td class="rp-table-numeric">-</td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" data-go="profile"><td class="rp-table-cell-primary"><div class="rp-table-person"><span class="rp-avatar rp-avatar-round rp-avatar-size-24">EM</span><span>Elena Marques</span></div></td><td>guest_0405202602</td><td>+34 612 345 678</td><td>elena.marques@mail.com</td><td class="rp-table-numeric"><span class="tone-mid score-cell">65%</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" data-go="profile"><td class="rp-table-cell-primary"><div class="rp-table-person"><span class="rp-avatar rp-avatar-round rp-avatar-size-24">LM</span><span>Lucas Martin</span></div></td><td>guest_0405202601</td><td>+33 6 98 76 54 32</td><td>lucas.martin@mail.com</td><td class="rp-table-numeric">-</td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" data-go="profile"><td class="rp-table-cell-primary"><div class="rp-table-person"><span class="rp-avatar rp-avatar-round rp-avatar-size-24">ER</span><span>Ella Robinson</span></div></td><td>guest_1809202650</td><td>+44 7700 900 245</td><td>ella.robinson@mail.com</td><td class="rp-table-numeric">-</td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" data-go="profile"><td class="rp-table-cell-primary"><div class="rp-table-person"><span class="rp-avatar rp-avatar-round rp-avatar-size-24">RD</span><span>Raphael Dubois</span></div></td><td>guest_1809202649</td><td>+33 6 45 67 89 01</td><td>raphael.dubois@mail.com</td><td class="rp-table-numeric">-</td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" data-go="profile"><td class="rp-table-cell-primary"><div class="rp-table-person"><span class="rp-avatar rp-avatar-round rp-avatar-size-24">LD</span><span>Louise Durand</span></div></td><td>guest_1809202648</td><td>+33 6 23 45 67 89</td><td>louise.durand@mail.com</td><td class="rp-table-numeric">-</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="rp-table-pagination" data-rp-table="profilesTable" data-rp-total="68">
+                  <div class="rp-table-pagination-rows"><span>Rows per page:</span>
+                    <div class="rp-select rp-select-inline" data-rp-placeholder="Select">
+                      <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Rows per page"><span class="rp-select-value">10</span></button>
+                      <div class="rp-menu" role="listbox"><button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">10</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">25</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">50</button></div>
+                    </div>
+                  </div>
+                  <span class="rp-table-pagination-range">1-10 of 68</span>
+                  <div class="rp-table-pagination-actions">
+                    <button type="button" class="rp-icon-button" data-rp-page="first" aria-label="First page"><span class="rp-icon rp-icon-rewind"></span></button>
+                    <button type="button" class="rp-icon-button" data-rp-page="prev" aria-label="Previous page"><span class="rp-icon rp-icon-left"></span></button>
+                    <button type="button" class="rp-icon-button" data-rp-page="next" aria-label="Next page"><span class="rp-icon rp-icon-right"></span></button>
+                    <button type="button" class="rp-icon-button" data-rp-page="last" aria-label="Last page"><span class="rp-icon rp-icon-fast-forward"></span></button>
+                  </div>
+                </div>
+          </section>
+        </div>
+      </div>
+      <div hidden class="rp-content-wrapper" data-kit-case="Profile detail" data-kit-case-detail="Guests › Profiles › a profile: tiles of the guest's surveys, stays and campaigns, and the guest details in a narrow tile on the right" data-page-title="Elena Marques" data-nav="list">
+        <div class="rp-page-header">
+          <div class="rp-page-header-text"><nav class="rp-breadcrumbs" aria-label="Breadcrumb"><a class="rp-breadcrumb-link" href="#" data-go="list">Profiles</a><span class="rp-breadcrumb-separator">/</span><span class="rp-breadcrumb-text" aria-current="page">Elena Marques</span></nav><h1 class="rp-page-header-title">Elena Marques</h1></div>
+          <div class="rp-page-header-actions"><span class="kit-detail-pager-label">Profile 6 of 68</span><button type="button" class="rp-icon-button" aria-label="Previous profile" data-rp-snackbar="Opens the previous profile" data-rp-snackbar-variant="info"><span class="rp-icon rp-icon-left"></span></button><button type="button" class="rp-icon-button" aria-label="Next profile" data-rp-snackbar="Opens the next profile" data-rp-snackbar-variant="info"><span class="rp-icon rp-icon-right"></span></button></div>
+        </div>
+        <hr class="rp-divider rp-page-header-divider" />
+        <div class="kit-detail">
+          <div class="kit-detail-main">
+            <section class="rp-tile">
+              <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-tile-title-label">Survey responses</h2></div></div>
+              <div class="kit-detail-summary"><div class="kit-label-value"><span class="kit-label-value-label">Responses</span><span>2</span></div><div class="kit-label-value"><span class="kit-label-value-label">Overall score</span><span class="tone-mid rp-text-semibold">65 %</span></div><div class="kit-label-value"><span class="kit-label-value-label">NPS</span><span class="rp-text-error rp-text-semibold">Detractor</span></div></div>
+              <div class="rp-tile-table">
+                <table class="rp-table rp-table-density-compact" aria-label="Survey responses">
+                  <thead><tr><th>Survey</th><th class="rp-table-sorted" aria-sort="descending"><button type="button" class="rp-table-sort rp-table-sort-active">Responded on<span class="rp-icon rp-icon-arrow-down"></span></button></th><th>Score</th><th>NPS</th><th>Cases</th><th>Replied</th></tr></thead>
+                  <tbody>
+                    <tr><td>Post-stay survey, 5 hotels</td><td>09 Sep 2026</td><td><span class="tone-mid">7 / 10</span></td><td><span class="rp-text-error">Detractor</span></td><td>-</td><td>-</td></tr>
+                    <tr><td>Spa feedback with NPS</td><td>09 Sep 2026</td><td><span class="tone-mid">3 / 5</span></td><td><span class="rp-text-error">Detractor</span></td><td>-</td><td>-</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+            <section class="rp-tile">
+              <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-tile-title-label">Stays</h2></div></div>
+              <div class="kit-detail-summary"><div class="kit-label-value"><span class="kit-label-value-label">Stays</span><span>51</span></div><div class="kit-label-value"><span class="kit-label-value-label">Average nights</span><span>1</span></div><div class="kit-label-value"><span class="kit-label-value-label">Average days between stays</span><span>3</span></div></div>
+              <div class="rp-tile-table">
+                <table class="rp-table rp-table-density-compact" id="staysTable" aria-label="Stays">
+                  <thead><tr><th>Status</th><th class="rp-table-cell-primary">Establishment</th><th class="rp-table-sorted" aria-sort="descending"><button type="button" class="rp-table-sort rp-table-sort-active">Dates<span class="rp-icon rp-icon-arrow-down"></span></button></th><th class="rp-table-numeric">Nights</th></tr></thead>
+                  <tbody>
+                    <tr class="rp-table-row-clickable" tabindex="0" data-go="stay"><td><span class="rp-chip rp-chip-size-small rp-chip-confirmation">Checked out</span></td><td class="rp-table-cell-primary">Grand Marina Resort &amp; Spa</td><td><div class="rp-table-person-text"><span>22 Sep 2026</span><span>23 Sep 2026</span></div></td><td class="rp-table-numeric">1</td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" data-go="stay"><td><span class="rp-chip rp-chip-size-small rp-chip-confirmation">Checked out</span></td><td class="rp-table-cell-primary">Grand Marina Resort &amp; Spa</td><td><div class="rp-table-person-text"><span>15 Sep 2026</span><span>16 Sep 2026</span></div></td><td class="rp-table-numeric">1</td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" data-go="stay"><td><span class="rp-chip rp-chip-size-small rp-chip-confirmation">Checked out</span></td><td class="rp-table-cell-primary">Azure Bay Hotel</td><td><div class="rp-table-person-text"><span>15 Sep 2026</span><span>16 Sep 2026</span></div></td><td class="rp-table-numeric">1</td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" data-go="stay"><td><span class="rp-chip rp-chip-size-small rp-chip-confirmation">Checked out</span></td><td class="rp-table-cell-primary">Grand Marina Resort &amp; Spa</td><td><div class="rp-table-person-text"><span>8 Sep 2026</span><span>9 Sep 2026</span></div></td><td class="rp-table-numeric">1</td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" data-go="stay"><td><span class="rp-chip rp-chip-size-small rp-chip-confirmation">Checked out</span></td><td class="rp-table-cell-primary">Seaside Palace</td><td><div class="rp-table-person-text"><span>8 Sep 2026</span><span>9 Sep 2026</span></div></td><td class="rp-table-numeric">1</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="rp-table-pagination" data-rp-table="staysTable" data-rp-total="51">
+                  <div class="rp-table-pagination-rows"><span>Rows per page:</span>
+                    <div class="rp-select rp-select-inline" data-rp-placeholder="Select">
+                      <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Rows per page"><span class="rp-select-value">5</span></button>
+                      <div class="rp-menu" role="listbox"><button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">5</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">10</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">25</button></div>
+                    </div>
+                  </div>
+                  <span class="rp-table-pagination-range">1-5 of 51</span>
+                  <div class="rp-table-pagination-actions">
+                    <button type="button" class="rp-icon-button" data-rp-page="first" aria-label="First page"><span class="rp-icon rp-icon-rewind"></span></button>
+                    <button type="button" class="rp-icon-button" data-rp-page="prev" aria-label="Previous page"><span class="rp-icon rp-icon-left"></span></button>
+                    <button type="button" class="rp-icon-button" data-rp-page="next" aria-label="Next page"><span class="rp-icon rp-icon-right"></span></button>
+                    <button type="button" class="rp-icon-button" data-rp-page="last" aria-label="Last page"><span class="rp-icon rp-icon-fast-forward"></span></button>
+                  </div>
+                </div>
+            </section>
+            <section class="rp-tile">
+              <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-tile-title-label">Campaigns</h2></div></div>
+              <div class="rp-placeholder rp-placeholder-show">
+                <span class="rp-icon rp-icon-size-80 rp-icon-no-data-file"></span>
+                <div class="rp-placeholder-content"><span class="rp-placeholder-title">Not enough data</span></div>
+              </div>
+            </section>
+          </div>
+          <div class="kit-detail-aside">
+            <section class="rp-tile">
+              <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-tile-title-label">Guest details</h2></div></div>
+              <div class="rp-tile-content">
+                <h3 class="rp-text-subtitle2">Profile score</h3>
+                <div class="kit-detail-summary" style="margin: 8px 0 16px"><div class="kit-label-value"><span class="kit-label-value-label">Overall score</span><span class="tone-mid rp-text-semibold">65 %</span></div><div class="kit-label-value"><span class="kit-label-value-label">NPS</span><span class="rp-text-error rp-text-semibold">Detractor</span></div></div>
+                <h3 class="rp-text-subtitle2">Guest information</h3>
+                <div class="kit-detail-fields" style="margin-top: 8px"><div class="kit-label-value"><span class="kit-label-value-label">First name</span><span>Elena</span></div><div class="kit-label-value"><span class="kit-label-value-label">Last name</span><span>Marques</span></div><div class="kit-label-value"><span class="kit-label-value-label">Language</span><span>Spanish</span></div><div class="kit-label-value"><span class="kit-label-value-label">Phone number</span><span>+34 612 345 678</span></div><div class="kit-label-value"><span class="kit-label-value-label">Email address</span><span>elena.marques@mail.com</span></div><div class="kit-label-value"><span class="kit-label-value-label">Address</span><span>Calle Mayor 12, Madrid</span></div><div class="kit-label-value"><span class="kit-label-value-label">Country</span><span>Spain</span></div><div class="kit-label-value"><span class="kit-label-value-label">Guest ID</span><span>guest_0405202602</span></div></div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+      <div hidden class="rp-content-wrapper" data-kit-case="Stay detail" data-kit-case-detail="Guests › Stays › a stay: the summary and the events of the stay by phase, with the guest paging and the guest details on the right" data-page-title="guest_1609202601 · Marques" data-nav="stay">
+        <div class="rp-page-header">
+          <div class="rp-page-header-text"><nav class="rp-breadcrumbs" aria-label="Breadcrumb"><a class="rp-breadcrumb-link" href="#" data-rp-snackbar="Opens the stays list" data-rp-snackbar-variant="info">Stays</a><span class="rp-breadcrumb-separator">/</span><span class="rp-breadcrumb-text" aria-current="page">guest_1609202601 · Marques</span></nav><h1 class="rp-page-header-title">guest_1609202601 · Marques</h1></div>
+        </div>
+        <hr class="rp-divider rp-page-header-divider" />
+        <div class="kit-detail">
+          <div class="kit-detail-main">
+            <section class="rp-tile">
+              <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-tile-title-label">Summary</h2></div><div class="rp-tile-title-actions"><span class="rp-chip rp-chip-size-small rp-chip-confirmation">Checked out</span></div></div>
+              <div class="rp-tile-content"><div class="kit-detail-facts"><div class="kit-detail-fact"><span class="rp-icon rp-icon-check-in" aria-hidden="true"></span><div class="kit-label-value"><span class="kit-label-value-label">Check-in</span><span>15 Sep 2026</span></div></div><div class="kit-detail-fact"><span class="rp-icon rp-icon-check-out" aria-hidden="true"></span><div class="kit-label-value"><span class="kit-label-value-label">Check-out</span><span>16 Sep 2026</span></div></div></div></div>
+            </section>
+            <div>
+              <div class="rp-accordion rp-accordion-expanded">
+                <button type="button" class="rp-accordion-summary" aria-expanded="true"><span class="rp-accordion-title rp-text-semibold">Post stay</span><span class="kit-detail-date">16 Sep 2026</span></button>
+                <div class="rp-accordion-details"><ul class="kit-detail-log"><li class="kit-detail-event"><span class="rp-icon rp-icon-email-open" aria-hidden="true"></span><span class="kit-detail-event-time">22:35</span><span class="kit-detail-event-title">Email opened</span></li><li class="kit-detail-event"><span class="rp-icon rp-icon-email" aria-hidden="true"></span><span class="kit-detail-event-time">21:48</span><span class="kit-detail-event-title">Email sent</span><div class="kit-detail-event-text"><span>Post-stay survey, cascade: SMS + Email</span></div></li><li class="kit-detail-event"><span class="rp-icon rp-icon-sms-not-delivered" aria-hidden="true"></span><span class="kit-detail-event-time">21:48</span><span class="kit-detail-event-title">SMS not delivered</span><div class="kit-detail-event-text"><span>Post-stay survey, cascade: SMS + Email</span></div></li><li class="kit-detail-event"><span class="rp-icon rp-icon-refresh" aria-hidden="true"></span><span class="kit-detail-event-time">21:48</span><span class="kit-detail-event-title">Status updated</span><div class="kit-detail-event-text"><span class="rp-chip rp-chip-size-small rp-chip-confirmation">Checked out</span></div></li><li class="kit-detail-event"><span class="rp-icon rp-icon-check-out" aria-hidden="true"></span><span class="kit-detail-event-time">12:00</span><span class="kit-detail-event-title">Check-out</span><div class="kit-detail-event-text"><span>Elena Marques</span><span>Room 142</span></div></li></ul></div>
+              </div>
+              <div class="rp-accordion rp-accordion-expanded">
+                <button type="button" class="rp-accordion-summary" aria-expanded="true"><span class="rp-accordion-title rp-text-semibold">In stay</span><span class="kit-detail-date">15 Sep 2026</span></button>
+                <div class="rp-accordion-details"><ul class="kit-detail-log"><li class="kit-detail-event"><span class="rp-icon rp-icon-check-in" aria-hidden="true"></span><span class="kit-detail-event-time">15:00</span><span class="kit-detail-event-title">Check-in</span><div class="kit-detail-event-text"><span>Elena Marques</span><span>Room 142</span></div></li></ul></div>
+              </div>
+              <div class="rp-accordion">
+                <button type="button" class="rp-accordion-summary" aria-expanded="false"><span class="rp-accordion-title rp-text-semibold">Pre stay</span><span class="kit-detail-date">14 Sep 2026</span></button>
+                <div class="rp-accordion-details"><ul class="kit-detail-log"><li class="kit-detail-event"><span class="rp-icon rp-icon-email" aria-hidden="true"></span><span class="kit-detail-event-time">09:12</span><span class="kit-detail-event-title">Email sent</span><div class="kit-detail-event-text"><span>Pre-arrival message</span></div></li></ul></div>
+              </div>
+            </div>
+          </div>
+          <div class="kit-detail-aside">
+            <div class="kit-detail-pager"><button type="button" class="rp-icon-button" aria-label="Previous guest" data-rp-snackbar="Opens the previous guest" data-rp-snackbar-variant="info"><span class="rp-icon rp-icon-left"></span></button><span class="kit-detail-pager-label">Guest <strong>3</strong> of 51</span><button type="button" class="rp-icon-button" aria-label="Next guest" data-rp-snackbar="Opens the next guest" data-rp-snackbar-variant="info"><span class="rp-icon rp-icon-right"></span></button></div>
+            <section class="rp-tile">
+              <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-tile-title-label">Guest details</h2></div></div>
+              <div class="rp-tile-content">
+                <div class="rp-table-person" style="margin-bottom: 8px"><span class="rp-avatar rp-avatar-round rp-avatar-size-40">EM</span><strong>Elena Marques</strong></div>
+                <div style="margin-bottom: 16px"><span class="rp-chip rp-chip-size-small rp-chip-confirmation">Checked out</span></div>
+                <div class="kit-detail-fields"><div class="kit-label-value"><span class="kit-label-value-label">Phone</span><span>+34 612 345 678</span></div><div class="kit-label-value"><span class="kit-label-value-label">Email</span><span>elena.marques@mail.com</span></div><div class="kit-label-value"><span class="kit-label-value-label">Country</span><span>Spain</span></div><div class="kit-label-value"><span class="kit-label-value-label">Language</span><span>Spanish</span></div><div class="kit-label-value"><span class="kit-label-value-label">Address</span><span>Calle Mayor 12, Madrid</span></div></div>
+              </div>
+              <div class="rp-tile-expand-content rp-tile-content"><div class="kit-detail-fields"><div class="kit-label-value"><span class="kit-label-value-label">First name</span><span>Elena</span></div><div class="kit-label-value"><span class="kit-label-value-label">Last name</span><span>Marques</span></div><div class="kit-label-value"><span class="kit-label-value-label">Guest ID</span><span>guest_0405202602</span></div></div></div>
+              <button type="button" class="rp-tile-expand" aria-expanded="false" data-rp-label-expanded="Show fewer details"><span class="rp-tile-expand-label">Show more details</span><span class="rp-icon rp-icon-down"></span></button>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="../foundation/shared.js"></script>
+  <script>
+    /* Page script: the three cases are one flow. A row of the list opens the profile, a stay of the profile opens the stay, the breadcrumbs go back.
+       The Cases pill (shared.js) shows the same cases; the side panel and the page title follow whichever is open. */
+    (function () {
+      var cases = { list: document.querySelector('[data-kit-case="Profile list"]'), profile: document.querySelector('[data-kit-case="Profile detail"]'), stay: document.querySelector('[data-kit-case="Stay detail"]') };
+      var byLabel = { 'Profile list': 'list', 'Profile detail': 'profile', 'Stay detail': 'stay' };
+      function shown(name) {
+        var el = cases[name];
+        document.title = el.getAttribute('data-page-title') + ' · Reviewpro';
+        var nav = el.getAttribute('data-nav');
+        document.querySelectorAll('[data-case-nav]').forEach(function (a) {
+          var on = a.getAttribute('data-case-nav') === nav;
+          a.classList.toggle('rp-side-bar-panel-item-active', on);
+          if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+        });
+      }
+      function go(name) {
+        Object.keys(cases).forEach(function (k) { cases[k].hidden = k !== name; });
+        shown(name); window.scrollTo(0, 0);
+      }
+      document.addEventListener('kit-case-change', function (e) { shown(byLabel[e.detail.label]); });
+      document.addEventListener('click', function (e) {
+        var t = e.target.closest('[data-go], [data-case-nav]');
+        if (!t || e.target.closest('.rp-table-head-search')) return;
+        var name = t.getAttribute('data-go') || t.getAttribute('data-case-nav');
+        if (t.tagName === 'A') e.preventDefault();
+        go(name);
+      });
+      document.addEventListener('keydown', function (e) {
+        var r = e.target.closest && e.target.closest('tr[data-go]');
+        if (r && (e.key === 'Enter' || e.key === ' ') && e.target === r) { e.preventDefault(); go(r.getAttribute('data-go')); }
+      });
+    })();
+  </script>
+</body>
+</html>

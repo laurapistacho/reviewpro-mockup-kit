@@ -36,6 +36,7 @@
 | `rp-drawer-width-full-width` | width="fullWidth" |
 | `rp-drawer-secondary` | variant="secondary" |
 | `rp-drawer-overlay-hide-backdrop` | hideBackdrop |
+| `rp-drawer-overlay-persistent` | persistent (to confirm in @reviewpro/ui-components): next to the page, below the top bar, no backdrop, not modal; the page moves aside |
 <!-- MAP:END -->
 
 Both are hidden until `.open`. Open with `data-rp-open="id"` (or `rpOpen('id')`); the X (`data-rp-close`), the backdrop and Escape close them; focus stays inside while open.
@@ -74,3 +75,14 @@ Title: the decision ("Delete this user?") or the action ("Create Alert"); never 
 </div>
 ```
 Use a drawer for filters, create / edit forms of a list and detail views (a review, a case); a dialog for confirmations and short forms. Put overlays at the end of `<body>`.
+
+### Persistent drawer (a detail panel next to the page)
+`rp-drawer-overlay-persistent` on the overlay: the panel opens under the top bar, with no backdrop, and it is not modal. The page moves aside by `--rp-drawer-persistent-width` (40vw, the width of Drawer `width="medium"`), a constrained content wrapper takes all the space left, and the page stays usable: a click on another row fills the panel again. Tab is not trapped; Escape and the X close it. Give the panel `role="region"` (not `dialog`) and a title. Use it for the detail of a row the user compares with the page, like a topic in Topic Results (`22-detail-panel.html`); keep the modal drawer for forms and filters.
+```html
+<div class="rp-drawer-overlay rp-drawer-overlay-persistent" id="topicPanel">
+  <aside class="rp-drawer rp-drawer-anchor-right" role="region" aria-labelledby="topicPanel-title">
+    <div class="rp-drawer-title"><h2 class="rp-drawer-title-label" id="topicPanel-title" tabindex="-1">Enjoyable overall experience</h2><button type="button" class="rp-icon-button" data-rp-close aria-label="Close"><span class="rp-icon rp-icon-close"></span></button></div>
+    <div class="rp-drawer-content">…</div>
+  </aside>
+</div>
+```

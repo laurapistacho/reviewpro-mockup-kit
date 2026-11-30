@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Questions · Reviewpro</title>
+  <!-- Kit chrome: the pages of the Drag and Drop pattern. The Cases pill at the bottom opens them; new-mockup leaves these lines out. -->
+  <meta name="kit-case" content="Cards" data-kit-case-group="Drag and Drop" data-kit-case-page="20-drag-cards.html" data-kit-case-detail="Question cards reordered, new ones dragged from a palette" />
+  <meta name="kit-case" content="Widgets" data-kit-case-group="Drag and Drop" data-kit-case-page="21-drag-widgets.html" data-kit-case-detail="Dashboard widgets moved; the drop slot shows after a 2-second wait" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../foundation/shared.css" />
+  <link rel="stylesheet" href="../foundation/rp-icons.css" />
+  <style>
+    /* Page layout only (tokens). Pattern 20, Drag and drop cards: Settings › Surveys › a survey › Questions. Question types in the
+       left panel drop a new question; each question card moves by its handle (rp-sortable, shared.js). Survey previews inside
+       the cards (scales, answer boxes, options) copy the product. */
+    .editor { display: grid; grid-template-columns: 256px minmax(0, 1fr); gap: var(--spacing-2); align-items: start; margin-top: var(--spacing-2); }
+    .palette { position: sticky; top: 80px; display: flex; flex-direction: column; gap: var(--spacing-1); min-height: calc(100vh - 96px); }
+    .palette-intro { margin-bottom: var(--spacing-1); }
+    .palette .rp-accordion { margin-top: 0; }
+    .palette .rp-accordion-summary { min-height: 40px; font-size: 14px; }
+    .palette-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+    .palette-list li { display: flex; align-items: center; }
+    .palette-item { display: flex; flex: 1; align-items: center; gap: var(--spacing-1); min-width: 0; padding: 2px var(--spacing-1); border: 0; border-radius: var(--radius-xs); background: none; color: var(--text-primary); font: inherit; font-size: 14px; line-height: 22px; text-align: left; }
+    .palette-item:hover { background: var(--neutral-10); }
+    .palette-item:focus-visible { outline: 2px solid var(--brand-rpp70); outline-offset: -2px; }
+    .palette-actions { display: grid; grid-template-columns: auto 1fr; gap: var(--spacing-1); margin-top: auto; padding-top: var(--spacing-2); }
+    .palette-actions > :first-child { grid-column: 1 / -1; }
+    .editor-toolbar { display: flex; align-items: flex-end; gap: var(--spacing-2); margin-bottom: var(--spacing-2); }
+    .editor-toolbar > .push { margin-left: auto; }
+    .editor-main > .rp-alert { margin-bottom: var(--spacing-2); }
+    .question-list, .linked-list, .option-list { display: flex; flex-direction: column; gap: var(--spacing-1); }
+    .question-head { align-items: center; margin: var(--spacing-1) var(--spacing-2); }
+    .question-head .rp-tile-title-text { gap: 0; }
+    .question .rp-tile-content { margin: 0 0 var(--spacing-2); }
+    .question-prompt { margin: 0 0 var(--spacing-1); font-style: italic; }
+    .required { color: var(--red-main); }
+    .scale { display: flex; gap: var(--spacing-1); align-items: center; }
+    .scale-ends { display: flex; justify-content: space-between; width: var(--scale-width, 360px); margin-top: var(--spacing-0-5); font-size: 12px; font-style: italic; }
+    .answer-box { height: 32px; max-width: 460px; margin-bottom: var(--spacing-2); border-radius: var(--radius-xs); background: var(--neutral-08); }
+    .answer-box-tall { height: 64px; }
+    .answer-choices { display: flex; flex-wrap: wrap; gap: var(--spacing-0-5); }
+    .answer-choice { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-0-5); width: 96px; padding: var(--spacing-0-5); border: 1px solid var(--neutral-main); border-radius: var(--radius-xs); font-size: 12px; }
+    .answer-na { margin-left: var(--spacing-2); padding: var(--spacing-0-5) var(--spacing-2); border-radius: var(--radius-xs); background: var(--neutral-10); color: var(--text-secondary); font-size: 12px; font-weight: 600; }
+    .linked-list { margin: 0 0 0 var(--spacing-1); }
+    .linked-overline { margin: var(--spacing-1) var(--spacing-2) 0; }
+    .question-group { display: flex; flex-direction: column; gap: var(--spacing-1); }
+    .question-form { display: flex; flex-direction: column; gap: var(--spacing-2); }
+    .form-row { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-2); }
+    .field-row { display: flex; align-items: flex-start; gap: var(--spacing-1); }
+    .field-row > .rp-text-field { flex: 1; }
+    .option-row { display: flex; align-items: center; gap: var(--spacing-1); }
+    .option-row > .rp-text-field { width: 220px; }
+  </style>
+</head>
+<body>
+  <header class="rp-top-bar rp-top-bar-corporate">
+    <div class="rp-top-bar-left">
+      <img class="rp-top-bar-logo" src="../brand/establishment-logo.png" alt="" />
+      <span class="rp-top-bar-establishment-text"><strong>Coastal Hotels Group</strong></span>
+    </div>
+    <div class="rp-top-bar-right">
+      <button type="button" class="rp-icon-button" data-rp-top-bar="notifications" aria-label="Notifications" data-rp-tooltip="Notifications" data-rp-tooltip-placement="bottom"><span class="rp-badge rp-badge-error rp-badge-size-small"><span class="rp-icon rp-icon-alert"></span><span class="rp-badge-content">4</span></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="help" aria-label="Help" data-rp-tooltip="Help" data-rp-tooltip-placement="bottom"><span class="rp-icon rp-icon-question-mark"></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="apps" aria-label="App Launcher" data-rp-tooltip="App Launcher" data-rp-tooltip-placement="bottom"><span class="rp-icon rp-icon-size-32 rp-icon-shiji-menu"></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="account" aria-label="Account menu, Gregor Samsa" data-rp-user-name="Gregor Samsa" data-rp-user-email="gregor.samsa@coastalhotels.com"><span class="rp-avatar">GS</span></button>
+    </div>
+  </header>
+  <div class="rp-shell-body">
+    <nav class="rp-side-bar" aria-label="Main navigation">
+      <a class="rp-side-bar-item" href="#" data-rp-section="dashboard" aria-label="Dynamic Dashboard" data-rp-tooltip="Dynamic Dashboard" data-rp-tooltip-placement="right"><span class="rp-badge rp-badge-dot"><span class="rp-icon rp-icon-dashboard"></span><span class="rp-badge-content"></span></span></a>
+      <a class="rp-side-bar-item" href="#" data-rp-section="home" aria-label="My Page" data-rp-tooltip="My Page" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-home"></span></a>
+      <button type="button" class="rp-side-bar-item" data-rp-section="reviews" aria-label="Reviews" data-rp-tooltip="Reviews" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-reviews"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="surveys" aria-label="Surveys" data-rp-tooltip="Surveys" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-survey"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="semantic" aria-label="Semantic" data-rp-tooltip="Semantic" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-semantic"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="cases" aria-label="Cases" data-rp-tooltip="Cases" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-case"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="messaging" aria-label="Messaging" data-rp-tooltip="Messaging" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-messaging"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="guests" aria-label="Guests" data-rp-tooltip="Guests" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-guest"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="revenue" aria-label="Revenue Optimizer" data-rp-tooltip="Revenue Optimizer" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-revenue-optimizer"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="manage" aria-label="Manage" data-rp-tooltip="Manage" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-manage"></span></button>
+      <button type="button" class="rp-side-bar-item rp-side-bar-item-active" data-rp-section="settings" aria-label="Settings" data-rp-tooltip="Settings" data-rp-tooltip-placement="right" aria-controls="panel-settings" aria-expanded="false" data-rp-current><span class="rp-icon rp-icon-settings-outlined"></span></button>
+      <button type="button" class="rp-side-bar-item rp-side-bar-knowledge-hub" aria-label="Knowledge Hub" data-rp-tooltip="Knowledge Hub" data-rp-tooltip-placement="right" data-rp-snackbar="Opens the Knowledge Hub" data-rp-snackbar-variant="info"><span class="rp-side-bar-knowledge-hub-glyph"><span class="rp-icon rp-icon-learning"></span></span></button>
+    </nav>
+    <aside class="rp-side-bar-panel" id="panel-settings" aria-label="Settings pages">
+      <div class="rp-side-bar-panel-header">Settings</div>
+      <ul class="rp-side-bar-panel-list">
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html"><span>All Settings</span></a></li>
+        <li class="rp-side-bar-panel-divider" role="separator"></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#yourProfile"><span>Your Profile</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#accountAdministration"><span>Account Administration</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#organisation"><span>Organisation</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#surveys"><span>Surveys</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#caseManagement"><span>Case Management</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#liveFAQ"><span>Live FAQ</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#messaging"><span>Messaging</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#guests"><span>Guests</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#integrations"><span>Integrations</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#legalAndPrivacy"><span>Legal &amp; Privacy</span></a></li>
+      </ul>
+      <img class="rp-side-bar-panel-logo" src="../brand/reviewpro-reputation-logo.svg" alt="ReviewPro Reputation" />
+    </aside>
+    <main class="rp-content">
+      <div class="rp-content-wrapper">
+        <nav class="rp-breadcrumbs" aria-label="Breadcrumb"><a class="rp-breadcrumb-link" href="01-settings-hub.html">Settings</a><span class="rp-breadcrumb-separator">/</span><a class="rp-breadcrumb-link" href="#">Surveys</a><span class="rp-breadcrumb-separator">/</span><a class="rp-breadcrumb-link" href="#">Post-Stay Survey (Case Management)</a><span class="rp-breadcrumb-separator">/</span><span class="rp-breadcrumb-text" aria-current="page">Questions</span></nav>
+        <div class="editor">
+          <aside class="palette" aria-labelledby="palette-title">
+            <h1 class="rp-page-title">Questions</h1>
+            <div class="palette-intro">
+              <h2 class="rp-text-subtitle2" id="palette-title">Add Questions</h2>
+              <p class="rp-text-caption rp-text-secondary">Drag a question type to where you want it in the survey</p>
+            </div>
+            <div class="rp-accordion rp-accordion-expanded">
+              <button type="button" class="rp-accordion-summary" aria-expanded="true"><span class="rp-accordion-title rp-text-bold">Pre-defined questions</span></button>
+              <div class="rp-accordion-details">
+                <ul class="palette-list">
+                  <li><button type="button" class="palette-item" data-rp-drag-source="questions" data-rp-drop-label="Drop to add the question" data-type="trip-type"><span class="rp-icon rp-icon-size-20 rp-icon-briefcase"></span>Trip type</button></li>
+                  <li><button type="button" class="palette-item" data-rp-drag-source="questions" data-rp-drop-label="Drop to add the question" data-type="nps"><span class="rp-icon rp-icon-size-20 rp-icon-nps"></span>Net Promoter Score®</button><button type="button" class="rp-icon-button rp-icon-button-size-small" aria-label="Net Promoter Score® settings" data-rp-tooltip="Settings" data-rp-snackbar="Opens the Net Promoter Score® settings" data-rp-snackbar-variant="info"><span class="rp-icon rp-icon-settings-outlined"></span></button></li>
+                  <li><button type="button" class="palette-item" data-rp-drag-source="questions" data-rp-drop-label="Drop to add the question" data-type="review"><span class="rp-icon rp-icon-size-20 rp-icon-reviews"></span>Review</button></li>
+                  <li><button type="button" class="palette-item" data-rp-drag-source="questions" data-rp-drop-label="Drop to add the question" data-type="departments"><span class="rp-icon rp-icon-size-20 rp-icon-department-ratings"></span>Departments rating</button></li>
+                  <li><button type="button" class="palette-item" data-rp-drag-source="questions" data-rp-drop-label="Drop to add the question" data-type="terms"><span class="rp-icon rp-icon-size-20 rp-icon-terms-conditions"></span>Terms and conditions</button></li>
+                </ul>
+              </div>
+            </div>
+            <div class="rp-accordion">
+              <button type="button" class="rp-accordion-summary" aria-expanded="false"><span class="rp-accordion-title rp-text-bold">Standard questions</span></button>
+              <div class="rp-accordion-details">
+                <ul class="palette-list">
+                  <li><button type="button" class="palette-item" data-rp-drag-source="questions" data-rp-drop-label="Drop to add the question" data-type="rating"><span class="rp-icon rp-icon-size-20 rp-icon-star"></span>Rating</button><button type="button" class="rp-icon-button rp-icon-button-size-small" aria-label="Rating settings" data-rp-tooltip="Settings" data-rp-snackbar="Opens the Rating settings" data-rp-snackbar-variant="info"><span class="rp-icon rp-icon-settings-outlined"></span></button></li>
+                  <li><button type="button" class="palette-item" data-rp-drag-source="questions" data-rp-drop-label="Drop to add the question" data-type="yes-no"><span class="rp-icon rp-icon-size-20 rp-icon-thumbs-up"></span>Yes/No</button></li>
+                  <li><button type="button" class="palette-item" data-rp-drag-source="questions" data-rp-drop-label="Drop to add the question" data-type="single-list"><span class="rp-icon rp-icon-size-20 rp-icon-radiobutton-on"></span>Single choice list</button></li>
+                  <li><button type="button" class="palette-item" data-rp-drag-source="questions" data-rp-drop-label="Drop to add the question" data-type="single-row"><span class="rp-icon rp-icon-size-20 rp-icon-single-choice-inline"></span>Single choice row</button></li>
+                  <li><button type="button" class="palette-item" data-rp-drag-source="questions" data-rp-drop-label="Drop to add the question" data-type="multiple"><span class="rp-icon rp-icon-size-20 rp-icon-checkbox-selected"></span>Multiple choice</button></li>
+                  <li><button type="button" class="palette-item" data-rp-drag-source="questions" data-rp-drop-label="Drop to add the question" data-type="comment"><span class="rp-icon rp-icon-size-20 rp-icon-comments"></span>Comment box</button></li>
+                  <li><button type="button" class="palette-item" data-rp-drag-source="questions" data-rp-drop-label="Drop to add the question" data-type="recommendation"><span class="rp-icon rp-icon-size-20 rp-icon-recommend"></span>Recommendation</button><button type="button" class="rp-icon-button rp-icon-button-size-small" aria-label="Recommendation settings" data-rp-tooltip="Settings" data-rp-snackbar="Opens the Recommendation settings" data-rp-snackbar-variant="info"><span class="rp-icon rp-icon-settings-outlined"></span></button></li>
+                  <li><button type="button" class="palette-item" data-rp-drag-source="questions" data-rp-drop-label="Drop to add the question" data-type="outlet-list"><span class="rp-icon rp-icon-size-20 rp-icon-outlet-list"></span>Outlet list</button></li>
+                  <li><button type="button" class="palette-item" data-rp-drag-source="questions" data-rp-drop-label="Drop to add the question" data-type="outlet-rating"><span class="rp-icon rp-icon-size-20 rp-icon-outlet-rating"></span>Outlet rating</button></li>
+                </ul>
+              </div>
+            </div>
+            <div class="rp-accordion">
+              <button type="button" class="rp-accordion-summary" aria-expanded="false"><span class="rp-accordion-title rp-text-bold">Items</span></button>
+              <div class="rp-accordion-details">
+                <ul class="palette-list">
+                  <li><button type="button" class="palette-item" data-rp-drag-source="questions" data-rp-drop-label="Drop to add the item" data-type="section"><span class="rp-icon rp-icon-size-20 rp-icon-section-with-text"></span>Section title or text</button></li>
+                </ul>
+              </div>
+            </div>
+            <div class="palette-actions">
+              <button type="button" class="rp-default-button rp-default-button-size-small" data-rp-snackbar="Opens the advanced settings of the survey" data-rp-snackbar-variant="info"><span class="rp-icon rp-icon-settings-outlined"></span><span>Advanced settings</span></button>
+              <button type="button" class="rp-default-button rp-default-button-size-small" data-action="cancel">Cancel</button>
+              <button type="button" class="rp-main-button rp-main-button-size-small" data-action="publish"><span class="rp-icon rp-icon-upload"></span><span>Publish</span></button>
+            </div>
+          </aside>
+
+          <div class="editor-main">
+            <div class="editor-toolbar">
+              <div class="rp-select rp-select-size-small" style="width: 160px" id="displaySelect">
+                <span class="rp-field-label">Display</span>
+                <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Display"><span class="rp-select-value">Details</span></button>
+                <div class="rp-menu" role="listbox">
+                  <button type="button" class="rp-menu-item" role="option" aria-selected="false" data-display="list">List</button>
+                  <button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true" data-display="details">Details</button>
+                </div>
+              </div>
+              <div class="rp-select rp-select-size-small" style="width: 176px">
+                <span class="rp-field-label">Language</span>
+                <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Language"><span class="rp-select-value">English (default)</span></button>
+                <div class="rp-menu" role="listbox">
+                  <button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">English (default)</button>
+                  <button type="button" class="rp-menu-item" role="option" aria-selected="false">Spanish</button>
+                  <button type="button" class="rp-menu-item" role="option" aria-selected="false">German</button>
+                </div>
+              </div>
+              <button type="button" class="rp-icon-button" data-rp-menu="filterMenu" aria-haspopup="menu" aria-label="Filter questions" data-rp-tooltip="Filter"><span class="rp-icon rp-icon-filter"></span></button>
+              <button type="button" class="rp-icon-button" id="searchToggle" aria-expanded="false" aria-controls="searchField" aria-label="Search questions" data-rp-tooltip="Search"><span class="rp-icon rp-icon-search"></span></button>
+              <div class="rp-text-field rp-text-field-size-small" id="searchField" hidden><div class="rp-field-box"><input class="rp-field-input" type="search" placeholder="Search by question" aria-label="Search questions" /></div></div>
+              <button type="button" class="rp-default-button rp-default-button-size-small push" data-rp-snackbar="Opens the skip logic of the questions" data-rp-snackbar-variant="info"><span class="rp-icon rp-icon-skip"></span><span>Skip questions</span></button>
+              <button type="button" class="rp-icon-button" aria-label="Preview survey" data-rp-tooltip="Preview" data-rp-snackbar="Opens the survey preview" data-rp-snackbar-variant="info"><span class="rp-icon rp-icon-show"></span></button>
+            </div>
+            <div class="rp-alert rp-alert-info" role="status" id="editAlert" hidden>
+              <span class="rp-icon rp-icon-info"></span>
+              <div class="rp-alert-content">You're editing the survey. Publish it to keep your changes.</div>
+            </div>
+
+            <div class="rp-sortable question-list" data-rp-sortable="questions" data-rp-sortable-label="Questions" id="questionList">
+              <section class="rp-tile question" aria-labelledby="q1-title">
+                <div class="rp-tile-title question-head">
+                  <button type="button" class="rp-icon-button rp-icon-button-size-small" data-action="toggle" aria-expanded="true" aria-controls="q1-body" aria-label="Collapse Overall"><span class="rp-icon rp-icon-up"></span></button>
+                  <span class="rp-icon rp-icon-star"></span>
+                  <div class="rp-tile-title-text"><h2 class="rp-text-subtitle2" id="q1-title">Overall <span class="required" aria-label="mandatory">*</span></h2><p class="rp-text-caption rp-text-secondary">A rating of the overall experience. Used to calculate the Overall Score.</p></div>
+                  <div class="rp-tile-title-actions"><button type="button" class="rp-icon-button" data-rp-drag-handle aria-label="Move Overall"><span class="rp-icon rp-icon-drag-horizontal"></span></button><button type="button" class="rp-icon-button" data-rp-menu="questionMenu" aria-haspopup="menu" aria-label="More actions for Overall"><span class="rp-icon rp-icon-actions"></span></button></div>
+                </div>
+                <div class="rp-tile-content" id="q1-body">
+                  <p class="rp-text-body2 question-prompt">How would you rate your overall experience?</p>
+                  <div class="scale" data-points="10" aria-label="Rating from Poor to Outstanding"></div>
+                  <div class="scale-ends"><span>Poor</span><span>Outstanding</span></div>
+                </div>
+              </section>
+              <section class="rp-tile question" aria-labelledby="q2-title">
+                <div class="rp-tile-title question-head">
+                  <button type="button" class="rp-icon-button rp-icon-button-size-small" data-action="toggle" aria-expanded="true" aria-controls="q2-body" aria-label="Collapse Review"><span class="rp-icon rp-icon-up"></span></button>
+                  <span class="rp-icon rp-icon-reviews"></span>
+                  <div class="rp-tile-title-text"><h2 class="rp-text-subtitle2" id="q2-title">Review</h2><p class="rp-text-caption rp-text-secondary">A title and a comment box</p></div>
+                  <div class="rp-tile-title-actions"><button type="button" class="rp-icon-button" data-rp-drag-handle aria-label="Move Review"><span class="rp-icon rp-icon-drag-horizontal"></span></button><button type="button" class="rp-icon-button" data-rp-menu="questionMenu" aria-haspopup="menu" aria-label="More actions for Review"><span class="rp-icon rp-icon-actions"></span></button></div>
+                </div>
+                <div class="rp-tile-content" id="q2-body">
+                  <p class="rp-text-body2 question-prompt">Title your review</p>
+                  <div class="answer-box"></div>
+                  <p class="rp-text-body2 question-prompt">Write a review about your stay</p>
+                  <div class="answer-box answer-box-tall"></div>
+                </div>
+              </section>
+              <section class="rp-tile question" aria-labelledby="q3-title">
+                <div class="rp-tile-title question-head">
+                  <button type="button" class="rp-icon-button rp-icon-button-size-small" data-action="toggle" aria-expanded="true" aria-controls="q3-body" aria-label="Collapse Trip type"><span class="rp-icon rp-icon-up"></span></button>
+                  <span class="rp-icon rp-icon-briefcase"></span>
+                  <div class="rp-tile-title-text"><h2 class="rp-text-subtitle2" id="q3-title">Trip type <span class="required" aria-label="mandatory">*</span></h2><p class="rp-text-caption rp-text-secondary">A single choice question for the type of stay</p></div>
+                  <div class="rp-tile-title-actions"><button type="button" class="rp-icon-button" data-rp-drag-handle aria-label="Move Trip type"><span class="rp-icon rp-icon-drag-horizontal"></span></button><button type="button" class="rp-icon-button" data-rp-menu="questionMenu" aria-haspopup="menu" aria-label="More actions for Trip type"><span class="rp-icon rp-icon-actions"></span></button></div>
+                </div>
+                <div class="rp-tile-content" id="q3-body">
+                  <p class="rp-text-body2 question-prompt">What was your trip type?</p>
+                  <div class="answer-choices">
+                    <span class="answer-choice"><span class="rp-icon rp-icon-briefcase"></span>Business</span>
+                    <span class="answer-choice"><span class="rp-icon rp-icon-couple"></span>Couple</span>
+                    <span class="answer-choice"><span class="rp-icon rp-icon-family"></span>Family</span>
+                    <span class="answer-choice"><span class="rp-icon rp-icon-group"></span>Friends</span>
+                    <span class="answer-choice"><span class="rp-icon rp-icon-user"></span>Individual</span>
+                  </div>
+                </div>
+              </section>
+              <div class="question-group" data-rp-drag-label="Departments rating">
+                <section class="rp-tile question" aria-labelledby="q4-title">
+                  <div class="rp-tile-title question-head">
+                    <button type="button" class="rp-icon-button rp-icon-button-size-small" data-action="toggle" aria-expanded="true" aria-controls="q4-body" aria-label="Collapse Departments rating"><span class="rp-icon rp-icon-up"></span></button>
+                    <span class="rp-icon rp-icon-department-ratings"></span>
+                    <div class="rp-tile-title-text"><h2 class="rp-text-subtitle2" id="q4-title">Departments rating</h2><p class="rp-text-caption rp-text-secondary"><span class="rp-icon rp-icon-size-12 rp-icon-link"></span> <em>4 linked departments</em></p></div>
+                    <div class="rp-tile-title-actions"><button type="button" class="rp-icon-button" data-rp-drag-handle aria-label="Move Departments rating"><span class="rp-icon rp-icon-drag-horizontal"></span></button><button type="button" class="rp-icon-button" data-rp-menu="questionMenu" aria-haspopup="menu" aria-label="More actions for Departments rating"><span class="rp-icon rp-icon-actions"></span></button></div>
+                  </div>
+                  <div class="rp-tile-content" id="q4-body">
+                    <p class="rp-text-body2 question-prompt">How would you rate each of these?</p>
+                  </div>
+                </section>
+                <div class="rp-sortable linked-list" data-rp-sortable="departments" data-rp-sortable-label="Linked departments" id="linkedList">
+                  <section class="rp-tile question" aria-labelledby="d1-title">
+                    <p class="rp-text-caption rp-text-secondary linked-overline">Linked department</p>
+                    <div class="rp-tile-title question-head">
+                      <button type="button" class="rp-icon-button rp-icon-button-size-small" data-action="toggle" aria-expanded="true" aria-controls="d1-body" aria-label="Collapse Service"><span class="rp-icon rp-icon-up"></span></button>
+                      <span class="rp-icon rp-icon-star"></span>
+                      <div class="rp-tile-title-text"><h3 class="rp-text-subtitle2" id="d1-title">Service</h3></div>
+                      <div class="rp-tile-title-actions"><button type="button" class="rp-icon-button" data-rp-drag-handle aria-label="Move Service"><span class="rp-icon rp-icon-drag-horizontal"></span></button><button type="button" class="rp-icon-button" data-rp-menu="departmentMenu" aria-haspopup="menu" aria-label="More actions for Service"><span class="rp-icon rp-icon-actions"></span></button></div>
+                    </div>
+                    <div class="rp-tile-content" id="d1-body"><p class="rp-text-body2 question-prompt">Service</p><div class="scale" data-points="10" data-na aria-label="Rating of Service"></div><div class="scale-ends"><span>Poor</span><span>Outstanding</span></div></div>
+                  </section>
+                  <section class="rp-tile question" aria-labelledby="d2-title">
+                    <p class="rp-text-caption rp-text-secondary linked-overline">Linked department</p>
+                    <div class="rp-tile-title question-head">
+                      <button type="button" class="rp-icon-button rp-icon-button-size-small" data-action="toggle" aria-expanded="true" aria-controls="d2-body" aria-label="Collapse Cleanliness"><span class="rp-icon rp-icon-up"></span></button>
+                      <span class="rp-icon rp-icon-star"></span>
+                      <div class="rp-tile-title-text"><h3 class="rp-text-subtitle2" id="d2-title">Cleanliness</h3></div>
+                      <div class="rp-tile-title-actions"><button type="button" class="rp-icon-button" data-rp-drag-handle aria-label="Move Cleanliness"><span class="rp-icon rp-icon-drag-horizontal"></span></button><button type="button" class="rp-icon-button" data-rp-menu="departmentMenu" aria-haspopup="menu" aria-label="More actions for Cleanliness"><span class="rp-icon rp-icon-actions"></span></button></div>
+                    </div>
+                    <div class="rp-tile-content" id="d2-body"><p class="rp-text-body2 question-prompt">Cleanliness</p><div class="scale" data-points="10" data-na aria-label="Rating of Cleanliness"></div><div class="scale-ends"><span>Poor</span><span>Outstanding</span></div></div>
+                  </section>
+                  <section class="rp-tile question" aria-labelledby="d3-title">
+                    <p class="rp-text-caption rp-text-secondary linked-overline">Linked department</p>
+                    <div class="rp-tile-title question-head">
+                      <button type="button" class="rp-icon-button rp-icon-button-size-small" data-action="toggle" aria-expanded="true" aria-controls="d3-body" aria-label="Collapse Location"><span class="rp-icon rp-icon-up"></span></button>
+                      <span class="rp-icon rp-icon-star"></span>
+                      <div class="rp-tile-title-text"><h3 class="rp-text-subtitle2" id="d3-title">Location</h3></div>
+                      <div class="rp-tile-title-actions"><button type="button" class="rp-icon-button" data-rp-drag-handle aria-label="Move Location"><span class="rp-icon rp-icon-drag-horizontal"></span></button><button type="button" class="rp-icon-button" data-rp-menu="departmentMenu" aria-haspopup="menu" aria-label="More actions for Location"><span class="rp-icon rp-icon-actions"></span></button></div>
+                    </div>
+                    <div class="rp-tile-content" id="d3-body"><p class="rp-text-body2 question-prompt">Location</p><div class="scale" data-points="10" data-na aria-label="Rating of Location"></div><div class="scale-ends"><span>Poor</span><span>Outstanding</span></div></div>
+                  </section>
+                  <section class="rp-tile question" aria-labelledby="d4-title">
+                    <p class="rp-text-caption rp-text-secondary linked-overline">Linked department</p>
+                    <div class="rp-tile-title question-head">
+                      <button type="button" class="rp-icon-button rp-icon-button-size-small" data-action="toggle" aria-expanded="true" aria-controls="d4-body" aria-label="Collapse Value"><span class="rp-icon rp-icon-up"></span></button>
+                      <span class="rp-icon rp-icon-star"></span>
+                      <div class="rp-tile-title-text"><h3 class="rp-text-subtitle2" id="d4-title">Value</h3></div>
+                      <div class="rp-tile-title-actions"><button type="button" class="rp-icon-button" data-rp-drag-handle aria-label="Move Value"><span class="rp-icon rp-icon-drag-horizontal"></span></button><button type="button" class="rp-icon-button" data-rp-menu="departmentMenu" aria-haspopup="menu" aria-label="More actions for Value"><span class="rp-icon rp-icon-actions"></span></button></div>
+                    </div>
+                    <div class="rp-tile-content" id="d4-body"><p class="rp-text-body2 question-prompt">Value</p><div class="scale" data-points="10" data-na aria-label="Rating of Value"></div><div class="scale-ends"><span>Poor</span><span>Outstanding</span></div></div>
+                  </section>
+                </div>
+              </div>
+              <section class="rp-tile question" aria-labelledby="q5-title">
+                <div class="rp-tile-title question-head">
+                  <button type="button" class="rp-icon-button rp-icon-button-size-small" data-action="toggle" aria-expanded="true" aria-controls="q5-body" aria-label="Collapse NPS"><span class="rp-icon rp-icon-up"></span></button>
+                  <span class="rp-icon rp-icon-nps"></span>
+                  <div class="rp-tile-title-text"><h2 class="rp-text-subtitle2" id="q5-title">NPS <span class="required" aria-label="mandatory">*</span></h2><p class="rp-text-caption rp-text-secondary">How likely the guest is to recommend you, from 0 to 10</p></div>
+                  <div class="rp-tile-title-actions"><button type="button" class="rp-icon-button" data-rp-drag-handle aria-label="Move NPS"><span class="rp-icon rp-icon-drag-horizontal"></span></button><button type="button" class="rp-icon-button" data-rp-menu="questionMenu" aria-haspopup="menu" aria-label="More actions for NPS"><span class="rp-icon rp-icon-actions"></span></button></div>
+                </div>
+                <div class="rp-tile-content" id="q5-body">
+                  <p class="rp-text-body2 question-prompt">How likely are you to recommend Grand Marina Resort &amp; Spa to a friend or colleague?</p>
+                  <div class="scale" data-points="11" aria-label="Likelihood from 0 to 10"></div>
+                  <div class="scale-ends" style="--scale-width: 396px"><span>Not at all likely</span><span>Extremely likely</span></div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="rp-menu" id="questionMenu" role="menu" aria-label="Question actions">
+    <button type="button" class="rp-menu-item" role="menuitem" data-action="duplicate"><span class="rp-icon rp-icon-copy"></span> Duplicate</button>
+    <div class="rp-menu-divider"></div>
+    <button type="button" class="rp-menu-item rp-menu-item-danger" role="menuitem" data-action="delete"><span class="rp-icon rp-icon-delete"></span> Delete</button>
+  </div>
+  <div class="rp-menu" id="departmentMenu" role="menu" aria-label="Linked department actions">
+    <button type="button" class="rp-menu-item" role="menuitem" data-action="unlink"><span class="rp-icon rp-icon-no-link"></span> Unlink department</button>
+  </div>
+  <div class="rp-menu" id="optionMenu" role="menu" aria-label="Option actions">
+    <button type="button" class="rp-menu-item rp-menu-item-danger" role="menuitem" data-action="delete-option"><span class="rp-icon rp-icon-delete"></span> Delete option</button>
+  </div>
+  <div class="rp-menu" id="insertMenu" role="menu" aria-label="Dynamic values">
+    <button type="button" class="rp-menu-item" role="menuitem" data-insert="{{guestFirstName}}">Guest first name</button>
+    <button type="button" class="rp-menu-item" role="menuitem" data-insert="{{establishmentName}}">Establishment name</button>
+    <button type="button" class="rp-menu-item" role="menuitem" data-insert="{{departureDate}}">Departure date</button>
+  </div>
+  <div class="rp-menu" id="filterMenu" role="menu" aria-label="Filter questions" data-rp-selectable>
+    <button type="button" class="rp-menu-item rp-menu-item-selected" role="menuitem" data-filter="all">All questions</button>
+    <button type="button" class="rp-menu-item" role="menuitem" data-filter="mandatory">Mandatory questions</button>
+  </div>
+
+  <div class="rp-dialog-overlay" id="discardDialog">
+    <div class="rp-dialog rp-dialog-max-width-xs" role="dialog" aria-modal="true" aria-labelledby="discardDialog-title">
+      <div class="rp-dialog-title">
+        <h2 class="rp-dialog-title-label" id="discardDialog-title">Discard your changes?</h2>
+        <button type="button" class="rp-icon-button" data-rp-close aria-label="Close"><span class="rp-icon rp-icon-close"></span></button>
+      </div>
+      <div class="rp-dialog-content"><p>The questions go back to the last published version</p></div>
+      <div class="rp-dialog-actions">
+        <button type="button" class="rp-default-button rp-default-button-size-small" data-rp-close>Keep editing</button>
+        <button type="button" class="rp-main-button rp-main-button-size-small rp-main-button-danger" data-action="discard">Discard changes</button>
+      </div>
+    </div>
+  </div>
+
+  <template id="questionForm">
+    <section class="rp-tile rp-tile-edit question" data-new>
+      <div class="rp-tile-title question-head">
+        <span class="rp-icon" data-slot="icon"></span>
+        <div class="rp-tile-title-text"><h2 class="rp-text-subtitle2" data-slot="title"></h2><p class="rp-text-caption rp-text-secondary" data-slot="secondary"></p></div>
+        <div class="rp-tile-title-actions"><button type="button" class="rp-icon-button" data-rp-drag-handle aria-label="Move the new question"><span class="rp-icon rp-icon-drag-horizontal"></span></button><button type="button" class="rp-icon-button" data-action="remove-new" aria-label="Close" data-rp-tooltip="Close"><span class="rp-icon rp-icon-close"></span></button></div>
+      </div>
+      <div class="rp-tile-content question-form">
+        <h3 class="rp-text-subtitle2">Question</h3>
+        <div class="form-row">
+          <div class="rp-select rp-select-size-small" style="width: 168px">
+            <span class="rp-field-label">Language</span>
+            <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Language"><span class="rp-select-value">English (default)</span></button>
+            <div class="rp-menu" role="listbox"><button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">English (default)</button></div>
+          </div>
+          <span class="rp-chip rp-chip-size-small rp-chip-confirmation"><span class="rp-icon rp-icon-translation"></span>1/1 completed</span>
+        </div>
+        <div class="field-row">
+          <div class="rp-text-field rp-text-field-full-width">
+            <label class="rp-field-label rp-field-label-required">Question title</label>
+            <div class="rp-field-box"><input class="rp-field-input" type="text" data-field="title" aria-label="Question title" /><button type="button" class="rp-icon-button rp-icon-button-size-small" data-rp-menu="insertMenu" aria-haspopup="menu" aria-label="Insert a dynamic value in the question title" data-rp-tooltip="Insert a dynamic value"><span class="rp-icon rp-icon-dynamic-insert"></span></button></div>
+          </div>
+          <button type="button" class="rp-icon-button" data-action="reset-title" aria-label="Reset the question title" data-rp-tooltip="Reset to the default text"><span class="rp-icon rp-icon-reset"></span></button>
+        </div>
+        <div class="rp-sortable option-list" data-slot="options" data-rp-sortable-label="Options"></div>
+        <div data-slot="add-option"><button type="button" class="rp-icon-button" data-action="add-option" aria-label="Add option" data-rp-tooltip="Add option"><span class="rp-icon rp-icon-add"></span></button></div>
+        <hr class="rp-divider" />
+        <div class="rp-text-field rp-text-field-full-width">
+          <label class="rp-field-label">Reviewpro Reputation label</label>
+          <div class="rp-field-box"><input class="rp-field-input" type="text" aria-label="Reviewpro Reputation label" /></div>
+          <span class="rp-field-helper">1–2 words that describe the question in Reviewpro Reputation results and reports</span>
+        </div>
+        <label class="rp-form-control-label"><input type="checkbox" class="rp-checkbox" data-field="mandatory" /> Mandatory question</label>
+      </div>
+      <div class="rp-tile-actions">
+        <button type="button" class="rp-default-button rp-default-button-size-small" data-action="remove-new">Cancel</button>
+        <button type="button" class="rp-main-button rp-main-button-size-small" data-action="save-question">Save</button>
+      </div>
+    </section>
+  </template>
+  <template id="optionRow">
+    <div class="option-row">
+      <span class="rp-icon rp-icon-radiobutton-off" data-slot="mark"></span>
+      <div class="rp-text-field rp-text-field-size-small"><div class="rp-field-box"><input class="rp-field-input" type="text" data-field="option" /></div></div>
+      <button type="button" class="rp-icon-button" data-rp-drag-handle aria-label="Move option"><span class="rp-icon rp-icon-drag-horizontal"></span></button>
+      <button type="button" class="rp-icon-button" data-rp-menu="optionMenu" aria-haspopup="menu" aria-label="More actions for the option"><span class="rp-icon rp-icon-actions"></span></button>
+    </div>
+  </template>
+  <script src="../foundation/shared.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    /* Page logic. shared.js moves the cards (rp-sortable): the questions list, the linked departments of Departments rating
+       and the options of a new question are separate lists. This script builds the rating scales, collapses the cards,
+       adds a question dropped from the left panel (rp-sortable-add) and shows the editing alert after the first change. */
+    var list = document.getElementById('questionList'), alertBox = document.getElementById('editAlert');
+    var TYPES = {
+      'trip-type': ['Trip type', 'briefcase', 'A single choice question for the type of stay', 'What was your trip type?', ['Business', 'Couple', 'Family', 'Friends', 'Individual']],
+      'nps': ['Net Promoter Score®', 'nps', 'How likely the guest is to recommend you, from 0 to 10', 'How likely are you to recommend us to a friend or colleague?'],
+      'review': ['Review', 'reviews', 'A title and a comment box', 'Write a review about your stay'],
+      'departments': ['Departments rating', 'department-ratings', 'A rating question for each linked department', 'How would you rate each of these?'],
+      'terms': ['Terms and conditions', 'terms-conditions', 'The guest accepts the terms to send the survey', 'I accept the terms and conditions'],
+      'rating': ['Rating', 'star', 'A rating scale from Poor to Outstanding', 'How would you rate your room?'],
+      'yes-no': ['Yes/No', 'thumbs-up', 'Answer yes or no', 'Did you use the spa?', ['Yes', 'No']],
+      'single-list': ['Single choice list', 'radiobutton-on', 'Choose one answer from a set of options', 'Select one option', ['Option 1', 'Option 2', 'Option 3', 'Other']],
+      'single-row': ['Single choice row', 'single-choice-inline', 'Choose one answer from options in a row', 'Select one option', ['Option 1', 'Option 2', 'Option 3']],
+      'multiple': ['Multiple choice', 'checkbox-selected', 'Choose one or more answers from a set of options', 'Select all that apply', ['Option 1', 'Option 2', 'Option 3']],
+      'comment': ['Comment box', 'comments', 'A free text answer', 'Is there anything else you would like to tell us?'],
+      'recommendation': ['Recommendation', 'recommend', 'Whether the guest would recommend the establishment', 'Would you recommend us?'],
+      'outlet-list': ['Outlet list', 'outlet-list', 'The outlets the guest visited', 'Which outlets did you visit?'],
+      'outlet-rating': ['Outlet rating', 'outlet-rating', 'A rating for each outlet the guest visited', 'How would you rate our outlets?'],
+      'section': ['Section title or text', 'section-with-text', 'A title or a text between questions', 'About your stay']
+    };
+    var uid = 0, changed = false, menuFor = null, insertInto = null;
+    function $(root, sel) { return root.querySelector(sel); }
+    function itemOf(el) { while (el && el.parentElement !== list) el = el.parentElement; return el; }
+    function titleOf(card) { var h = $(card, 'h2, h3'); return h ? h.firstChild.textContent.trim() : ''; }
+    function touched() { if (!changed) { changed = true; alertBox.hidden = false; } }
+
+    function scale(box) {
+      var n = parseInt(box.getAttribute('data-points'), 10), name = 'scale' + (++uid), first = n === 11 ? 0 : 1;
+      for (var i = 0; i < n; i++) {
+        var r = document.createElement('input');
+        r.type = 'radio'; r.className = 'rp-radio'; r.name = name; r.disabled = true; r.setAttribute('aria-label', String(first + i));
+        box.appendChild(r);
+      }
+      if (box.hasAttribute('data-na')) { var na = document.createElement('span'); na.className = 'answer-na'; na.textContent = 'Not applicable'; box.appendChild(na); }
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('.scale[data-points]'), scale);
+
+    /* collapse and expand: a card, or all of them from Display */
+    function setOpen(btn, open) {
+      var body = document.getElementById(btn.getAttribute('aria-controls')), card = btn.closest('.question'), name = titleOf(card);
+      if (body) body.hidden = !open;
+      var group = card.parentElement.classList.contains('question-group') ? $(card.parentElement, '.linked-list') : null;
+      if (group) group.hidden = !open;
+      btn.setAttribute('aria-expanded', open);
+      btn.setAttribute('aria-label', (open ? 'Collapse ' : 'Expand ') + name);
+      btn.firstChild.className = 'rp-icon rp-icon-' + (open ? 'up' : 'down');
+    }
+    document.getElementById('displaySelect').addEventListener('click', function (e) {
+      var o = e.target.closest('[data-display]');
+      if (!o) return;
+      Array.prototype.forEach.call(list.querySelectorAll('[data-action="toggle"]'), function (b) { setOpen(b, o.getAttribute('data-display') === 'details'); });
+    });
+
+    /* filter and search: the handles are off while some questions are hidden (the order would be ambiguous) */
+    var filterMode = 'all', query = '';
+    function applyFilter() {
+      var on = filterMode !== 'all' || !!query;
+      Array.prototype.forEach.call(list.children, function (it) {
+        var t = (it.textContent || '').toLowerCase(), mand = !!it.querySelector('.required');
+        it.hidden = (filterMode === 'mandatory' && !mand) || (!!query && t.indexOf(query) < 0);
+      });
+      Array.prototype.forEach.call(list.querySelectorAll('[data-rp-drag-handle]'), function (h) {
+        if (on) { h.setAttribute('aria-disabled', 'true'); h.setAttribute('data-rp-tooltip', 'Clear the filter to move questions'); }
+        else { h.removeAttribute('aria-disabled'); h.removeAttribute('data-rp-tooltip'); }
+      });
+    }
+    document.getElementById('filterMenu').addEventListener('click', function (e) { var o = e.target.closest('[data-filter]'); if (o) { filterMode = o.getAttribute('data-filter'); applyFilter(); } });
+    var toggle = document.getElementById('searchToggle'), field = document.getElementById('searchField');
+    toggle.addEventListener('click', function () {
+      field.hidden = !field.hidden; toggle.setAttribute('aria-expanded', !field.hidden);
+      if (!field.hidden) $(field, 'input').focus(); else { $(field, 'input').value = ''; query = ''; applyFilter(); }
+    });
+    $(field, 'input').addEventListener('input', function (e) { query = e.target.value.trim().toLowerCase(); applyFilter(); });
+
+    /* new question from the left panel */
+    function optionRow(listEl, label) {
+      var row = document.getElementById('optionRow').content.firstElementChild.cloneNode(true), input = $(row, 'input');
+      input.value = label; input.setAttribute('aria-label', label);
+      $(row, '[data-rp-drag-handle]').setAttribute('aria-label', 'Move ' + label);
+      $(row, '[data-rp-menu]').setAttribute('aria-label', 'More actions for ' + label);
+      if (listEl.getAttribute('data-multiple') === 'true') $(row, '[data-slot="mark"]').className = 'rp-icon rp-icon-checkbox-off';
+      listEl.appendChild(row);
+    }
+    function newQuestion(type) {
+      var t = TYPES[type] || TYPES['single-list'], card = document.getElementById('questionForm').content.firstElementChild.cloneNode(true);
+      card.setAttribute('data-type', type);
+      $(card, '[data-slot="icon"]').className = 'rp-icon rp-icon-' + t[1];
+      $(card, '[data-slot="title"]').textContent = t[0];
+      $(card, '[data-slot="secondary"]').textContent = t[2];
+      $(card, '[data-field="title"]').value = t[3];
+      var opts = $(card, '[data-slot="options"]');
+      opts.setAttribute('data-rp-sortable', 'options' + (++uid));
+      opts.setAttribute('data-multiple', type === 'multiple');
+      if (t[4]) t[4].forEach(function (o) { optionRow(opts, o); });
+      else { opts.remove(); $(card, '[data-slot="add-option"]').remove(); }
+      return card;
+    }
+    list.addEventListener('rp-sortable-add', function (e) {
+      var type = e.detail.source.getAttribute('data-type'), card = newQuestion(type);
+      list.insertBefore(card, e.detail.before);
+      touched();
+      card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      $(card, '[data-field="title"]').focus();
+    });
+    document.addEventListener('rp-reorder', touched);
+
+    function viewCard(card) {
+      var type = card.getAttribute('data-type'), t = TYPES[type] || TYPES['single-list'], id = 'n' + (++uid);
+      var prompt = $(card, '[data-field="title"]').value, mand = $(card, '[data-field="mandatory"]').checked;
+      var options = Array.prototype.map.call(card.querySelectorAll('[data-field="option"]'), function (i) { return i.value; });
+      var view = document.createElement('section');
+      view.className = 'rp-tile question'; view.setAttribute('aria-labelledby', id + '-title');
+      view.innerHTML = '<div class="rp-tile-title question-head">' +
+        '<button type="button" class="rp-icon-button rp-icon-button-size-small" data-action="toggle" aria-expanded="true" aria-controls="' + id + '-body"><span class="rp-icon rp-icon-up"></span></button>' +
+        '<span class="rp-icon rp-icon-' + t[1] + '"></span><div class="rp-tile-title-text"><h2 class="rp-text-subtitle2" id="' + id + '-title"></h2><p class="rp-text-caption rp-text-secondary"></p></div>' +
+        '<div class="rp-tile-title-actions"><button type="button" class="rp-icon-button" data-rp-drag-handle><span class="rp-icon rp-icon-drag-horizontal"></span></button><button type="button" class="rp-icon-button" data-rp-menu="questionMenu" aria-haspopup="menu"><span class="rp-icon rp-icon-actions"></span></button></div>' +
+        '</div><div class="rp-tile-content" id="' + id + '-body"><p class="rp-text-body2 question-prompt"></p></div>';
+      var h = $(view, 'h2');
+      h.textContent = t[0] + ' ';
+      if (mand) h.insertAdjacentHTML('beforeend', '<span class="required" aria-label="mandatory">*</span>');
+      $(view, '.rp-tile-title-secondary, p.rp-text-caption').textContent = t[2];
+      $(view, '.question-prompt').textContent = prompt;
+      $(view, '[data-action="toggle"]').setAttribute('aria-label', 'Collapse ' + t[0]);
+      $(view, '[data-rp-drag-handle]').setAttribute('aria-label', 'Move ' + t[0]);
+      $(view, '[data-rp-menu]').setAttribute('aria-label', 'More actions for ' + t[0]);
+      var body = $(view, '.rp-tile-content');
+      if (options.length) {
+        var group = document.createElement('div'); group.className = 'rp-form-group';
+        options.forEach(function (o) {
+          var l = document.createElement('label'); l.className = 'rp-form-control-label';
+          l.innerHTML = '<input type="' + (type === 'multiple' ? 'checkbox' : 'radio') + '" class="rp-' + (type === 'multiple' ? 'checkbox' : 'radio') + '" name="' + id + '" disabled />';
+          l.appendChild(document.createTextNode(' ' + o));
+          group.appendChild(l);
+        });
+        body.appendChild(group);
+      } else if (/rating|nps|recommendation|outlet-rating/.test(type)) {
+        var s = document.createElement('div'); s.className = 'scale'; s.setAttribute('data-points', type === 'nps' ? 11 : 10); s.setAttribute('aria-label', 'Rating scale');
+        body.appendChild(s); scale(s);
+      }
+      return view;
+    }
+
+    document.addEventListener('click', function (e) {
+      var kebab = e.target.closest('[data-rp-menu]');
+      if (kebab) { menuFor = kebab; if (kebab.getAttribute('data-rp-menu') === 'insertMenu') insertInto = kebab.closest('.rp-field-box').querySelector('input'); }
+      var b = e.target.closest('[data-action]');
+      if (!b) return;
+      var what = b.getAttribute('data-action'), card = b.closest('.question');
+      if (what === 'toggle') setOpen(b, b.getAttribute('aria-expanded') !== 'true');
+      else if (what === 'remove-new') { var next = itemOf(card).nextElementSibling; card.remove(); if (next) (next.querySelector('[data-rp-drag-handle]') || next).focus(); }
+      else if (what === 'save-question') {
+        if (!window.rpValidate(b)) return;
+        var view = viewCard(card);
+        card.replaceWith(view);
+        $(view, '[data-rp-drag-handle]').focus();
+        window.rpSnackbar('Question added');
+        touched();
+      } else if (what === 'add-option') {
+        var opts = card.querySelector('.option-list');
+        optionRow(opts, 'Option ' + (opts.children.length + 1));
+        opts.lastElementChild.querySelector('input').focus();
+      } else if (what === 'reset-title') {
+        $(card, '[data-field="title"]').value = (TYPES[card.getAttribute('data-type')] || TYPES['single-list'])[3];
+      } else if (what === 'duplicate' && menuFor) {
+        var src = itemOf(menuFor), copy = src.cloneNode(true);
+        Array.prototype.forEach.call(copy.querySelectorAll('[id]'), function (el) {
+          var old = el.id, nu = old + '-c' + (++uid);
+          el.id = nu;
+          Array.prototype.forEach.call(copy.querySelectorAll('[aria-controls="' + old + '"], [aria-labelledby="' + old + '"]'), function (r) {
+            if (r.getAttribute('aria-controls') === old) r.setAttribute('aria-controls', nu);
+            if (r.getAttribute('aria-labelledby') === old) r.setAttribute('aria-labelledby', nu);
+          });
+        });
+        Array.prototype.forEach.call(copy.querySelectorAll('input[name]'), function (i) { i.name = i.name + 'c' + uid; });
+        src.after(copy);
+        window.rpSnackbar('Question duplicated');
+        touched();
+      } else if (what === 'delete' && menuFor) {
+        var gone = itemOf(menuFor), after = gone.nextElementSibling || gone.previousElementSibling;
+        gone.remove();
+        if (after) (after.querySelector('[data-rp-drag-handle]') || after).focus();
+        window.rpSnackbar('Question deleted');
+        touched();
+      } else if (what === 'unlink' && menuFor) {
+        menuFor.closest('.question').remove();
+        var n = document.getElementById('linkedList').children.length;
+        document.querySelector('#q4-title + p em').textContent = (n === 1 ? '1 linked department' : n + ' linked departments');
+        window.rpSnackbar('Department unlinked');
+        touched();
+      } else if (what === 'delete-option' && menuFor) {
+        var row = menuFor.closest('.option-row'), box = row.parentElement;
+        row.remove();
+        if (box.firstElementChild) box.firstElementChild.querySelector('input').focus();
+      } else if (what === 'cancel') {
+        if (changed) window.rpOpen('discardDialog', b); else window.rpSnackbar('No changes to discard', 'info');
+      } else if (what === 'discard') location.reload();
+      else if (what === 'publish') {
+        if (list.querySelector('[data-new]')) { window.rpSnackbar('Save or cancel the new question first', 'warning'); list.querySelector('[data-new] [data-field="title"]').focus(); return; }
+        changed = false; alertBox.hidden = true;
+        window.rpSnackbar('Survey published');
+      }
+    });
+    document.getElementById('insertMenu').addEventListener('click', function (e) {
+      var o = e.target.closest('[data-insert]');
+      if (!o || !insertInto) return;
+      var v = insertInto.value, at = insertInto.selectionStart == null ? v.length : insertInto.selectionStart;
+      insertInto.value = v.slice(0, at) + o.getAttribute('data-insert') + v.slice(at);
+      insertInto.focus();
+    });
+  })();
+  </script>
+</body>
+</html>

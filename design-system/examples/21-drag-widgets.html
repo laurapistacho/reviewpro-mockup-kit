@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Editing My Dashboard · Reviewpro</title>
+  <!-- Kit chrome: the pages of the Drag and Drop pattern. The Cases pill at the bottom opens them; new-mockup leaves these lines out. -->
+  <meta name="kit-case" content="Cards" data-kit-case-group="Drag and Drop" data-kit-case-page="20-drag-cards.html" data-kit-case-detail="Question cards reordered, new ones dragged from a palette" />
+  <meta name="kit-case" content="Widgets" data-kit-case-group="Drag and Drop" data-kit-case-page="21-drag-widgets.html" data-kit-case-detail="Dashboard widgets moved; the drop slot shows after a 2-second wait" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../foundation/shared.css" />
+  <link rel="stylesheet" href="../foundation/rp-icons.css" />
+  <style>
+    /* Page layout only (tokens). Pattern 21, Drag and drop widgets: Dynamic Dashboard in edit mode. The canvas holds containers
+       (a title field + a blue area of widgets); widgets live in containers, one level (rp-sortable, one group). A drop waits 2 s over
+       one area (data-rp-sortable-dwell): the circle in the dragged item fills, then the dashed slot shows where it goes. Over the
+       canvas a widget gets a title header (a new container wraps it on the drop); over a container a container loses its header
+       (its widgets join that container). The dragged copy shows that while it moves (rp-sortable-over). */
+    .dash-add { margin-bottom: var(--spacing-2); }
+    /* The canvas is a drop area too, so a widget can leave its container: the blue edit background shows around and between the
+       containers, and the 2 s wait picks the canvas when the pointer is there. */
+    .dash-canvas { padding: var(--spacing-2); border-radius: var(--radius-xs); background: var(--blue-05); }
+    /* a container: the title row, then its widgets in a blue area; the product draws the widgets flat */
+    .dash-group > .dash-children { display: flex; flex-direction: column; gap: var(--spacing-1); min-height: 64px; margin: 0 var(--spacing-1) var(--spacing-1); padding: var(--spacing-1); border-radius: var(--radius-xs); background: var(--blue-05); }
+    .dash-group > .dash-children > .rp-tile { box-shadow: none; }
+    .dash-group-head { align-items: center; margin-bottom: var(--spacing-1); }
+    .dash-group-head > .rp-text-field { flex: 1; }
+    /* the dragged copy: a widget over the canvas shows a title header; a container over a container hides its own */
+    .dash-ghost-head { margin-bottom: 0; }
+    .rp-sortable-ghost.dash-as-child, .rp-sortable-ghost.dash-as-child.rp-sortable-ghost-armed { border-color: transparent !important; background: transparent; box-shadow: none; }
+    .dash-as-child > .dash-group-head { display: none; }
+    .dash-as-child > .dash-children { min-height: 0; margin: 0; padding: 0; background: none; }
+    .dash-as-child > .dash-children > .rp-tile { box-shadow: var(--shadow-l); }
+    .dash-widget .rp-tile-title { align-items: center; }
+    .chart-legend { justify-content: center; margin: var(--spacing-1) 0 var(--spacing-2); }
+    .summary-item { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-1); text-align: center; }
+    .summary-donut { width: 150px; height: 150px; }
+    .summary-goal { display: flex; align-items: center; gap: var(--spacing-1); min-height: 40px; text-align: left; }
+    .impact { display: flex; align-items: center; justify-content: flex-end; gap: var(--spacing-1); }
+    .impact .rp-progress-bar-track { width: 120px; background: transparent; }
+    .impact-value { left: auto; right: 0; background: var(--red-main); }
+    .category-link { display: inline-flex; align-items: center; gap: var(--spacing-1); font-weight: 400; }
+    .category-link .rp-icon { color: inherit; }
+  </style>
+</head>
+<body>
+  <header class="rp-top-bar">
+    <div class="rp-top-bar-left">
+      <img class="rp-top-bar-logo" src="../brand/establishment-logo.png" alt="" />
+      <button type="button" class="rp-top-bar-button rp-top-bar-establishment" data-rp-top-bar="establishment" aria-label="Select establishment">
+        <span class="rp-top-bar-establishment-text"><strong>Grand Marina Resort &amp; Spa</strong><span>Establishment view</span></span><span class="rp-icon rp-icon-size-32 rp-icon-down-big"></span>
+      </button>
+      <button type="button" class="rp-top-bar-button rp-top-bar-date-range" data-rp-top-bar="date" aria-label="Date range">
+        <span class="rp-icon rp-icon-size-32 rp-icon-calendar"></span>
+        <span class="rp-top-bar-date-text"><strong>1 Jan 2026 - 31 Mar 2026</strong><span>vs. 1 Oct 2025 - 31 Dec 2025</span></span><span class="rp-icon rp-icon-size-32 rp-icon-down-big"></span>
+      </button>
+    </div>
+    <div class="rp-top-bar-right">
+      <button type="button" class="rp-icon-button" data-rp-top-bar="notifications" aria-label="Notifications" data-rp-tooltip="Notifications" data-rp-tooltip-placement="bottom"><span class="rp-badge rp-badge-error rp-badge-size-small"><span class="rp-icon rp-icon-alert"></span><span class="rp-badge-content">4</span></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="help" aria-label="Help" data-rp-tooltip="Help" data-rp-tooltip-placement="bottom"><span class="rp-icon rp-icon-question-mark"></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="apps" aria-label="App Launcher" data-rp-tooltip="App Launcher" data-rp-tooltip-placement="bottom"><span class="rp-icon rp-icon-size-32 rp-icon-shiji-menu"></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="account" aria-label="Account menu, Gregor Samsa" data-rp-user-name="Gregor Samsa" data-rp-user-email="gregor.samsa@coastalhotels.com"><span class="rp-avatar">GS</span></button>
+    </div>
+  </header>
+  <div class="rp-shell-body">
+    <nav class="rp-side-bar" aria-label="Main navigation">
+      <a class="rp-side-bar-item rp-side-bar-item-active" href="#" data-rp-current data-rp-section="dashboard" aria-label="Dynamic Dashboard" data-rp-tooltip="Dynamic Dashboard" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-dashboard"></span></a>
+      <a class="rp-side-bar-item" href="#" data-rp-section="home" aria-label="My Page" data-rp-tooltip="My Page" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-home"></span></a>
+      <button type="button" class="rp-side-bar-item" data-rp-section="reviews" aria-label="Reviews" data-rp-tooltip="Reviews" data-rp-tooltip-placement="right" aria-controls="panel-reviews" aria-expanded="false" data-rp-current><span class="rp-icon rp-icon-reviews"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="surveys" aria-label="Surveys" data-rp-tooltip="Surveys" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-survey"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="semantic" aria-label="Semantic" data-rp-tooltip="Semantic" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-semantic"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="cases" aria-label="Cases" data-rp-tooltip="Cases" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-case"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="messaging" aria-label="Messaging" data-rp-tooltip="Messaging" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-messaging"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="guests" aria-label="Guests" data-rp-tooltip="Guests" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-guest"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="revenue" aria-label="Revenue Optimizer" data-rp-tooltip="Revenue Optimizer" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-revenue-optimizer"></span></button>
+      <a class="rp-side-bar-item" href="#" data-rp-section="analytics" aria-label="Analytics" data-rp-tooltip="Analytics" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-analytics"></span></a>
+      <button type="button" class="rp-side-bar-item" data-rp-section="manage" aria-label="Manage" data-rp-tooltip="Manage" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-manage"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="settings" aria-label="Settings" data-rp-tooltip="Settings" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-settings-outlined"></span></button>
+      <button type="button" class="rp-side-bar-item rp-side-bar-knowledge-hub" aria-label="Knowledge Hub" data-rp-tooltip="Knowledge Hub" data-rp-tooltip-placement="right" data-rp-snackbar="Opens the Knowledge Hub" data-rp-snackbar-variant="info"><span class="rp-side-bar-knowledge-hub-glyph"><span class="rp-icon rp-icon-learning"></span></span></button>
+    </nav>
+    <aside class="rp-side-bar-panel" id="panel-reviews" aria-label="Reviews pages">
+      <div class="rp-side-bar-panel-header">Reviews</div>
+      <ul class="rp-side-bar-panel-list">
+        <li><a class="rp-side-bar-panel-item rp-side-bar-panel-item-active" href="#" aria-current="page"><span>Dashboard</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="#"><span>Results</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="#"><span>Tracking</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="#"><span>Competition</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="#"><span>Brand Competition</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="#"><span>Management Response</span></a></li>
+      </ul>
+      <img class="rp-side-bar-panel-logo" src="../brand/reviewpro-reputation-logo.svg" alt="Reviewpro Reputation" />
+    </aside>
+    <main class="rp-content">
+      <div class="rp-content-wrapper">
+        <div class="rp-page-header">
+          <h1 class="rp-page-header-title">Editing My Dashboard</h1>
+          <div class="rp-page-header-actions">
+            <button type="button" class="rp-icon-button" data-action="undo" aria-label="Undo" data-rp-tooltip="Undo" disabled><span class="rp-icon rp-icon-undo"></span></button>
+            <button type="button" class="rp-icon-button" data-action="redo" aria-label="Redo" data-rp-tooltip="Redo" disabled><span class="rp-icon rp-icon-redo"></span></button>
+            <button type="button" class="rp-default-button rp-default-button-size-small" data-action="cancel">Cancel</button>
+            <button type="button" class="rp-main-button rp-main-button-size-small" data-action="save">Save</button>
+          </div>
+        </div>
+        <hr class="rp-divider rp-page-header-divider" />
+        <button type="button" class="rp-ghost-button dash-add" data-rp-snackbar="Opens the metric library" data-rp-snackbar-variant="info"><span class="rp-icon rp-icon-add"></span><span>Add metric</span></button>
+        <div class="rp-sortable kit-stack dash-canvas" id="canvas" data-rp-sortable="dashboard" data-rp-sortable-accept="widget parent" data-rp-sortable-dwell="2000" data-rp-sortable-label="Dashboard">
+        <section class="rp-tile dash-widget dash-group" id="s1" data-rp-drag-kind="parent" data-rp-drag-label="Surveys and Semantics" data-rp-sortable-into="s1-content">
+          <div class="rp-tile-title dash-group-head"><div class="rp-text-field rp-text-field-size-small rp-text-field-full-width"><div class="rp-field-box"><input class="rp-field-input" type="text" id="s1-name" value="Surveys and Semantics" placeholder="Guest experience" aria-label="Title" /></div></div><div class="rp-tile-title-actions"><button type="button" class="rp-icon-button" data-rp-drag-handle aria-label="Move Surveys and Semantics"><span class="rp-icon rp-icon-drag-horizontal"></span></button></div></div>
+          <div class="rp-sortable dash-children" id="s1-content" data-rp-sortable="dashboard" data-rp-sortable-accept="widget parent" data-rp-sortable-dwell="2000" aria-labelledby="s1-name">
+          <section class="rp-tile dash-widget" id="w-evolution" data-rp-drag-kind="widget" aria-labelledby="w-evolution-title">
+            <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-text-subtitle2" id="w-evolution-title">Surveys Score Evolution</h2></div><div class="rp-tile-title-actions"><button type="button" class="rp-icon-button" data-rp-drag-handle aria-label="Move Surveys Score Evolution"><span class="rp-icon rp-icon-drag-horizontal"></span></button><button type="button" class="rp-icon-button" data-rp-menu="widgetMenu" aria-haspopup="menu" aria-label="More actions for Surveys Score Evolution"><span class="rp-icon rp-icon-actions"></span></button></div></div>
+            <div class="rp-tile-content"><svg class="kit-chart" viewBox="0 44 1240 206" role="img" aria-label="Surveys score evolution: overall score and responses, 1 Jan 2026 - 19 Nov 2026"><line x1="40" x2="1190" y1="220" y2="220" style="stroke: var(--neutral-10)" /><text x="30" y="224" text-anchor="end" style="fill: var(--text-secondary); font-size: 12px">1</text><text x="1200" y="224" style="fill: var(--text-secondary); font-size: 12px">0</text><line x1="40" x2="1190" y1="180" y2="180" style="stroke: var(--neutral-10)" /><text x="30" y="184" text-anchor="end" style="fill: var(--text-secondary); font-size: 12px">2</text><text x="1200" y="184" style="fill: var(--text-secondary); font-size: 12px">10</text><line x1="40" x2="1190" y1="140" y2="140" style="stroke: var(--neutral-10)" /><text x="30" y="144" text-anchor="end" style="fill: var(--text-secondary); font-size: 12px">3</text><text x="1200" y="144" style="fill: var(--text-secondary); font-size: 12px">20</text><line x1="40" x2="1190" y1="100" y2="100" style="stroke: var(--neutral-10)" /><text x="30" y="104" text-anchor="end" style="fill: var(--text-secondary); font-size: 12px">4</text><text x="1200" y="104" style="fill: var(--text-secondary); font-size: 12px">30</text><line x1="40" x2="1190" y1="60" y2="60" style="stroke: var(--neutral-10)" /><text x="30" y="64" text-anchor="end" style="fill: var(--text-secondary); font-size: 12px">5</text><text x="1200" y="64" style="fill: var(--text-secondary); font-size: 12px">40</text><text x="40" y="242" text-anchor="middle" style="fill: var(--text-secondary); font-size: 12px">Jan 2026</text><text x="270" y="242" text-anchor="middle" style="fill: var(--text-secondary); font-size: 12px">Mar</text><text x="500" y="242" text-anchor="middle" style="fill: var(--text-secondary); font-size: 12px">May</text><text x="730" y="242" text-anchor="middle" style="fill: var(--text-secondary); font-size: 12px">Jul</text><text x="960" y="242" text-anchor="middle" style="fill: var(--text-secondary); font-size: 12px">Sep</text><text x="1190" y="242" text-anchor="middle" style="fill: var(--text-secondary); font-size: 12px">Nov</text><path d="M40,220 L40.0,117.7 L64.5,92.3 L88.9,120.4 L113.4,145.0 L137.9,133.0 L162.3,144.7 L186.8,189.2 L211.3,195.6 L235.7,165.3 L260.2,165.5 L284.7,177.3 L309.1,143.2 L333.6,104.4 L358.1,116.4 L382.6,131.8 L407.0,112.1 L431.5,115.6 L456.0,162.4 L480.4,182.2 L504.9,164.2 L529.4,173.4 L553.8,197.7 L578.3,173.2 L602.8,130.7 L627.2,132.1 L651.7,139.0 L676.2,108.0 L700.6,95.5 L725.1,133.8 L749.6,157.0 L774.0,145.0 L798.5,160.6 L823.0,199.4 L847.4,191.8 L871.9,156.0 L896.4,156.5 L920.9,162.6 L945.3,124.8 L969.8,95.5 L994.3,118.5 L1018.7,135.8 L1043.2,120.0 L1067.7,133.2 L1092.1,180.5 L1116.6,189.7 L1141.1,166.1 L1165.5,173.9 L1190.0,188.8 L1190,220 Z" style="fill: var(--blue-20); stroke: none" /><line x1="40" x2="1190" y1="100" y2="100" style="stroke: var(--neutral-60); stroke-dasharray: 4 4" /><text x="44" y="94" style="fill: var(--text-secondary); font-size: 12px">Goal</text><polyline points="40.0,106.0 64.5,94.6 88.9,101.0 113.4,98.9 137.9,109.4 162.3,120.0 186.8,109.2 211.3,107.7 235.7,100.1 260.2,91.7 284.7,105.9 309.1,109.8 333.6,112.8 358.1,118.4 382.6,102.3 407.0,97.7 431.5,100.1 456.0,97.3 480.4,113.3 504.9,117.2 529.4,109.2 553.8,109.9 578.3,96.3 602.8,94.1 627.2,106.9 651.7,107.0 676.2,116.4 700.6,116.6 725.1,100.5 749.6,101.0 774.0,97.0 798.5,98.4 823.0,115.7 847.4,113.6 871.9,111.7 896.4,109.6 920.9,93.4 945.3,97.8 969.8,105.1 994.3,106.4 1018.7,119.7 1043.2,112.9 1067.7,101.6 1092.1,102.4 1116.6,93.6 1141.1,101.8 1165.5,115.4 1190.0,111.3" style="fill: none; stroke: var(--blue-main); stroke-width: 2" /></svg><div class="kit-legend chart-legend"><span class="kit-legend-item"><span class="kit-legend-mark" style="background: var(--blue-main)"></span>Score</span><span class="kit-legend-item"><span class="kit-legend-mark" style="background: var(--blue-20)"></span>Responses</span></div><table class="rp-table rp-table-compact" aria-label="Score by department"><thead><tr><th class="rp-table-cell-checkbox"><span class="rp-visually-hidden">Show in the chart</span></th><th>Departments</th><th class="rp-table-numeric">Score</th><th class="rp-table-numeric">Goal</th><th class="rp-table-numeric">Responses</th></tr></thead><tbody><tr><td class="rp-table-cell-checkbox"><input type="checkbox" class="rp-checkbox" checked aria-label="Show Overall Score in the chart" /></td><td>Overall Score</td><td class="rp-table-numeric">3.96</td><td class="rp-table-numeric">3.98</td><td class="rp-table-numeric">14,452</td></tr><tr><td class="rp-table-cell-checkbox"><input type="checkbox" class="rp-checkbox" aria-label="Show F&amp;B in the chart" /></td><td>F&amp;B</td><td class="rp-table-numeric">4.18</td><td class="rp-table-numeric">4.00</td><td class="rp-table-numeric">14,439</td></tr></tbody></table></div>
+          </section>
+          <section class="rp-tile dash-widget" id="w-categories" data-rp-drag-kind="widget" aria-labelledby="w-categories-title">
+            <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-text-subtitle2" id="w-categories-title">Semantic Categories Affecting Your GRI™</h2></div><div class="rp-tile-title-actions"><button type="button" class="rp-icon-button" data-rp-drag-handle aria-label="Move Semantic Categories Affecting Your GRI™"><span class="rp-icon rp-icon-drag-horizontal"></span></button><button type="button" class="rp-icon-button" data-rp-menu="widgetMenu" aria-haspopup="menu" aria-label="More actions for Semantic Categories Affecting Your GRI™"><span class="rp-icon rp-icon-actions"></span></button></div></div>
+            <div class="rp-tile-table"><table class="rp-table rp-table-compact" id="categoriesTable" aria-label="Semantic categories affecting your GRI™">
+                <thead><tr><th>Categories</th><th class="rp-table-numeric">Freq. M.</th><th class="rp-table-numeric">%</th><th class="rp-table-numeric rp-table-sorted" aria-sort="ascending"><button type="button" class="rp-table-sort">GRI™ impact<span class="rp-icon rp-icon-arrow-up"></span></button></th><th class="rp-table-numeric">%</th><th>Top concepts</th></tr></thead>
+                <tbody>
+<tr>
+                    <td><a class="rp-link rp-text-error category-link" href="#"><span class="rp-icon rp-icon-hotel"></span><span>Establishment</span></a></td>
+                    <td class="rp-table-numeric">22</td><td class="rp-table-numeric"><span class="rp-table-delta rp-text-success">+1</span></td>
+                    <td class="rp-table-numeric" data-rp-sort-value="-2.1"><div class="impact"><div class="rp-progress-bar-track"><div class="rp-progress-bar-value impact-value" style="width: 100%"></div></div><span class="rp-text-error">-2.1</span></div></td>
+                    <td class="rp-table-numeric">0.0</td><td><span class="rp-chip rp-chip-size-small rp-chip-error">advertising</span></td>
+                  </tr>
+<tr>
+                    <td><a class="rp-link rp-text-error category-link" href="#"><span class="rp-icon rp-icon-stay-experience"></span><span>Stay Experience</span></a></td>
+                    <td class="rp-table-numeric">13</td><td class="rp-table-numeric"><span class="rp-table-delta rp-text-success">+6</span></td>
+                    <td class="rp-table-numeric" data-rp-sort-value="-1.7"><div class="impact"><div class="rp-progress-bar-track"><div class="rp-progress-bar-value impact-value" style="width: 81%"></div></div><span class="rp-text-error">-1.7</span></div></td>
+                    <td class="rp-table-numeric">1.2</td><td><span class="rp-chip rp-chip-size-small rp-chip-error">guest</span></td>
+                  </tr>
+<tr>
+                    <td><a class="rp-link rp-text-error category-link" href="#"><span class="rp-icon rp-icon-bed"></span><span>Room Features</span></a></td>
+                    <td class="rp-table-numeric">8</td><td class="rp-table-numeric"><span class="rp-table-delta rp-text-success">+2</span></td>
+                    <td class="rp-table-numeric" data-rp-sort-value="-1.6"><div class="impact"><div class="rp-progress-bar-track"><div class="rp-progress-bar-value impact-value" style="width: 76%"></div></div><span class="rp-text-error">-1.6</span></div></td>
+                    <td class="rp-table-numeric">0.4</td><td><span class="rp-chip rp-chip-size-small rp-chip-error">air conditioning</span></td>
+                  </tr>
+<tr>
+                    <td><a class="rp-link rp-text-error category-link" href="#"><span class="rp-icon rp-icon-room"></span><span>Room</span></a></td>
+                    <td class="rp-table-numeric">10</td><td class="rp-table-numeric"><span class="rp-table-delta rp-text-success">+3</span></td>
+                    <td class="rp-table-numeric" data-rp-sort-value="-1.4"><div class="impact"><div class="rp-progress-bar-track"><div class="rp-progress-bar-value impact-value" style="width: 67%"></div></div><span class="rp-text-error">-1.4</span></div></td>
+                    <td class="rp-table-numeric">0.7</td><td><span class="rp-chip rp-chip-size-small rp-chip-error">window</span></td>
+                  </tr>
+<tr>
+                    <td><a class="rp-link rp-text-error category-link" href="#"><span class="rp-icon rp-icon-financial"></span><span>Value</span></a></td>
+                    <td class="rp-table-numeric">8</td><td class="rp-table-numeric"><span class="rp-table-delta rp-text-success">+1</span></td>
+                    <td class="rp-table-numeric" data-rp-sort-value="-1.3"><div class="impact"><div class="rp-progress-bar-track"><div class="rp-progress-bar-value impact-value" style="width: 62%"></div></div><span class="rp-text-error">-1.3</span></div></td>
+                    <td class="rp-table-numeric">0.0</td><td><span class="rp-chip rp-chip-size-small rp-chip-error">payment</span></td>
+                  </tr>
+                </tbody>
+              </table></div>
+          </section>
+          </div>
+        </section>
+        <section class="rp-tile dash-widget dash-group" id="s2" data-rp-drag-kind="parent" data-rp-drag-label="Reviews" data-rp-sortable-into="s2-content">
+          <div class="rp-tile-title dash-group-head"><div class="rp-text-field rp-text-field-size-small rp-text-field-full-width"><div class="rp-field-box"><input class="rp-field-input" type="text" id="s2-name" value="Reviews" placeholder="Guest experience" aria-label="Title" /></div></div><div class="rp-tile-title-actions"><button type="button" class="rp-icon-button" data-rp-drag-handle aria-label="Move Reviews"><span class="rp-icon rp-icon-drag-horizontal"></span></button></div></div>
+          <div class="rp-sortable dash-children" id="s2-content" data-rp-sortable="dashboard" data-rp-sortable-accept="widget parent" data-rp-sortable-dwell="2000" aria-labelledby="s2-name">
+          <section class="rp-tile dash-widget" id="w-summary" data-rp-drag-kind="widget" aria-labelledby="w-summary-title">
+            <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-text-subtitle2" id="w-summary-title">Summary</h2></div><div class="rp-tile-title-actions"><button type="button" class="rp-icon-button" data-rp-drag-handle aria-label="Move Summary"><span class="rp-icon rp-icon-drag-horizontal"></span></button><button type="button" class="rp-icon-button" data-rp-menu="widgetMenu" aria-haspopup="menu" aria-label="More actions for Summary"><span class="rp-icon rp-icon-actions"></span></button></div></div>
+            <div class="rp-tile-content"><div class="kit-grid" style="--kit-columns: 4">
+                <div class="summary-item">
+                  <span class="rp-text-secondary">Global Review Index™</span>
+                  <svg class="summary-donut" viewBox="0 0 140 140" role="img" aria-label="Global Review Index: 88.1%">
+                    <circle cx="70" cy="70" r="60" style="fill: none; stroke: var(--neutral-10); stroke-width: 7" />
+                    <circle cx="70" cy="70" r="60" pathLength="100" stroke-dasharray="88.1 100" stroke-dashoffset="-0.0" transform="rotate(-90 70 70)" style="fill: none; stroke: var(--green-main); stroke-width: 7" />
+                    <text x="70" y="76" text-anchor="middle" style="fill: var(--text-primary); font-size: 30px">88.1%</text>
+                    <text x="70" y="99" text-anchor="middle" style="fill: var(--text-secondary); font-size: 12px">-1.7</text>
+                  </svg>
+                  <div class="summary-goal"><span class="rp-icon rp-icon-goal rp-text-success"></span><span class="rp-text-caption">Goal 77.7%<br />by 31 Dec 2026</span></div>
+                </div>
+                <div class="summary-item">
+                  <span class="rp-text-secondary">Reviews</span>
+                  <svg class="summary-donut" viewBox="0 0 140 140" role="img" aria-label="Reviews: 157">
+                    <circle cx="70" cy="70" r="60" style="fill: none; stroke: var(--neutral-10); stroke-width: 7" />
+                    <circle cx="70" cy="70" r="60" pathLength="100" stroke-dasharray="82.0 100" stroke-dashoffset="-0.0" transform="rotate(-90 70 70)" style="fill: none; stroke: var(--green-main); stroke-width: 7" />
+                    <circle cx="70" cy="70" r="60" pathLength="100" stroke-dasharray="9.0 100" stroke-dashoffset="-82.0" transform="rotate(-90 70 70)" style="fill: none; stroke: var(--orange-main); stroke-width: 7" />
+                    <circle cx="70" cy="70" r="60" pathLength="100" stroke-dasharray="9.0 100" stroke-dashoffset="-91.0" transform="rotate(-90 70 70)" style="fill: none; stroke: var(--red-main); stroke-width: 7" />
+                    <text x="70" y="76" text-anchor="middle" style="fill: var(--text-primary); font-size: 30px">157</text>
+                    <text x="70" y="99" text-anchor="middle" style="fill: var(--text-secondary); font-size: 12px">+70</text>
+                  </svg>
+                  <div class="summary-goal"></div>
+                </div>
+                <div class="summary-item">
+                  <span class="rp-text-secondary">Semantic Analysis</span>
+                  <svg class="summary-donut" viewBox="0 0 140 140" role="img" aria-label="Semantic analysis: 71.2%">
+                    <circle cx="70" cy="70" r="60" style="fill: none; stroke: var(--neutral-10); stroke-width: 7" />
+                    <circle cx="70" cy="70" r="60" pathLength="100" stroke-dasharray="71.2 100" stroke-dashoffset="-0.0" transform="rotate(-90 70 70)" style="fill: none; stroke: var(--green-main); stroke-width: 7" />
+                    <circle cx="70" cy="70" r="60" pathLength="100" stroke-dasharray="28.8 100" stroke-dashoffset="-71.2" transform="rotate(-90 70 70)" style="fill: none; stroke: var(--red-main); stroke-width: 7" />
+                    <text x="70" y="76" text-anchor="middle" style="fill: var(--text-primary); font-size: 30px">71.2%</text>
+                    <text x="70" y="99" text-anchor="middle" style="fill: var(--text-secondary); font-size: 12px">-2.0</text>
+                  </svg>
+                  <div class="summary-goal"></div>
+                </div>
+                <div class="summary-item">
+                  <span class="rp-text-secondary">Management Response</span>
+                  <svg class="summary-donut" viewBox="0 0 140 140" role="img" aria-label="Management response: 0%">
+                    <circle cx="70" cy="70" r="60" style="fill: none; stroke: var(--neutral-10); stroke-width: 7" />
+  
+                    <text x="70" y="76" text-anchor="middle" style="fill: var(--text-primary); font-size: 30px">0%</text>
+                    <text x="70" y="99" text-anchor="middle" style="fill: var(--text-secondary); font-size: 12px">0</text>
+                  </svg>
+                  <div class="summary-goal"><span class="rp-icon rp-icon-goal rp-text-error"></span><span class="rp-text-caption">Goal 77.8%<br />by 18 Nov 2026</span></div>
+                </div>
+              </div>
+            </div>
+          </section>
+          <section class="rp-tile dash-widget" id="w-sources" data-rp-drag-kind="widget" aria-labelledby="w-sources-title">
+            <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-text-subtitle2" id="w-sources-title">Reviews by Source</h2></div><div class="rp-tile-title-actions"><button type="button" class="rp-icon-button" data-rp-drag-handle aria-label="Move Reviews by Source"><span class="rp-icon rp-icon-drag-horizontal"></span></button><button type="button" class="rp-icon-button" data-rp-menu="widgetMenu" aria-haspopup="menu" aria-label="More actions for Reviews by Source"><span class="rp-icon rp-icon-actions"></span></button></div></div>
+            <div class="rp-tile-table"><table class="rp-table rp-table-compact" aria-label="Reviews by source"><thead><tr><th>Source</th><th class="rp-table-numeric">Reviews</th><th class="rp-table-numeric">GRI™</th></tr></thead><tbody><tr><td>Google</td><td class="rp-table-numeric">210</td><td class="rp-table-numeric">88.4%</td></tr><tr><td>Booking.com</td><td class="rp-table-numeric">164</td><td class="rp-table-numeric">86.1%</td></tr><tr><td>Tripadvisor</td><td class="rp-table-numeric">92</td><td class="rp-table-numeric">84.7%</td></tr><tr><td>Expedia</td><td class="rp-table-numeric">41</td><td class="rp-table-numeric">83.0%</td></tr></tbody></table></div>
+          </section>
+          </div>
+        </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="rp-menu" id="widgetMenu" role="menu" aria-label="Metric actions">
+    <button type="button" class="rp-menu-item" role="menuitem" data-rp-snackbar="Opens the metric settings" data-rp-snackbar-variant="info"><span class="rp-icon rp-icon-edit"></span> Edit</button>
+    <div class="rp-menu-divider"></div>
+    <button type="button" class="rp-menu-item rp-menu-item-danger" role="menuitem" data-action="remove-widget"><span class="rp-icon rp-icon-delete"></span> Remove</button>
+  </div>
+  <script src="../foundation/shared.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    /* Page logic. shared.js moves the containers and widgets (rp-sortable, group "dashboard"), shows the 2 s wait and fires
+       rp-sortable-over while dragging and rp-reorder after a move. This script gives the dragged copy the look of the area under the
+       pointer, applies it on the drop (wrap a widget left on the canvas in a new container; unwrap a container dropped into another;
+       remove a container whose last widget left),
+       keeps the undo / redo history, removes widgets, and keeps the container titles in the drag labels. Add metric opens another
+       flow in the product: here it only says so. */
+    var canvas = document.getElementById('canvas'), undoBtn = document.querySelector('[data-action="undo"]'), redoBtn = document.querySelector('[data-action="redo"]');
+    var uid = 0, menuFor = null, pool = {};
+    function kidsOf(c) { return c.querySelector(':scope > .dash-children'); }
+    function isContainer(el) { return el.classList.contains('dash-group'); }
+    function titleOf(c) { var i = c.querySelector('.dash-group-head input'); return (i && i.value.trim()) || 'Untitled container'; }
+    function nameOf(w) { var h = w.querySelector('h2'); return h ? h.textContent : ''; }
+    Array.prototype.forEach.call(canvas.querySelectorAll('.dash-group, .dash-widget'), function (el) { pool[el.id] = el; });
+
+    /* history: the containers in order and the widgets of each; removed elements stay in the pool, so undo brings them back */
+    function layout() { return Array.prototype.map.call(canvas.children, function (c) { return [c.id, Array.prototype.map.call(kidsOf(c).children, function (w) { return w.id; })]; }); }
+    function apply(state) {
+      var keep = {};
+      state.forEach(function (entry) {
+        var c = pool[entry[0]]; keep[entry[0]] = true; canvas.appendChild(c);
+        entry[1].forEach(function (id) { if (pool[id]) kidsOf(c).appendChild(pool[id]); });
+      });
+      Array.prototype.slice.call(canvas.children).forEach(function (c) { if (!keep[c.id]) c.remove(); });
+    }
+    var history = [layout()], at = 0;
+    function sync() { undoBtn.disabled = at === 0; redoBtn.disabled = at === history.length - 1; }
+    function record() { history = history.slice(0, at + 1); history.push(layout()); at = history.length - 1; sync(); }
+    function go(step) {
+      at = Math.max(0, Math.min(history.length - 1, at + step));
+      apply(history[at]); sync();
+      window.rpSortableAnnounce(step < 0 ? 'Move undone' : 'Move redone');
+    }
+
+    function headRow(id, value) {
+      return '<div class="rp-tile-title dash-group-head"><div class="rp-text-field rp-text-field-size-small rp-text-field-full-width"><div class="rp-field-box"><input class="rp-field-input" type="text" id="' + id + '-name" placeholder="Guest experience" aria-label="Title" /></div></div>' +
+        '<div class="rp-tile-title-actions"><button type="button" class="rp-icon-button" data-rp-drag-handle aria-label="Move ' + value + '"><span class="rp-icon rp-icon-drag-horizontal"></span></button></div></div>';
+    }
+    function newContainer() {
+      var c = document.createElement('section'), id = 'c-new' + (++uid);
+      c.className = 'rp-tile dash-widget dash-group'; c.id = id; c.setAttribute('data-rp-drag-kind', 'parent'); c.setAttribute('data-rp-drag-label', 'Untitled container'); c.setAttribute('data-rp-sortable-into', id + '-content');
+      c.innerHTML = headRow(id, 'Untitled container') + '<div class="rp-sortable dash-children" id="' + id + '-content" data-rp-sortable="dashboard" data-rp-sortable-accept="widget parent" data-rp-sortable-dwell="2000" aria-labelledby="' + id + '-name"></div>';
+      pool[id] = c;
+      return c;
+    }
+    /* while dragging: the copy looks like the item will look where it would land */
+    document.addEventListener('rp-sortable-over', function (e) {
+      var g = e.detail.ghost, item = e.detail.item, list = e.detail.list;
+      if (!item || !list) return;
+      if (isContainer(item)) { g.classList.toggle('dash-as-child', list !== canvas); return; }
+      var head = g.querySelector(':scope > .dash-ghost-head');
+      if (list === canvas && !head) {
+        g.insertAdjacentHTML('afterbegin', '<div class="rp-tile-title dash-group-head dash-ghost-head"><div class="rp-text-field rp-text-field-size-small rp-text-field-full-width"><div class="rp-field-box"><input class="rp-field-input" type="text" placeholder="Guest experience" tabindex="-1" aria-hidden="true" /></div></div>' +
+          '<div class="rp-tile-title-actions"><span class="rp-icon-button"><span class="rp-icon rp-icon-drag-horizontal"></span></span></div></div>');
+      } else if (list !== canvas && head) head.remove();
+    });
+    /* after a move: one level of widgets inside containers; a container whose last widget left goes (undo brings it back) */
+    function dropEmpty(c) { if (c && c.isConnected && c.parentElement === canvas && !kidsOf(c).children.length) { c.remove(); return true; } return false; }
+    document.addEventListener('rp-reorder', function (e) {
+      var item = e.detail.item, to = e.detail.to, focus = item.contains(document.activeElement) ? document.activeElement : null;
+      var left = e.detail.from && e.detail.from !== canvas ? e.detail.from.closest('.dash-group') : null;
+      if (!isContainer(item) && to === canvas) {
+        var c = newContainer();
+        canvas.insertBefore(c, item); kidsOf(c).appendChild(item);
+        if (focus) focus.focus();
+        window.rpSortableAnnounce(nameOf(item) + ' moved to a new container on the dashboard');
+      } else if (isContainer(item) && to !== canvas) {
+        var kids = Array.prototype.slice.call(kidsOf(item).children), target = to.closest('.dash-group');
+        kids.forEach(function (w) { to.insertBefore(w, item); });
+        item.remove();
+        if (focus && kids[0]) kids[0].querySelector('[data-rp-drag-handle]').focus();
+        window.rpSortableAnnounce((kids.length === 1 ? nameOf(kids[0]) + ' moved' : kids.length + ' metrics moved') + ' to ' + titleOf(target));
+      }
+      dropEmpty(left);
+      record();
+    });
+
+    /* the container title is the drag label and the handle name */
+    canvas.addEventListener('input', function (e) {
+      if (!e.target.matches('.dash-group-head input')) return;
+      var c = e.target.closest('.dash-group'), name = titleOf(c);
+      c.setAttribute('data-rp-drag-label', name);
+      c.querySelector('.dash-group-head [data-rp-drag-handle]').setAttribute('aria-label', 'Move ' + name);
+    });
+    var names = Array.prototype.map.call(canvas.querySelectorAll('.dash-group-head input'), function (i) { return [i, i.value]; });
+    document.addEventListener('click', function (e) {
+      var k = e.target.closest('[data-rp-menu]'); if (k) menuFor = k;
+      var b = e.target.closest('[data-action]');
+      if (!b) return;
+      var what = b.getAttribute('data-action');
+      if (what === 'undo') go(-1);
+      else if (what === 'redo') go(1);
+      else if (what === 'remove-widget' && menuFor) {
+        var gone = menuFor.closest('.dash-widget'), box = gone.closest('.dash-group'), next = gone.nextElementSibling || gone.previousElementSibling || box;
+        var besides = box.nextElementSibling || box.previousElementSibling;
+        gone.remove();
+        if (next === box && dropEmpty(box)) next = besides;
+        record();
+        if (next) (next.querySelector('[data-rp-drag-handle]') || next).focus();
+        window.rpSnackbar('Metric removed');
+      } else if (what === 'cancel') {
+        at = 0; apply(history[0]); history = [history[0]]; sync();
+        names.forEach(function (n) { if (n[1] !== n[0].value) { n[0].value = n[1]; n[0].dispatchEvent(new Event('input', { bubbles: true })); } });
+        window.rpSnackbar('Changes discarded', 'info');
+      } else if (what === 'save') window.rpSnackbar('Dashboard saved');
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'z' || e.target.matches('input, textarea')) return;
+      e.preventDefault(); go(e.shiftKey ? 1 : -1);
+    });
+    sync();
+  })();
+  </script>
+</body>
+</html>

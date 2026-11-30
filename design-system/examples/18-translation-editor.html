@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pre-Arrival Welcome · ReviewPro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../foundation/shared.css" />
+  <link rel="stylesheet" href="../foundation/rp-icons.css" />
+  <style>
+    /* Page layout only (tokens). The translation editor copies the product (Settings › Email Design › Default Templates):
+       a read-only preview of one language next to the editor of another, with how many languages are complete. */
+    /* fields on the edit tile and the panel: the label cuts the outline on their colour (rp-tile-edit keeps the white surface) */
+    .template-tile { --rp-surface: var(--background-edit); }
+    .template-section + .template-section { margin-top: var(--spacing-3); }
+    .section-body { margin-top: var(--spacing-1-5); }
+    .translation { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--blue-05); --rp-surface: var(--blue-05); }
+    .translation-collapsed { grid-template-columns: auto minmax(0, 1fr); }
+    .translation-preview { padding: var(--spacing-1) var(--spacing-2) var(--spacing-2); border-right: 1px solid var(--blue-20); }
+    .translation-expand { display: none; padding: var(--spacing-1); border-right: 1px solid var(--blue-20); }
+    .translation-collapsed .translation-preview { display: none; }
+    .translation-collapsed .translation-expand { display: block; }
+    .translation-editor { min-width: 0; padding: var(--spacing-1) var(--spacing-2) var(--spacing-2); }
+    .translation-head { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-2); min-height: 56px; }
+    .preview-list { display: flex; flex-direction: column; gap: var(--spacing-1-5); margin-top: var(--spacing-2); }
+    .preview-value { white-space: pre-line; }
+    .editor-fields { display: flex; flex-direction: column; gap: var(--spacing-2); margin-top: var(--spacing-2); }
+    .field-row { display: flex; align-items: center; gap: var(--spacing-1); }
+    .field-row > :first-child { flex: 1; min-width: 0; }
+    .body-box { align-items: flex-start; }
+    .cta-row { display: flex; align-items: flex-start; gap: var(--spacing-1); }
+    .link-rows { margin-top: var(--spacing-2); }
+    .link-row { display: grid; grid-template-columns: 1fr 1fr 1fr auto; align-items: center; gap: var(--spacing-1); padding: var(--spacing-1) 0; border-bottom: 1px solid var(--divider); }
+    .link-token { text-align: center; }
+  </style>
+</head>
+<body>
+  <header class="rp-top-bar rp-top-bar-corporate">
+    <div class="rp-top-bar-left">
+      <img class="rp-top-bar-logo" src="../brand/establishment-logo.png" alt="" />
+      <span class="rp-top-bar-establishment-text"><strong>Coastal Hotels Group</strong></span>
+    </div>
+    <div class="rp-top-bar-right">
+      <button type="button" class="rp-icon-button" data-rp-top-bar="notifications" aria-label="Notifications" data-rp-tooltip="Notifications" data-rp-tooltip-placement="bottom"><span class="rp-badge rp-badge-error rp-badge-size-small"><span class="rp-icon rp-icon-alert"></span><span class="rp-badge-content">4</span></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="help" aria-label="Help" data-rp-tooltip="Help" data-rp-tooltip-placement="bottom"><span class="rp-icon rp-icon-question-mark"></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="apps" aria-label="App Launcher" data-rp-tooltip="App Launcher" data-rp-tooltip-placement="bottom"><span class="rp-icon rp-icon-size-32 rp-icon-shiji-menu"></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="account" aria-label="Account menu, Alex Rivera" data-rp-user-name="Alex Rivera" data-rp-user-email="alex.rivera@coastalhotels.com"><span class="rp-avatar">AR</span></button>
+    </div>
+  </header>
+  <div class="rp-shell-body">
+    <nav class="rp-side-bar" aria-label="Main navigation">
+      <a class="rp-side-bar-item" href="#" data-rp-section="dashboard" aria-label="Dynamic Dashboard" data-rp-tooltip="Dynamic Dashboard" data-rp-tooltip-placement="right"><span class="rp-badge rp-badge-dot"><span class="rp-icon rp-icon-dashboard"></span><span class="rp-badge-content"></span></span></a>
+      <a class="rp-side-bar-item" href="#" data-rp-section="home" aria-label="My Page" data-rp-tooltip="My Page" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-home"></span></a>
+      <button type="button" class="rp-side-bar-item" data-rp-section="reviews" aria-label="Reviews" data-rp-tooltip="Reviews" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-reviews"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="surveys" aria-label="Surveys" data-rp-tooltip="Surveys" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-survey"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="semantic" aria-label="Semantic" data-rp-tooltip="Semantic" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-semantic"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="cases" aria-label="Cases" data-rp-tooltip="Cases" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-case"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="messaging" aria-label="Messaging" data-rp-tooltip="Messaging" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-messaging"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="guests" aria-label="Guests" data-rp-tooltip="Guests" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-guest"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="revenue" aria-label="Revenue Optimizer" data-rp-tooltip="Revenue Optimizer" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-revenue-optimizer"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="manage" aria-label="Manage" data-rp-tooltip="Manage" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-manage"></span></button>
+      <button type="button" class="rp-side-bar-item rp-side-bar-item-active" data-rp-section="settings" aria-label="Settings" data-rp-tooltip="Settings" data-rp-tooltip-placement="right" aria-controls="panel-settings" aria-expanded="false" data-rp-current><span class="rp-icon rp-icon-settings-outlined"></span></button>
+      <button type="button" class="rp-side-bar-item rp-side-bar-knowledge-hub" aria-label="Knowledge Hub" data-rp-tooltip="Knowledge Hub" data-rp-tooltip-placement="right" data-rp-snackbar="Opens the Knowledge Hub" data-rp-snackbar-variant="info"><span class="rp-side-bar-knowledge-hub-glyph"><span class="rp-icon rp-icon-learning"></span></span></button>
+    </nav>
+    <aside class="rp-side-bar-panel" id="panel-settings" aria-label="Settings pages">
+      <div class="rp-side-bar-panel-header">Settings</div>
+      <ul class="rp-side-bar-panel-list">
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html"><span>All Settings</span></a></li>
+        <li class="rp-side-bar-panel-divider" role="separator"></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#yourProfile"><span>Your Profile</span></a></li>
+        <li><a class="rp-side-bar-panel-item rp-side-bar-panel-item-active" href="01-settings-hub.html#accountAdministration" aria-current="page"><span>Account Administration</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#organisation"><span>Organisation</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#surveys"><span>Surveys</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#caseManagement"><span>Case Management</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#liveFAQ"><span>Live FAQ</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#messaging"><span>Messaging</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#guests"><span>Guests</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#integrations"><span>Integrations</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#legalAndPrivacy"><span>Legal &amp; Privacy</span></a></li>
+      </ul>
+      <img class="rp-side-bar-panel-logo" src="../brand/reviewpro-reputation-logo.svg" alt="ReviewPro Reputation" />
+    </aside>
+    <main class="rp-content">
+      <div class="rp-content-wrapper rp-content-wrapper-constrained">
+        <nav class="rp-breadcrumbs" aria-label="Breadcrumb"><a class="rp-breadcrumb-link" href="01-settings-hub.html">Settings</a><span class="rp-breadcrumb-separator">/</span><a class="rp-breadcrumb-link" href="01-settings-hub.html#accountAdministration">Email Design</a><span class="rp-breadcrumb-separator">/</span><a class="rp-breadcrumb-link" href="#">Default Templates</a><span class="rp-breadcrumb-separator">/</span><span class="rp-breadcrumb-text" aria-current="page">Pre-Arrival Welcome</span></nav>
+        <h1 class="rp-page-title">Pre-Arrival Welcome</h1>
+        <div class="kit-stack">
+          <section class="rp-tile rp-tile-edit template-tile" id="templateTile" data-rp-form>
+            <div class="rp-tile-title">
+              <div class="rp-tile-title-text"><h2 class="rp-tile-title-label">Content</h2></div>
+              <div class="rp-tile-title-actions">
+                <div class="rp-select rp-select-size-small rp-select-multiple" id="availableLanguages" style="width: 260px" data-rp-placeholder="Select">
+                  <span class="rp-field-label">Available languages</span>
+                  <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Available languages"><span class="rp-select-value">English, French, Spanish</span></button>
+                  <div class="rp-menu" role="listbox" aria-multiselectable="true">
+                    <div class="rp-menu-search"><span class="rp-icon rp-icon-search"></span><input type="search" placeholder="Available languages" aria-label="Search languages" /></div>
+                    <button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true"><span class="rp-checkbox-glyph"></span>English</button>
+                    <button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true"><span class="rp-checkbox-glyph"></span>French</button>
+                    <button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true"><span class="rp-checkbox-glyph"></span>Spanish</button>
+                    <button type="button" class="rp-menu-item" role="option" aria-selected="false"><span class="rp-checkbox-glyph"></span>Arabic</button>
+                    <button type="button" class="rp-menu-item" role="option" aria-selected="false"><span class="rp-checkbox-glyph"></span>Catalan</button>
+                    <button type="button" class="rp-menu-item" role="option" aria-selected="false"><span class="rp-checkbox-glyph"></span>Chinese</button>
+                    <button type="button" class="rp-menu-item" role="option" aria-selected="false"><span class="rp-checkbox-glyph"></span>Dutch</button>
+                    <button type="button" class="rp-menu-item" role="option" aria-selected="false"><span class="rp-checkbox-glyph"></span>German</button>
+                    <button type="button" class="rp-menu-item" role="option" aria-selected="false"><span class="rp-checkbox-glyph"></span>Italian</button>
+                    <button type="button" class="rp-menu-item" role="option" aria-selected="false"><span class="rp-checkbox-glyph"></span>Japanese</button>
+                    <button type="button" class="rp-menu-item" role="option" aria-selected="false"><span class="rp-checkbox-glyph"></span>Portuguese</button>
+                    <button type="button" class="rp-menu-item" role="option" aria-selected="false"><span class="rp-checkbox-glyph"></span>Russian</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="rp-tile-content">
+              <section class="template-section" aria-labelledby="nameTitle">
+                <h3 class="rp-text-subtitle2" id="nameTitle">Content Template Name</h3>
+                <div class="rp-text-field rp-text-field-size-small rp-text-field-full-width section-body">
+                  <label class="rp-field-label rp-field-label-required">Content template name</label>
+                  <div class="rp-field-box"><input class="rp-field-input" type="text" value="Pre-Arrival Welcome" aria-label="Content template name" /></div>
+                </div>
+              </section>
+              <section class="template-section" aria-labelledby="emailTitle">
+                <h3 class="rp-text-subtitle2" id="emailTitle">Email content</h3>
+                <p class="rp-text-caption rp-text-secondary">Subject and body of the email</p>
+                <div class="translation section-body" data-panel="email">
+                  <div class="translation-expand"><button type="button" class="rp-icon-button" data-action="show-preview" aria-label="Show the preview" data-rp-tooltip="Show the preview"><span class="rp-icon rp-icon-right"></span></button></div>
+                  <div class="translation-preview">
+                    <div class="translation-head">
+                      <div class="rp-select rp-select-size-small" data-select="preview" style="width: 136px" data-rp-placeholder="Select">
+                        <span class="rp-field-label">Preview language</span>
+                        <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Preview language"><span class="rp-select-value">English (default)</span></button>
+                        <div class="rp-menu" role="listbox">
+                          <button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true" data-lang="English" data-rp-value="English (default)">English (default)</button>
+                          <button type="button" class="rp-menu-item" role="option" aria-selected="false" data-lang="French" data-rp-value="French">French</button>
+                          <button type="button" class="rp-menu-item" role="option" aria-selected="false" data-lang="Spanish" data-rp-value="Spanish">Spanish</button>
+                        </div>
+                      </div>
+                      <button type="button" class="rp-icon-button" data-action="hide-preview" aria-label="Hide the preview" data-rp-tooltip="Hide the preview"><span class="rp-icon rp-icon-left"></span></button>
+                    </div>
+                    <div class="preview-list">
+                      <div class="kit-label-value"><span class="kit-label-value-label">Email subject</span><span class="preview-value" data-preview="subject">Your stay at {{establishmentName}} starts soon</span></div>
+                      <div class="kit-label-value"><span class="kit-label-value-label">Edit translation option</span><span class="preview-value" data-preview="option"></span></div>
+                      <div class="kit-label-value"><span class="kit-label-value-label">Email main title</span><span class="preview-value" data-preview="title">We look forward to welcoming you</span></div>
+                      <div class="kit-label-value"><span class="kit-label-value-label">Email body</span><span class="preview-value" data-preview="body">Dear {{guestFirstName}},
+
+Your room is ready for {{arrivalDate}}. Check in online and skip the queue at reception.
+
+{{ActionLink_1}}
+{{ActionLink_2}}</span></div>
+                      <div class="kit-label-value"><span class="kit-label-value-label">Email legal note</span><span class="preview-value" data-preview="legal">You receive this email because you have a reservation at {{establishmentName}}.</span></div>
+                    </div>
+                  </div>
+                  <div class="translation-editor">
+                    <div class="translation-head">
+                      <div class="rp-select rp-select-size-small" data-select="lang" style="width: 136px" data-rp-placeholder="Select">
+                        <span class="rp-field-label">Language</span>
+                        <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Language"><span class="rp-select-value">English (default)</span></button>
+                        <div class="rp-menu" role="listbox">
+                          <button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true" data-lang="English" data-rp-value="English (default)">English (default)<span class="rp-chip rp-chip-size-small rp-chip-confirmation" data-status>Completed</span></button>
+                          <button type="button" class="rp-menu-item" role="option" aria-selected="false" data-lang="French" data-rp-value="French">French<span class="rp-chip rp-chip-size-small rp-chip-warning" data-status>Pending</span></button>
+                          <button type="button" class="rp-menu-item" role="option" aria-selected="false" data-lang="Spanish" data-rp-value="Spanish">Spanish<span class="rp-chip rp-chip-size-small rp-chip-confirmation" data-status>Completed</span></button>
+                        </div>
+                      </div>
+                      <span class="rp-chip rp-chip-size-small rp-chip-warning" data-progress><span class="rp-icon rp-icon-translation"></span><span data-progress-text>2/3 completed</span></span>
+                    </div>
+                    <div class="editor-fields">
+                      <div class="field-row">
+                        <div class="rp-text-field rp-text-field-size-small rp-text-field-full-width">
+                          <label class="rp-field-label rp-field-label-required">Email subject</label>
+                          <div class="rp-field-box"><input class="rp-field-input" type="text" data-field="subject" value="Your stay at {{establishmentName}} starts soon" aria-label="Email subject" /><button type="button" class="rp-icon-button rp-icon-button-size-small" data-rp-menu="insertMenu" aria-haspopup="menu" aria-expanded="false" aria-label="Insert a dynamic value in the email subject" data-rp-tooltip="Insert a dynamic value"><span class="rp-icon rp-icon-dynamic-insert"></span></button></div>
+                        </div>
+                        <button type="button" class="rp-icon-button" data-action="reset" aria-label="Reset the email subject" data-rp-tooltip="Reset to the saved text"><span class="rp-icon rp-icon-reset"></span></button>
+                      </div>
+                      <div class="field-row">
+                        <div class="rp-text-field rp-text-field-size-small rp-text-field-full-width">
+                          <label class="rp-field-label">Edit translation option</label>
+                          <div class="rp-field-box"><input class="rp-field-input" type="text" data-field="option" value="" aria-label="Edit translation option" /></div>
+                          <span class="rp-field-helper">This will enable email translation</span>
+                        </div>
+                        <button type="button" class="rp-icon-button" data-action="reset" aria-label="Reset the edit translation option" data-rp-tooltip="Reset to the saved text"><span class="rp-icon rp-icon-reset"></span></button>
+                      </div>
+                      <div class="field-row">
+                        <div class="rp-text-field rp-text-field-size-small rp-text-field-full-width">
+                          <label class="rp-field-label">Email main title</label>
+                          <div class="rp-field-box"><input class="rp-field-input" type="text" data-field="title" value="We look forward to welcoming you" aria-label="Email main title" /><button type="button" class="rp-icon-button rp-icon-button-size-small" data-rp-menu="insertMenu" aria-haspopup="menu" aria-expanded="false" aria-label="Insert a dynamic value in the email main title" data-rp-tooltip="Insert a dynamic value"><span class="rp-icon rp-icon-dynamic-insert"></span></button></div>
+                        </div>
+                        <button type="button" class="rp-icon-button" data-action="reset" aria-label="Reset the email main title" data-rp-tooltip="Reset to the saved text"><span class="rp-icon rp-icon-reset"></span></button>
+                      </div>
+                      <div class="field-row">
+                        <div class="rp-text-area rp-text-area-full-width">
+                          <label class="rp-field-label">Email body</label>
+                          <div class="rp-field-box body-box"><textarea class="rp-field-input" rows="6" data-field="body" aria-label="Email body">Dear {{guestFirstName}},
+
+Your room is ready for {{arrivalDate}}. Check in online and skip the queue at reception.
+
+{{ActionLink_1}}
+{{ActionLink_2}}</textarea><button type="button" class="rp-icon-button rp-icon-button-size-small" data-rp-menu="insertMenu" aria-haspopup="menu" aria-expanded="false" aria-label="Insert a dynamic value in the email body" data-rp-tooltip="Insert a dynamic value"><span class="rp-icon rp-icon-dynamic-insert"></span></button></div>
+                        </div>
+                        <button type="button" class="rp-icon-button" data-action="reset" aria-label="Reset the email body" data-rp-tooltip="Reset to the saved text"><span class="rp-icon rp-icon-reset"></span></button>
+                      </div>
+                      <div class="cta-row">
+                        <button type="button" class="rp-switch rp-switch-size-small" role="switch" aria-checked="false" aria-labelledby="ctaLabel" id="ctaSwitch"></button>
+                        <span class="rp-text-caption" id="ctaLabel">Enable CTA Campaign Links to add up to 5 custom CTAs defined in your campaign. When this option is disabled, internal Action Links will be used instead. Please note that CTAs and Action Links cannot be active at the same time.</span>
+                      </div>
+                      <div class="field-row">
+                        <div class="rp-text-field rp-text-field-size-small rp-text-field-full-width">
+                          <label class="rp-field-label">Email legal note</label>
+                          <div class="rp-field-box"><input class="rp-field-input" type="text" data-field="legal" value="You receive this email because you have a reservation at {{establishmentName}}." aria-label="Email legal note" /><button type="button" class="rp-icon-button rp-icon-button-size-small" data-rp-menu="insertMenu" aria-haspopup="menu" aria-expanded="false" aria-label="Insert a dynamic value in the email legal note" data-rp-tooltip="Insert a dynamic value"><span class="rp-icon rp-icon-dynamic-insert"></span></button></div>
+                        </div>
+                        <button type="button" class="rp-icon-button" data-action="reset" aria-label="Reset the email legal note" data-rp-tooltip="Reset to the saved text"><span class="rp-icon rp-icon-reset"></span></button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+              <section class="template-section" aria-labelledby="buttonLinksTitle">
+                <h3 class="rp-text-subtitle2" id="buttonLinksTitle">Button Links</h3>
+                <p class="rp-text-caption rp-text-secondary">Call to Action to complete an action (survey, online check in, etc).</p>
+                <div class="rp-alert rp-alert-info section-body" role="status"><span class="rp-icon rp-icon-info"></span><div class="rp-alert-content">Please note that you should use all the created buttons in the body for all languages.</div></div>
+                <button type="button" class="rp-default-button rp-default-button-size-small section-body" data-action="first-link" data-for="button" hidden><span class="rp-icon rp-icon-add"></span><span>Add link</span></button>
+                <div class="translation section-body" data-panel="button">
+                  <div class="translation-expand"><button type="button" class="rp-icon-button" data-action="show-preview" aria-label="Show the preview" data-rp-tooltip="Show the preview"><span class="rp-icon rp-icon-right"></span></button></div>
+                  <div class="translation-preview">
+                    <div class="translation-head">
+                      <div class="rp-select rp-select-size-small" data-select="preview" style="width: 136px" data-rp-placeholder="Select">
+                        <span class="rp-field-label">Preview language</span>
+                        <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Preview language"><span class="rp-select-value">English (default)</span></button>
+                        <div class="rp-menu" role="listbox">
+                          <button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true" data-lang="English" data-rp-value="English (default)">English (default)</button>
+                          <button type="button" class="rp-menu-item" role="option" aria-selected="false" data-lang="French" data-rp-value="French">French</button>
+                          <button type="button" class="rp-menu-item" role="option" aria-selected="false" data-lang="Spanish" data-rp-value="Spanish">Spanish</button>
+                        </div>
+                      </div>
+                      <button type="button" class="rp-icon-button" data-action="hide-preview" aria-label="Hide the preview" data-rp-tooltip="Hide the preview"><span class="rp-icon rp-icon-left"></span></button>
+                    </div>
+                    <div class="preview-list" data-preview-links>
+                      <div class="kit-label-value"><span class="kit-label-value-label">Action link text</span><span class="preview-value" data-preview="{{ActionLink_1}}">Check in online</span></div>
+                      <div class="kit-label-value"><span class="kit-label-value-label">Action link text</span><span class="preview-value" data-preview="{{ActionLink_2}}">Explore your stay</span></div>
+                    </div>
+                  </div>
+                  <div class="translation-editor">
+                    <div class="translation-head">
+                      <div class="rp-select rp-select-size-small" data-select="lang" style="width: 136px" data-rp-placeholder="Select">
+                        <span class="rp-field-label">Language</span>
+                        <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Language"><span class="rp-select-value">English (default)</span></button>
+                        <div class="rp-menu" role="listbox">
+                          <button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true" data-lang="English" data-rp-value="English (default)">English (default)<span class="rp-chip rp-chip-size-small rp-chip-confirmation" data-status>Completed</span></button>
+                          <button type="button" class="rp-menu-item" role="option" aria-selected="false" data-lang="French" data-rp-value="French">French<span class="rp-chip rp-chip-size-small rp-chip-warning" data-status>Pending</span></button>
+                          <button type="button" class="rp-menu-item" role="option" aria-selected="false" data-lang="Spanish" data-rp-value="Spanish">Spanish<span class="rp-chip rp-chip-size-small rp-chip-confirmation" data-status>Completed</span></button>
+                        </div>
+                      </div>
+                      <span class="rp-chip rp-chip-size-small rp-chip-warning" data-progress><span class="rp-icon rp-icon-translation"></span><span data-progress-text>2/3 completed</span></span>
+                    </div>
+                    <div class="link-rows" data-rows>
+                      <div class="link-row" data-token="{{ActionLink_1}}">
+                        <div class="rp-text-field rp-text-field-size-small rp-text-field-full-width rp-text-field-disabled"><div class="rp-field-box"><input class="rp-field-input link-token" type="text" value="{{ActionLink_1}}" disabled aria-label="Placeholder in the body" /></div></div>
+                        <div class="rp-text-field rp-text-field-size-small rp-text-field-full-width">
+                          <label class="rp-field-label">Action link text</label>
+                          <div class="rp-field-box"><input class="rp-field-input" type="text" data-field="{{ActionLink_1}}" value="Check in online" aria-label="Action link text of {{ActionLink_1}}" /></div>
+                        </div>
+                        <div class="rp-select rp-select-size-small rp-select-full-width" data-rp-placeholder="Select">
+                          <span class="rp-field-label">Dynamic insert</span>
+                          <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Dynamic insert of {{ActionLink_1}}"><span class="rp-select-value">{{onlineCheckInUrl}}</span></button>
+                          <div class="rp-menu" role="listbox">
+                            <button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">{{onlineCheckInUrl}}</button>
+                            <button type="button" class="rp-menu-item" role="option" aria-selected="false">{{digitalStayUrl}}</button>
+                            <button type="button" class="rp-menu-item" role="option" aria-selected="false">{{surveyUrl}}</button>
+                            <button type="button" class="rp-menu-item" role="option" aria-selected="false">{{upsellingUrl}}</button>
+                          </div>
+                        </div>
+                        <button type="button" class="rp-icon-button" data-action="delete-link" aria-label="Delete {{ActionLink_1}}" data-rp-tooltip="Delete"><span class="rp-icon rp-icon-delete"></span></button>
+                      </div>
+                      <div class="link-row" data-token="{{ActionLink_2}}">
+                        <div class="rp-text-field rp-text-field-size-small rp-text-field-full-width rp-text-field-disabled"><div class="rp-field-box"><input class="rp-field-input link-token" type="text" value="{{ActionLink_2}}" disabled aria-label="Placeholder in the body" /></div></div>
+                        <div class="rp-text-field rp-text-field-size-small rp-text-field-full-width">
+                          <label class="rp-field-label">Action link text</label>
+                          <div class="rp-field-box"><input class="rp-field-input" type="text" data-field="{{ActionLink_2}}" value="Explore your stay" aria-label="Action link text of {{ActionLink_2}}" /></div>
+                        </div>
+                        <div class="rp-select rp-select-size-small rp-select-full-width" data-rp-placeholder="Select">
+                          <span class="rp-field-label">Dynamic insert</span>
+                          <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Dynamic insert of {{ActionLink_2}}"><span class="rp-select-value">{{digitalStayUrl}}</span></button>
+                          <div class="rp-menu" role="listbox">
+                            <button type="button" class="rp-menu-item" role="option" aria-selected="false">{{onlineCheckInUrl}}</button>
+                            <button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">{{digitalStayUrl}}</button>
+                            <button type="button" class="rp-menu-item" role="option" aria-selected="false">{{surveyUrl}}</button>
+                            <button type="button" class="rp-menu-item" role="option" aria-selected="false">{{upsellingUrl}}</button>
+                          </div>
+                        </div>
+                        <button type="button" class="rp-icon-button" data-action="delete-link" aria-label="Delete {{ActionLink_2}}" data-rp-tooltip="Delete"><span class="rp-icon rp-icon-delete"></span></button>
+                      </div>
+                    </div>
+                    <button type="button" class="rp-icon-button" data-action="add-link" aria-label="Add a button link" data-rp-tooltip="Add link"><span class="rp-icon rp-icon-add"></span></button>
+                  </div>
+                </div>
+              </section>
+              <section class="template-section" aria-labelledby="otherLinksTitle">
+                <h3 class="rp-text-subtitle2" id="otherLinksTitle">Other Links</h3>
+                <p class="rp-text-caption rp-text-secondary">Add other links that you want to use in the email body</p>
+                <button type="button" class="rp-default-button rp-default-button-size-small section-body" data-action="first-link" data-for="other"><span class="rp-icon rp-icon-add"></span><span>Add link</span></button>
+                <div class="translation section-body" data-panel="other" hidden>
+                  <div class="translation-expand"><button type="button" class="rp-icon-button" data-action="show-preview" aria-label="Show the preview" data-rp-tooltip="Show the preview"><span class="rp-icon rp-icon-right"></span></button></div>
+                  <div class="translation-preview">
+                    <div class="translation-head">
+                      <div class="rp-select rp-select-size-small" data-select="preview" style="width: 136px" data-rp-placeholder="Select">
+                        <span class="rp-field-label">Preview language</span>
+                        <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Preview language"><span class="rp-select-value">English (default)</span></button>
+                        <div class="rp-menu" role="listbox">
+                          <button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true" data-lang="English" data-rp-value="English (default)">English (default)</button>
+                          <button type="button" class="rp-menu-item" role="option" aria-selected="false" data-lang="French" data-rp-value="French">French</button>
+                          <button type="button" class="rp-menu-item" role="option" aria-selected="false" data-lang="Spanish" data-rp-value="Spanish">Spanish</button>
+                        </div>
+                      </div>
+                      <button type="button" class="rp-icon-button" data-action="hide-preview" aria-label="Hide the preview" data-rp-tooltip="Hide the preview"><span class="rp-icon rp-icon-left"></span></button>
+                    </div>
+                    <div class="preview-list" data-preview-links>
+
+                    </div>
+                  </div>
+                  <div class="translation-editor">
+                    <div class="translation-head">
+                      <div class="rp-select rp-select-size-small" data-select="lang" style="width: 136px" data-rp-placeholder="Select">
+                        <span class="rp-field-label">Language</span>
+                        <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Language"><span class="rp-select-value">English (default)</span></button>
+                        <div class="rp-menu" role="listbox">
+                          <button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true" data-lang="English" data-rp-value="English (default)">English (default)<span class="rp-chip rp-chip-size-small rp-chip-confirmation" data-status>Completed</span></button>
+                          <button type="button" class="rp-menu-item" role="option" aria-selected="false" data-lang="French" data-rp-value="French">French<span class="rp-chip rp-chip-size-small rp-chip-confirmation" data-status>Completed</span></button>
+                          <button type="button" class="rp-menu-item" role="option" aria-selected="false" data-lang="Spanish" data-rp-value="Spanish">Spanish<span class="rp-chip rp-chip-size-small rp-chip-confirmation" data-status>Completed</span></button>
+                        </div>
+                      </div>
+                      <span class="rp-chip rp-chip-size-small rp-chip-confirmation" data-progress><span class="rp-icon rp-icon-translation"></span><span data-progress-text>3/3 completed</span></span>
+                    </div>
+                    <div class="link-rows" data-rows></div>
+                    <button type="button" class="rp-icon-button" data-action="add-link" aria-label="Add another link" data-rp-tooltip="Add link"><span class="rp-icon rp-icon-add"></span></button>
+                  </div>
+                </div>
+              </section>
+            </div>
+            <div class="rp-tile-actions">
+              <button type="button" class="rp-default-button rp-default-button-size-small" id="cancelButton">Cancel</button>
+              <button type="button" class="rp-main-button rp-main-button-size-small" id="updateButton">Update</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Dynamic values: the { } button of a field inserts one at the cursor -->
+  <div class="rp-menu" id="insertMenu" role="menu" aria-label="Dynamic values" data-rp-align-right>
+    <button type="button" class="rp-menu-item" role="menuitem" data-insert="{{guestFirstName}}">{{guestFirstName}}</button>
+    <button type="button" class="rp-menu-item" role="menuitem" data-insert="{{guestLastName}}">{{guestLastName}}</button>
+    <button type="button" class="rp-menu-item" role="menuitem" data-insert="{{arrivalDate}}">{{arrivalDate}}</button>
+    <button type="button" class="rp-menu-item" role="menuitem" data-insert="{{departureDate}}">{{departureDate}}</button>
+    <button type="button" class="rp-menu-item" role="menuitem" data-insert="{{reservationId}}">{{reservationId}}</button>
+    <button type="button" class="rp-menu-item" role="menuitem" data-insert="{{establishmentName}}">{{establishmentName}}</button>
+  </div>
+
+  <!-- Blocks the page script adds: a link row, its preview line, a language in the selects -->
+  <template id="buttonRowTemplate">
+    <div class="link-row" data-token="{{ActionLink_0}}">
+      <div class="rp-text-field rp-text-field-size-small rp-text-field-full-width rp-text-field-disabled"><div class="rp-field-box"><input class="rp-field-input link-token" type="text" value="{{ActionLink_0}}" disabled aria-label="Placeholder in the body" /></div></div>
+      <div class="rp-text-field rp-text-field-size-small rp-text-field-full-width">
+        <label class="rp-field-label">Action link text</label>
+        <div class="rp-field-box"><input class="rp-field-input" type="text" data-field="{{ActionLink_0}}" value="" aria-label="Action link text of {{ActionLink_0}}" /></div>
+      </div>
+      <div class="rp-select rp-select-size-small rp-select-full-width" data-rp-placeholder="Select">
+        <span class="rp-field-label">Dynamic insert</span>
+        <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Dynamic insert of {{ActionLink_0}}"><span class="rp-select-value"></span></button>
+        <div class="rp-menu" role="listbox">
+          <button type="button" class="rp-menu-item" role="option" aria-selected="false">{{onlineCheckInUrl}}</button>
+          <button type="button" class="rp-menu-item" role="option" aria-selected="false">{{digitalStayUrl}}</button>
+          <button type="button" class="rp-menu-item" role="option" aria-selected="false">{{surveyUrl}}</button>
+          <button type="button" class="rp-menu-item" role="option" aria-selected="false">{{upsellingUrl}}</button>
+        </div>
+      </div>
+      <button type="button" class="rp-icon-button" data-action="delete-link" aria-label="Delete {{ActionLink_0}}" data-rp-tooltip="Delete"><span class="rp-icon rp-icon-delete"></span></button>
+    </div>
+  </template>
+  <template id="otherRowTemplate">
+    <div class="link-row" data-token="{{Link_0}}">
+      <div class="rp-text-field rp-text-field-size-small rp-text-field-full-width rp-text-field-disabled"><div class="rp-field-box"><input class="rp-field-input link-token" type="text" value="{{Link_0}}" disabled aria-label="Placeholder in the body" /></div></div>
+      <div class="rp-text-field rp-text-field-size-small rp-text-field-full-width">
+        <label class="rp-field-label">Action link text</label>
+        <div class="rp-field-box"><input class="rp-field-input" type="text" data-field="{{Link_0}}" value="" aria-label="Action link text of {{Link_0}}" /></div>
+      </div>
+      <div class="rp-text-field rp-text-field-size-small rp-text-field-full-width">
+        <label class="rp-field-label">Hyperlink</label>
+        <div class="rp-field-box"><input class="rp-field-input" type="url" data-url value="" aria-label="Hyperlink of {{Link_0}}" /><button type="button" class="rp-icon-button rp-icon-button-size-small" data-rp-menu="insertMenu" aria-haspopup="menu" aria-expanded="false" aria-label="Insert a dynamic value in the hyperlink of {{Link_0}}" data-rp-tooltip="Insert a dynamic value"><span class="rp-icon rp-icon-dynamic-insert"></span></button></div>
+      </div>
+      <button type="button" class="rp-icon-button" data-action="delete-link" aria-label="Delete {{Link_0}}" data-rp-tooltip="Delete"><span class="rp-icon rp-icon-delete"></span></button>
+    </div>
+  </template>
+  <template id="previewLinkTemplate"><div class="kit-label-value"><span class="kit-label-value-label">Action link text</span><span class="preview-value" data-preview=""></span></div></template>
+  <template id="langOptionTemplate"><button type="button" class="rp-menu-item" role="option" aria-selected="false" data-lang="" data-rp-value=""><span data-name></span><span class="rp-chip rp-chip-size-small rp-chip-warning" data-status>Pending</span></button></template>
+  <template id="previewOptionTemplate"><button type="button" class="rp-menu-item" role="option" aria-selected="false" data-lang="" data-rp-value=""></button></template>
+
+  <script src="../foundation/shared.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    /* Page logic. Each translation panel keeps the texts of every language: the Language select switches the editor, the
+       Preview language select the read-only column, and the chip counts the languages whose texts are all filled in.
+       English is the default: its texts are the ones written in the page; the other languages start from TRANSLATIONS. */
+    function $(s, root) { return (root || document).querySelector(s); }
+    function $$(s, root) { return [].slice.call((root || document).querySelectorAll(s)); }
+    var DEFAULT = 'English';
+    var TRANSLATIONS = {
+      email: {
+        French: { subject: 'Votre séjour à {{establishmentName}} commence bientôt', option: '', title: 'Nous avons hâte de vous accueillir', body: '', legal: '' },
+        Spanish: {
+          subject: 'Su estancia en {{establishmentName}} empieza pronto', option: '', title: 'Estamos deseando darle la bienvenida',
+          body: 'Estimado/a {{guestFirstName}}:\n\nSu habitación estará lista el {{arrivalDate}}. Haga el check-in online y evite la cola en recepción.\n\n{{ActionLink_1}}\n{{ActionLink_2}}',
+          legal: 'Recibe este correo porque tiene una reserva en {{establishmentName}}.'
+        }
+      },
+      button: { French: {}, Spanish: { '{{ActionLink_1}}': 'Hacer el check-in online', '{{ActionLink_2}}': 'Descubra su estancia' } },
+      other: { French: {}, Spanish: {} }
+    };
+    var available = [DEFAULT, 'French', 'Spanish'], panels = {}, saved, insertTarget = null;
+
+    function copy(o) { return JSON.parse(JSON.stringify(o)); }
+    function inputs(el) { return $$('.translation-editor [data-field]', el); }
+    function panelOf(el) { var p = el.closest('.translation'); return p ? panels[p.getAttribute('data-panel')] : null; }
+    function chosenLang(sel) { var o = $('.rp-menu-item-selected', sel); return o ? o.getAttribute('data-lang') : DEFAULT; }
+    function fromTemplate(id, token) {
+      var box = document.createElement('div');
+      box.innerHTML = document.getElementById(id).innerHTML.replace(/\{\{(ActionLink|Link)_0\}\}/g, token || '$&').trim();
+      return box.firstElementChild;
+    }
+    function setSelect(sel, lang) {
+      $$('.rp-menu-item', sel).forEach(function (o) {
+        var on = o.getAttribute('data-lang') === lang;
+        o.classList.toggle('rp-menu-item-selected', on); o.setAttribute('aria-selected', on);
+        if (on) $('.rp-select-value', sel).textContent = o.getAttribute('data-rp-value');
+      });
+    }
+
+    $$('.translation').forEach(function (el) {
+      var name = el.getAttribute('data-panel'), texts = {};
+      texts[DEFAULT] = {};
+      inputs(el).forEach(function (i) { texts[DEFAULT][i.getAttribute('data-field')] = i.value; });
+      Object.keys(TRANSLATIONS[name]).forEach(function (l) { texts[l] = Object.assign({}, TRANSLATIONS[name][l]); });
+      panels[name] = { name: name, el: el, lang: DEFAULT, preview: DEFAULT, texts: texts };
+    });
+    function snapshot() { var s = {}; Object.keys(panels).forEach(function (k) { s[k] = copy(panels[k].texts); }); return s; }
+    function store(P) { var t = P.texts[P.lang] = P.texts[P.lang] || {}; inputs(P.el).forEach(function (i) { t[i.getAttribute('data-field')] = i.value; }); }
+    function load(P) { var t = P.texts[P.lang] || {}; inputs(P.el).forEach(function (i) { i.value = t[i.getAttribute('data-field')] || ''; }); }
+
+    /* A language is complete when it has every text the default language has (email content), or the text of every link */
+    function complete(P, lang) {
+      var def = P.texts[DEFAULT], t = P.texts[lang] || {}, links = !!$('[data-rows]', P.el);
+      return inputs(P.el).every(function (i) { var k = i.getAttribute('data-field'); return (!links && !(def[k] || '').trim()) || !!(t[k] || '').trim(); });
+    }
+    function renderProgress(P) {
+      var done = available.filter(function (l) { return complete(P, l); }).length, all = done === available.length, chip = $('[data-progress]', P.el);
+      chip.classList.toggle('rp-chip-confirmation', all); chip.classList.toggle('rp-chip-warning', !all);
+      $('[data-progress-text]', chip).textContent = done + '/' + available.length + ' completed';
+      $$('[data-select="lang"] .rp-menu-item', P.el).forEach(function (o) {
+        var ok = complete(P, o.getAttribute('data-lang')), s = $('[data-status]', o);
+        s.textContent = ok ? 'Completed' : 'Pending';
+        s.classList.toggle('rp-chip-confirmation', ok); s.classList.toggle('rp-chip-warning', !ok);
+      });
+    }
+    function renderPreview(P) {
+      var list = $('[data-preview-links]', P.el), t = P.texts[P.preview] || {};
+      if (list) {
+        var tokens = $$('.link-row', P.el).map(function (r) { return r.getAttribute('data-token'); });
+        $$('[data-preview]', list).forEach(function (v) { if (tokens.indexOf(v.getAttribute('data-preview')) < 0) v.parentNode.remove(); });
+        tokens.forEach(function (tok) {
+          if (list.querySelector('[data-preview="' + tok + '"]')) return;
+          var item = fromTemplate('previewLinkTemplate'); $('[data-preview]', item).setAttribute('data-preview', tok); list.appendChild(item);
+        });
+      }
+      $$('[data-preview]', P.el).forEach(function (v) { v.textContent = t[v.getAttribute('data-preview')] || ''; });
+    }
+    function refresh(P) { renderPreview(P); renderProgress(P); }
+
+    /* Link rows: {{ActionLink_n}} for Button Links, {{Link_n}} for Other Links */
+    function addRow(P) {
+      var kind = P.name === 'button' ? 'ActionLink' : 'Link', n = 0;
+      $$('.link-row', P.el).forEach(function (r) { n = Math.max(n, parseInt(r.getAttribute('data-token').replace(/\D/g, ''), 10)); });
+      var token = '{{' + kind + '_' + (n + 1) + '}}', row = fromTemplate(P.name === 'button' ? 'buttonRowTemplate' : 'otherRowTemplate', token);
+      $('[data-rows]', P.el).appendChild(row);
+      Object.keys(P.texts).forEach(function (l) { P.texts[l][token] = ''; });
+      refresh(P);
+      $('[data-field]', row).focus();
+    }
+    function deleteRow(P, row) {
+      var token = row.getAttribute('data-token');
+      row.remove();
+      Object.keys(P.texts).forEach(function (l) { delete P.texts[l][token]; });
+      if (!$('.link-row', P.el)) {
+        P.el.hidden = true;
+        var first = $('[data-action="first-link"][data-for="' + P.name + '"]'); first.hidden = false; first.focus();
+      } else $('[data-action="add-link"]', P.el).focus();
+      refresh(P);
+      window.rpSnackbar(token + ' deleted');
+    }
+
+    /* Available languages: English stays; the Language and Preview language selects follow the choice */
+    function syncLanguages(sel) {
+      var items = $$('.rp-menu-item', sel), names = items.filter(function (i) { return i.classList.contains('rp-menu-item-selected'); }).map(function (i) { return i.textContent.trim(); });
+      if (names.indexOf(DEFAULT) < 0) {
+        var en = items.filter(function (i) { return i.textContent.trim() === DEFAULT; })[0];
+        en.classList.add('rp-menu-item-selected'); en.setAttribute('aria-selected', 'true'); names.unshift(DEFAULT);
+        window.rpSnackbar('English is the default language and stays available', 'info');
+      }
+      available = [DEFAULT].concat(names.filter(function (n) { return n !== DEFAULT; }).sort());
+      showAvailable();
+      Object.keys(panels).forEach(function (k) {
+        var P = panels[k];
+        store(P);
+        available.forEach(function (l) { P.texts[l] = P.texts[l] || {}; });
+        [['[data-select="lang"]', 'langOptionTemplate', 'lang'], ['[data-select="preview"]', 'previewOptionTemplate', 'preview']].forEach(function (s) {
+          var select = $(s[0], P.el), menu = $('.rp-menu', select);
+          $$('.rp-menu-item', menu).forEach(function (o) { if (available.indexOf(o.getAttribute('data-lang')) < 0) o.remove(); });
+          available.forEach(function (l, i) {
+            if (menu.querySelector('[data-lang="' + l + '"]')) return;
+            var o = fromTemplate(s[1]);
+            o.setAttribute('data-lang', l); o.setAttribute('data-rp-value', l);
+            var label = $('[data-name]', o); if (label) label.textContent = l; else o.textContent = l;
+            menu.insertBefore(o, menu.children[i] || null);
+          });
+          if (available.indexOf(P[s[2]]) < 0) { P[s[2]] = DEFAULT; setSelect(select, DEFAULT); }
+        });
+        load(P); refresh(P);
+      });
+    }
+
+    document.addEventListener('click', function (e) {
+      var t = e.target, el, P;
+      if (t.closest('#dl-tweak-host')) return;
+      if ((el = t.closest('[data-rp-menu="insertMenu"]'))) { insertTarget = $('.rp-field-input', el.closest('.rp-field-box')); return; }
+      if ((el = t.closest('[data-insert]')) && insertTarget) {
+        var v = el.getAttribute('data-insert'), s = insertTarget.selectionStart || 0, end = insertTarget.selectionEnd || s;
+        insertTarget.value = insertTarget.value.slice(0, s) + v + insertTarget.value.slice(end);
+        insertTarget.focus(); insertTarget.setSelectionRange(s + v.length, s + v.length);
+        insertTarget.dispatchEvent(new Event('input', { bubbles: true }));
+        return;
+      }
+      if ((el = t.closest('[data-action]'))) {
+        var action = el.getAttribute('data-action');
+        P = action === 'first-link' ? panels[el.getAttribute('data-for')] : panelOf(el);
+        if (action === 'hide-preview' || action === 'show-preview') {
+          var hide = action === 'hide-preview';
+          P.el.classList.toggle('translation-collapsed', hide);
+          $('[data-action="' + (hide ? 'show-preview' : 'hide-preview') + '"]', P.el).focus();
+        } else if (action === 'reset') {
+          var input = $('[data-field]', el.closest('.field-row')), was = (saved[P.name][P.lang] || {})[input.getAttribute('data-field')] || '';
+          input.value = was; store(P); refresh(P); input.focus();
+        } else if (action === 'first-link') { el.hidden = true; P.el.hidden = false; addRow(P); }
+        else if (action === 'add-link') addRow(P);
+        else if (action === 'delete-link') deleteRow(P, el.closest('.link-row'));
+        return;
+      }
+      if (t.closest('#updateButton')) {
+        Object.keys(panels).forEach(function (k) { store(panels[k]); });
+        if (!window.rpValidate($('#templateTile'))) return;
+        saved = snapshot();
+        window.rpSnackbar('Template updated');
+        return;
+      }
+      if (t.closest('#cancelButton')) {
+        Object.keys(panels).forEach(function (k) { var Q = panels[k]; Q.texts = copy(saved[k]); load(Q); refresh(Q); });
+        window.rpSnackbar('Changes discarded', 'info');
+      }
+    });
+    document.addEventListener('input', function (e) {
+      var P = e.target.matches('[data-field]') ? panelOf(e.target) : null;
+      if (P) { store(P); refresh(P); }
+    });
+    document.addEventListener('change', function (e) {
+      var t = e.target, P = t.closest ? panelOf(t) : null;
+      if (t.id === 'availableLanguages') syncLanguages(t);
+      else if (P && t.getAttribute('data-select') === 'lang') { store(P); P.lang = chosenLang(t); load(P); }
+      else if (P && t.getAttribute('data-select') === 'preview') { P.preview = chosenLang(t); renderPreview(P); }
+    });
+
+    /* shared.js writes "3 selected" for 3 or more; the product lists the names */
+    function showAvailable() { $('#availableLanguages .rp-select-value').textContent = available.slice().sort().join(', '); }
+    showAvailable(); document.addEventListener('DOMContentLoaded', showAvailable);
+    saved = snapshot();
+    Object.keys(panels).forEach(function (k) { refresh(panels[k]); });
+  })();
+  </script>
+</body>
+</html>

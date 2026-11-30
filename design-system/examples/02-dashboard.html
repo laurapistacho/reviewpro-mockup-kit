@@ -201,5 +201,35 @@
     <button type="button" class="rp-menu-item" role="menuitem" data-rp-snackbar="Report downloaded"><span class="rp-icon rp-icon-report-download"></span> Excel</button>
   </div>
   <script src="../foundation/shared.js"></script>
+  <script>
+    /* The GRI chart is drawn 1:1 (1 unit = 1px), so its text stays at 12px at any width. When the tile resizes, the
+       plot area is stretched or squeezed by moving the points, gridlines and month labels instead of scaling the drawing. */
+    (function () {
+      var svg = document.querySelector('.dashboard-split .kit-chart');
+      if (!svg) return;
+      var left = 40, right = 20, top = 44, height = 210, minLabelStep = 44;
+      var months = [].slice.call(svg.querySelectorAll('text[y="244"]'));
+      var lines = [].slice.call(svg.querySelectorAll('line'));
+      var polys = [].slice.call(svg.querySelectorAll('polyline'));
+      var dots = [].slice.call(svg.querySelectorAll('circle'));
+      var ys = polys.map(function (p) { return p.getAttribute('points').split(' ').map(function (pt) { return pt.split(',')[1]; }); });
+      function draw() {
+        var w = Math.round(svg.getBoundingClientRect().width);
+        if (!w) return;
+        var x1 = Math.max(left + 11, w - right), step = (x1 - left) / (months.length - 1);
+        var x = function (i) { return (left + i * step).toFixed(1); };
+        svg.setAttribute('viewBox', '0 ' + top + ' ' + w + ' ' + height);
+        lines.forEach(function (l) { l.setAttribute('x2', x1); });
+        months.forEach(function (m, i) {
+          m.setAttribute('x', x(i));
+          m.style.visibility = step < minLabelStep && i % 2 ? 'hidden' : '';
+        });
+        polys.forEach(function (p, k) { p.setAttribute('points', ys[k].map(function (y, i) { return x(i) + ',' + y; }).join(' ')); });
+        dots.forEach(function (d, i) { d.setAttribute('cx', x(i % months.length)); });
+      }
+      draw();
+      if (window.ResizeObserver) new ResizeObserver(draw).observe(svg.parentNode); else window.addEventListener('resize', draw);
+    })();
+  </script>
 </body>
 </html>

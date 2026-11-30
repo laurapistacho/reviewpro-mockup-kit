@@ -64,7 +64,7 @@
   --z-table: 2; --z-sticky: 10; --z-navigation: 1000; --z-drawer: 1200; --z-popover: 1300;
   --z-dialog: 1500; --z-snackbar: 1600; --z-tooltip: 1700;
   /* app shell (compositions/Navigation: TOPBAR_HEIGHT, SIDEBAR_WIDTH, FLYOUT_WIDTH) */
-  --top-bar-height: 64px; --side-bar-width: 48px; --side-bar-panel-width: 220px;
+  --top-bar-height: 64px; --side-bar-width: 48px; --side-bar-panel-width: 220px; --rp-drawer-persistent-width: 40vw;
   --rp-surface: var(--background-paper); --field-glow: 0 0 8px 3px rgba(42, 82, 114, 0.20);
   --top-bar-hover: rgba(25, 28, 29, 0.2); --top-bar-open: rgba(25, 28, 29, 0.4); --top-bar-pressed: rgba(25, 28, 29, 0.8); --nav-pressed: rgba(63, 123, 171, 0.1); --side-bar-toggle: #2E75B6;
   --app-launcher-bg: url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/4QBMRXhpZgAATU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAWaADAAQAAAABAAAAfAAAAAD/7QA4UGhvdG9zaG9wIDMuMAA4QklNBAQAAAAAAAA4QklNBCUAAAAAABDUHYzZjwCyBOmACZjs+EJ+/8AAEQgAfABZAwEiAAIRAQMRAf/EAB8AAAEFAQEBAQEBAAAAAAAAAAABAgMEBQYHCAkKC//EALUQAAIBAwMCBAMFBQQEAAABfQECAwAEEQUSITFBBhNRYQcicRQygZGhCCNCscEVUtHwJDNicoIJChYXGBkaJSYnKCkqNDU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6g4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2drh4uPk5ebn6Onq8fLz9PX29/j5+v/EAB8BAAMBAQEBAQEBAQEAAAAAAAABAgMEBQYHCAkKC//EALURAAIBAgQEAwQHBQQEAAECdwABAgMRBAUhMQYSQVEHYXETIjKBCBRCkaGxwQkjM1LwFWJy0QoWJDThJfEXGBkaJicoKSo1Njc4OTpDREVGR0hJSlNUVVZXWFlaY2RlZmdoaWpzdHV2d3h5eoKDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uLj5OXm5+jp6vLz9PX29/j5+v/bAEMAAgICAgICBAICBAYEBAQGCAYGBgYICggICAgICgwKCgoKCgoMDAwMDAwMDA4ODg4ODhAQEBAQEhISEhISEhISEv/bAEMBAwMDBQQFCAQECBMNCw0TExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTE//dAAQABv/aAAwDAQACEQMRAD8A/PdFq/FHmq0QrWt0r+n6GBbPzqpUsXLaDdXRWlnuIqnZxZIrsNPtwSK7ngLLY5JVyWz03djiuss9G3Y4q5plkGI4r0TTNMDY4rysVh+UuFW5yUGgbh92rv8AwjZI+7XrtjoYYDiuhTw4GX7tfMYuooHo0Vc+cLnw2wH3a5W/8PsoPy19YXPhobT8tcVqnhrCn5a8SeOSZ6MKNz5N1DSCmeKwv7NPpXv2s6BtzxXIf2IfSrhjk1uW8Oz/0PgKIVr23WsqMGtSA4r+z8JhVY/Mq0WdPZAZFdvpig4rg7N8EV22my4IrrrYdJHnyvc9R0eMEivWNFtlOOK8k0WYZFew6FKp218dmqUUzooJtnp2lWCsBxXd2ulKy9K5vRHRgK9P05FZRX5bnOK5Ln0mCo8xzk2iKU6VxuraCCpwK9z+zKy9K57UtPVlOBX51jM35Zbn1WGwLktj5P1/QgM8Vwf9ie1fSev6WCG4rgP7LHpUUs603Op5c+x//9H4HRavREioVWpVGK/s3C4xJHydfL32Ni2kxiuqsLnaRk1w8T4rYtrkqRzW1fGJo8Wtg2meyaRfYI5r13QtRAxzXzbp2obSOa9M0bVtpHNfEZxiLphQoWZ9X6DqQ+XmvXNJvlIHNfKuha0BjmvY9F1oEDmvxniGu1c+xyvDXaPfILlWWobva61yNjqgZRzWu14GXrX4xmmNakz9Fy/L7paHJa3AGU1xP2Va73U3Dqa5TArzqOYu256sst8j/9L4Y2UYqeo246V/SdLMmup218GrEW7FTJNg1Vc4quZMVvLMW1ufNYzCJHUWt5tI5rtdL1IqQc15NHcEGuhsb3BHNeJj6/MmeVCjaR9E6LrGMc17DoetdPmr5V0jUSCOa9Z0PVDxzX5hn1NyTPr8op6o+p9L1fKjmuwh1HcvWvBNI1Tgc13lpqRKjmvxjN8M+Zn6pldFWR2t5dBlNYfnCs+a+yvWs37YPWvEp0JWPclRR//T+HtwqF2xURkqF5K/alVaPWq11YbI/WqLvinyyVQketlWZ89i5pk4lOa1LWcg1zu/mtC3k5rKrUujy4xvI9F027II5r07Rr4jHNeL6fLgivQtKucYr5jMqHOmfU5UrNHvuk6gcDmu/stR+Uc14bpd7gDmu5tNQwBzX51mWWczeh+lZbWSSPS31D5etU/t/vXItqPy9arf2j714aym3Q9eeKR//9T4FMlQPLxxUBeq7yV+1ONjgljLoWSXvVF5KSSSqbvWcnY4alXmLAk5q9byc1iBzmr0EhzWEplUldnZ2MvIrudNuMYrzOzlxiuvsLjGK5KseY+jwMuWx61p93jHNdZbX+FxmvKrK7xjmuihv8DrXjYjA83Q+sw2L5Ud+2o8darf2iPWuOe/461W/tE+tcaytdjSpmOu5//V/O0tVd2p7GoGNfuEkfJ+1K0jVTc1ZkqqwrkqIqMrjM81ahbBqpjmp4+DXJJHbRkdDayYrpbSfGK46BsVuW8uKajc9ehWsd1bXWMc1rJecda4mG4xV0XfvWio3O9Y2y3Ope+461X+3Vzj3fFQfajVrDI5amO13P/W/Oc+lQsK+m/+FO+GD/y3uv8AvpP/AIimN8HfDH/Pe6/76T/4iv22VaJ8coM+X3Wq7JX1Ifg34X/573X/AH0n/wARUJ+DXhf/AJ73X/fSf/EVhOpE0jFo+XdhqVF5r6a/4U14Xz/r7r/vtP8A4inD4N+Fx0nuv++k/wDiKwconRBtHzhFkVpRPivoRPg54YBx591/30n/AMRVpfg94ZH/AC3uv++k/wDiKqMonRGo0eAxykVP59e+j4QeGsf6+5/76T/4ipf+FQeGv+e9z/30n/xFbxqRHKrI+e2nqPzvevoU/CDw1/z3uf8AvpP/AIik/wCFQeGf+e9z/wB9p/8AEVqqsTmlOR//2Q==");
@@ -213,7 +213,7 @@ img { display: block; max-width: 100%; }
    No class = size="large" (48px, 16px text, 32px icons), rp-toggle-button-group-size-small = 40px (14px text, 24px icons). */
 .rp-toggle-button-group-field { display: inline-flex; flex-direction: column; gap: 4px; flex: none; vertical-align: top; }
 .rp-toggle-button-group-label { color: var(--text-primary); font-size: 12px; line-height: 18px; letter-spacing: 0.004em; }
-.rp-toggle-button-group { display: inline-flex; flex: none; align-items: stretch; vertical-align: top; height: 48px; padding: 0 2px; border-radius: var(--radius-s); background: var(--background-paper); box-shadow: inset 0 0 0 1px var(--neutral-main); } /* the outline is drawn inside, like the Figma stroke */
+.rp-toggle-button-group { display: inline-flex; flex: none; align-items: stretch; vertical-align: top; height: 48px; padding: 0 2px; border-radius: var(--radius-s); box-shadow: inset 0 0 0 1px var(--neutral-main); } /* the outline is drawn inside, like the Figma stroke; no fill (Figma: the container has only its stroke), so unselected options show what is behind them */
 .rp-toggle-button-group-size-small { height: 40px; }
 .rp-toggle-button {
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 4px; flex: none;
@@ -224,8 +224,7 @@ img { display: block; max-width: 100%; }
 .rp-toggle-button::before { content: ""; position: absolute; inset: 4px 2px; z-index: -1; border: 2px solid transparent; border-radius: 6px; pointer-events: none; }
 .rp-toggle-button .rp-icon { width: 32px; height: 32px; color: inherit; }
 .rp-toggle-button-group-size-small .rp-toggle-button .rp-icon, .rp-toggle-button-size-small .rp-icon { width: 24px; height: 24px; }
-.rp-toggle-button:has(> .rp-icon:only-child) { padding: 4px; }
-.rp-toggle-button-group:has(> .rp-toggle-button > .rp-icon:only-child) { padding: 0 4px; } /* icon-only options: 4px from the outline (Size=*, Content=Icon) */
+.rp-toggle-button:has(> .rp-icon:only-child) { padding: 4px 6px; } /* icon options: a square box (32px small, 40px large), 4px from the outline and 4px apart, as text options */
 .rp-toggle-button:hover, .rp-toggle-button:active { color: var(--text-primary); }
 .rp-toggle-button:hover::before { border-color: var(--neutral-90); }
 .rp-toggle-button:active::before { border-color: var(--neutral-90); background: rgba(63, 123, 171, 0.1); }
@@ -406,6 +405,13 @@ img { display: block; max-width: 100%; }
   color: inherit; font: inherit; letter-spacing: inherit;
 }
 .rp-field-input::placeholder { color: var(--neutral-main); opacity: 1; }
+/* Adornment (TextField InputAdornment): a unit or a symbol inside the box, before or after the value (#, px, %) */
+.rp-field-adornment { flex: none; color: var(--neutral-60); user-select: none; }
+/* Colour field (a hex colour): the # adornment, the six characters, then a swatch that opens the browser's colour picker */
+.rp-color-field .rp-field-input { text-transform: uppercase; font-variant-numeric: tabular-nums; }
+.rp-color-field-swatch { position: relative; flex: none; width: 20px; height: 20px; border: 1px solid var(--neutral-50); border-radius: 2px; background: #FFFFFF; cursor: pointer; }
+.rp-color-field-swatch > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+.rp-color-field-swatch:focus-within { outline: 2px solid var(--brand-rpp70); outline-offset: 2px; }
 /* the kit draws its own clear button (rp-search-clear): hide the browser's */
 .rp-field-input::-webkit-search-cancel-button, .rp-field-input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
 .rp-field-helper { padding: 0 16px; color: var(--neutral-60); font-size: 12px; line-height: 18px; letter-spacing: 0.004em; }
@@ -460,6 +466,9 @@ img { display: block; max-width: 100%; }
 }
 .rp-menu.open { display: block; }
 .rp-menu-fixed { position: fixed; }
+/* an open menu is on top of every layer (tiles, tables, the top bar, drawers, the kit chrome) and under tooltips: shared.js places
+   it fixed at its trigger, so no tile, table, drawer or dialog clips it or scrolls for it */
+.rp-menu.open { z-index: 1680; }
 .rp-menu-item {
   display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 8px 16px; margin: 0; border: 0;
   background: none; color: var(--text-primary); font-size: 14px; line-height: 22px; text-align: left; white-space: nowrap; cursor: pointer;
@@ -473,6 +482,7 @@ img { display: block; max-width: 100%; }
 .rp-menu-item-danger { color: var(--red-main); }
 .rp-menu-item-danger .rp-icon { color: var(--red-main); }
 .rp-menu-item:disabled, .rp-menu-item-disabled { color: var(--text-disabled); cursor: default; background: none; }
+.rp-menu-item:disabled .rp-icon, .rp-menu-item-disabled .rp-icon { color: var(--text-disabled); }
 .rp-menu-item-secondary { margin-left: auto; color: var(--text-secondary); font-size: 12px; }
 .rp-menu-group-label { padding: 8px 16px 4px; color: var(--text-secondary); font-size: 12px; line-height: 18px; font-weight: 600; }
 .rp-menu-divider { height: 1px; margin: 8px 0; background: var(--divider); }
@@ -500,7 +510,10 @@ img { display: block; max-width: 100%; }
 .rp-tile-title-actions { display: flex; flex: none; align-items: center; gap: 16px; margin-left: auto; }
 .rp-tile-title-no-wrap .rp-tile-title-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .rp-tile-content { margin: 16px 0; padding: 0 16px; }
-.rp-tile-table { margin: 16px 0 0; overflow-x: auto; }
+.rp-tile-table { position: relative; margin: 16px 0 0; overflow-x: auto; } /* relative: a hidden header label (rp-visually-hidden) of a column
+   past the edge scrolls with the table instead of widening the page */
+.rp-toolbar + .rp-tile-table, .rp-toolbar + .rp-toolbar-bulk + .rp-tile-table { margin-top: 0; } /* a toolbar sits right on its table: its divider
+   meets the header and the column lines (an open bulk bar keeps its own 16px margin) */
 .rp-tile-table:last-child { border-radius: 0 0 var(--radius-xs) var(--radius-xs); }
 /* a tile with no title (the page title already names the table): the table starts at the top edge */
 .rp-tile > .rp-tile-table:first-child { margin-top: 0; border-radius: var(--radius-xs) var(--radius-xs) 0 0; }
@@ -518,6 +531,7 @@ img { display: block; max-width: 100%; }
 .rp-tile-expand-content { display: none; }
 .rp-tile-expanded .rp-tile-expand-content { display: block; }
 .rp-tile-expanded tbody.rp-tile-expand-content { display: table-row-group; }
+.rp-tile-expanded tr.rp-tile-expand-content { display: table-row; } /* rows that fold inside the sorted tbody (starter 29, Chatbot Summary) */
 
 /* ═══ TABS (Tabs: variant fullWidth (no class) | standard · scrollable — Tab: size medium) ═══ */
 .rp-tabs { display: flex; overflow-x: auto; border-bottom: 1px solid var(--neutral-10); scrollbar-width: none; }
@@ -570,8 +584,8 @@ img { display: block; max-width: 100%; }
 .rp-table tbody tr:hover > td { background: rgba(25, 28, 29, 0.05); }
 .rp-table .rp-table-row-selected > td { background: rgba(235, 242, 248, 0.6); }
 .rp-table .rp-table-numeric { text-align: right; }
-.rp-table .rp-table-cell-checkbox { width: 56px; padding: 0 8px 0 16px; }
-.rp-table .rp-table-cell-actions { width: 1%; padding-right: 8px; text-align: right; white-space: nowrap; }
+.rp-table .rp-table-cell-checkbox { width: 56px; padding: 0 16px; } /* control columns have 16px on both sides, like every column */
+.rp-table .rp-table-cell-actions { width: 1%; text-align: right; white-space: nowrap; }
 .rp-table-cell-actions > * + * { margin-left: 4px; }
 .rp-table .rp-table-row-total > td { font-weight: 700; }
 .rp-table .rp-table-row-disabled > td { color: var(--text-disabled); }
@@ -589,6 +603,43 @@ img { display: block; max-width: 100%; }
 .rp-table thead th:has(.rp-table-sort:hover) .rp-table-sort:hover { background: none; }
 .rp-table th.rp-table-sorted { color: var(--text-active); background: rgba(235, 242, 248, 0.3); box-shadow: inset 0 -2px 0 var(--blue-80); }
 .rp-table-fixed { table-layout: fixed; }
+/* Column widths (Tables doc). The primary column names the row: the first column after any checkbox, switch or drag handle, or the one marked
+   rp-table-cell-primary on its th and td. It takes all the free width. Every other column is as wide as its longest value or its header
+   (label + sort icon), whichever is longer, plus the 16px padding of every cell. Control and actions columns keep their own width.
+   The cells (td) set the width and the header (th, already nowrap) can only widen it. The first rule is :where() so it never beats a width
+   set by a class or inline (a resized column keeps its pixels). */
+:where(.rp-table:not(.rp-table-fixed) > :is(tbody, tfoot) > tr > td:not(.rp-table-cell-checkbox, .rp-table-cell-control, .rp-table-cell-actions)) { width: 1%; white-space: nowrap; }
+.rp-table:not(:has(> :is(thead, tbody, tfoot) > tr > :is(.rp-table-cell-primary, .rp-table-cell-input))) > :is(tbody, tfoot) > tr > td:is(
+  :first-child,
+  :is(.rp-table-cell-checkbox, .rp-table-cell-control):first-child + *,
+  :is(.rp-table-cell-checkbox, .rp-table-cell-control):first-child + :is(.rp-table-cell-checkbox, .rp-table-cell-control) + *,
+  :is(.rp-table-cell-checkbox, .rp-table-cell-control):first-child + :is(.rp-table-cell-checkbox, .rp-table-cell-control) + :is(.rp-table-cell-checkbox, .rp-table-cell-control) + *
+):not(.rp-table-cell-checkbox, .rp-table-cell-control, .rp-table-cell-actions),
+.rp-table > :is(tbody, tfoot) > tr > td.rp-table-cell-primary { width: auto; white-space: normal; }
+/* Editable table: the first column takes 30% of the table and the columns of fields (rp-table-cell-input) share the rest equally, since people
+   may type text of any length. Browsers do not split a table by percentages that add up to more than 100%, so each field column gets its
+   equal part of the remaining ~70% (60, 30, 20, 15 or 12% for 1 to 5 fields). The other columns (reset, actions) still fit their content. */
+.rp-table:has(> tbody > tr > td.rp-table-cell-input) > tbody > tr > td:first-child:not(.rp-table-cell-input, .rp-table-cell-checkbox, .rp-table-cell-control) { width: 30%; white-space: normal; }
+.rp-table > tbody > tr > td.rp-table-cell-input { width: 20%; white-space: normal; }
+.rp-table > tbody > tr:has(> .rp-table-cell-input) > td.rp-table-cell-input { width: 60%; }
+.rp-table > tbody > tr:has(> .rp-table-cell-input ~ .rp-table-cell-input) > td.rp-table-cell-input { width: 30%; }
+.rp-table > tbody > tr:has(> .rp-table-cell-input ~ .rp-table-cell-input ~ .rp-table-cell-input) > td.rp-table-cell-input { width: 20%; }
+.rp-table > tbody > tr:has(> .rp-table-cell-input ~ .rp-table-cell-input ~ .rp-table-cell-input ~ .rp-table-cell-input) > td.rp-table-cell-input { width: 15%; }
+.rp-table > tbody > tr:has(> .rp-table-cell-input ~ .rp-table-cell-input ~ .rp-table-cell-input ~ .rp-table-cell-input ~ .rp-table-cell-input) > td.rp-table-cell-input { width: 12%; }
+/* An icon group wraps after 7 icons (7 × 16px + 6 gaps of 8px = 160px). Its column is as wide as the icons of its longest cell plus the 16px
+   padding, never more than 7 icons, and it is a column that shrinks when the table runs out of room: the icons then break into rows, before any
+   other column gives up its content. A chain (icons joined by arrows, whose margin takes 8px back) is counted by its elements. */
+.rp-table-icons { max-width: calc(7 * 16px + 6 * 8px); }
+.rp-table td:has(> .rp-table-icons) { width: 48px; white-space: normal; }
+.rp-table td:has(> .rp-table-icons > :nth-child(2)) { width: 72px; }
+.rp-table td:has(> .rp-table-icons > :nth-child(3)) { width: 96px; }
+.rp-table td:has(> .rp-table-icons > :nth-child(4)) { width: 120px; }
+.rp-table td:has(> .rp-table-icons > :nth-child(5)) { width: 144px; }
+.rp-table td:has(> .rp-table-icons > :nth-child(6)) { width: 168px; }
+.rp-table td:has(> .rp-table-icons > :nth-child(7)) { width: 192px; }
+.rp-table td:has(> .rp-table-icons > .rp-table-icons-separator):has(> .rp-table-icons > :nth-child(3)) { width: 88px; }
+.rp-table td:has(> .rp-table-icons > .rp-table-icons-separator):has(> .rp-table-icons > :nth-child(5)) { width: 128px; }
+.rp-table td:has(> .rp-table-icons > .rp-table-icons-separator):has(> .rp-table-icons > :nth-child(7)) { width: 168px; }
 .rp-table-sticky-header thead th { position: sticky; top: var(--rp-table-sticky-top, var(--top-bar-height)); z-index: var(--z-table); }
 .rp-table-compact th, .rp-table-compact td { height: 40px; padding-top: 8px; padding-bottom: 8px; }
 .rp-table-expandable-row > td { background: var(--neutral-05); }
@@ -602,7 +653,7 @@ img { display: block; max-width: 100%; }
 .rp-table-person-secondary { color: var(--text-secondary); font-size: 12px; line-height: 18px; white-space: nowrap; }
 .rp-table-delta { color: var(--text-secondary); font-size: 12px; line-height: 18px; }
 .rp-table-number { font-size: 16px; line-height: 24px; letter-spacing: 0.005em; }
-.rp-table-scroll { overflow-x: auto; }
+.rp-table-scroll { position: relative; overflow-x: auto; }
 /* VisuallyHidden: text for screen readers only (a header without a visible label, a status the chip shows by colour) */
 .rp-visually-hidden { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 /* ═══ TABLES DOCUMENTATION (Figma Tables: Table · Header cells · Content cells · Rows · Toolbar) ═══
@@ -644,6 +695,10 @@ img { display: block; max-width: 100%; }
 /* field as header: the inline filter of Simple tables (Header cells · Inline header filters) */
 .rp-table th.rp-table-head-filter { padding-top: 4px; padding-bottom: 4px; }
 .rp-table-head-filter .rp-select { width: 100%; }
+/* its menu is as wide as its header cell (shared.js sets the width when it places the menu fixed, out of the table scroll),
+   never narrower than its longest option, and in body text: the bold header text is not inherited */
+.rp-table-head-filter .rp-select > .rp-menu { min-width: max-content; max-width: calc(100vw - 16px); font-size: 14px; line-height: 22px;
+  font-weight: 400; letter-spacing: 0.0025em; }
 .rp-table-head-filter-trigger { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 4px; width: 100%; min-height: 40px; margin: 0 -8px; padding: 0 8px; border: 0; border-radius: var(--radius-xs); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .rp-table-head-filter-trigger::after { content: ""; margin: 0; grid-column: 2; grid-row: 1; width: 24px; height: 24px; background: currentColor; -webkit-mask: var(--rp-glyph-down) center / contain no-repeat; mask: var(--rp-glyph-down) center / contain no-repeat; }
 .rp-table-head-filter-label { grid-column: 1; overflow: hidden; text-overflow: ellipsis; }
@@ -705,16 +760,16 @@ img { display: block; max-width: 100%; }
 .rp-table .rp-table-row-secondary > .rp-table-cell-pinned { background-color: var(--background-secondary); }
 .rp-table .rp-table-row-tertiary > .rp-table-cell-pinned { background-color: var(--neutral-10); }
 /* leading control column: switch, radio, drag handle (Rows · Structure) */
-.rp-table .rp-table-cell-control { width: 1%; padding-right: 8px; text-align: center; white-space: nowrap; }
+.rp-table .rp-table-cell-control { width: 1%; text-align: center; white-space: nowrap; }
 .rp-table-cell-control .rp-switch { vertical-align: middle; }
-.rp-table-drag { cursor: grab; }
-.rp-table .rp-table-row-dragging > td { opacity: .4; }
 .rp-table .rp-table-row-drop-before > td { box-shadow: inset 0 2px 0 var(--brand-rpp70); }
 .rp-table .rp-table-row-drop-after > td { box-shadow: inset 0 -2px 0 var(--brand-rpp70); }
 /* row states of interactive rows: hover, pressed, focus (Rows · States) */
 .rp-table tbody tr.rp-table-row-clickable { cursor: pointer; outline: 0; }
 .rp-table tbody tr.rp-table-row-clickable:hover > td { background-color: rgba(25, 28, 29, 0.1); box-shadow: inset 0 1px 0 var(--neutral-90), inset 0 -1px 0 var(--neutral-90); }
 .rp-table tbody tr.rp-table-row-clickable:active > td { background-color: rgba(63, 123, 171, 0.05); box-shadow: inset 0 1px 0 var(--brand-rpp70), inset 0 -1px 0 var(--brand-rpp70); }
+/* the row whose detail is open (a persistent drawer): selected, and it stays so on hover until the detail closes */
+.rp-table tbody tr.rp-table-row-clickable.rp-table-row-selected > td, .rp-table tbody tr.rp-table-row-clickable.rp-table-row-selected:hover > td { background-color: var(--blue-05); box-shadow: inset 0 1px 0 var(--brand-rpp70), inset 0 -1px 0 var(--brand-rpp70); }
 .rp-table tbody tr.rp-table-row-clickable:focus-visible { outline: 2px solid var(--brand-rpp70); outline-offset: -2px; }
 .rp-table tbody tr.rp-table-row-clickable:focus-visible > td { box-shadow: inset 0 2px 0 var(--brand-rpp70), inset 0 -2px 0 var(--brand-rpp70); }
 .rp-table tbody tr.rp-table-row-clickable:focus-visible > td:first-child { box-shadow: inset 2px 0 0 var(--brand-rpp70), inset 0 2px 0 var(--brand-rpp70), inset 0 -2px 0 var(--brand-rpp70); }
@@ -785,7 +840,7 @@ img { display: block; max-width: 100%; }
 .rp-table-pagination-rows { display: flex; align-items: center; gap: 16px; }
 /* Figma Footer / Paginator: the rows-per-page arrow is TriangleDown (32px), not the select chevron */
 .rp-table-pagination .rp-select-inline .rp-select-trigger::after { width: 32px; height: 32px; margin-right: -8px; -webkit-mask-image: var(--rp-glyph-triangle-down); mask-image: var(--rp-glyph-triangle-down); }
-.rp-table-pagination-range { min-width: 72px; white-space: nowrap; }
+.rp-table-pagination-range { white-space: nowrap; }
 .rp-table-pagination-actions { display: flex; align-items: center; gap: 4px; }
 
 /* ═══ DIALOG (Dialog · DialogTitle · DialogContent · DialogActions — maxWidth sm (no class)) ═══ */
@@ -805,6 +860,7 @@ img { display: block; max-width: 100%; }
 .rp-dialog-title { display: flex; align-items: flex-start; gap: 8px; margin: 16px; }
 .rp-dialog-title-text { display: flex; flex: 1; flex-direction: column; gap: 4px; min-width: 0; }
 .rp-dialog-title-label { font-size: 20px; line-height: 28px; font-weight: 400; letter-spacing: 0.0015em; }
+.rp-dialog-title > .rp-dialog-title-label { flex: 1; min-width: 0; } /* a title without the text column still pushes the close button to the right edge */
 .rp-dialog-title-secondary { color: var(--text-secondary); font-size: 14px; line-height: 22px; }
 .rp-dialog-content { flex: 1; min-height: 0; overflow: auto; padding: 0 16px; }
 .rp-dialog-content > p + p { margin-top: 8px; }
@@ -834,6 +890,12 @@ img { display: block; max-width: 100%; }
 .rp-drawer-title-label { flex: 1; min-width: 0; font-size: 20px; line-height: 28px; font-weight: 400; letter-spacing: 0.0015em; }
 .rp-drawer-content { flex: 1; min-height: 0; overflow: auto; padding: 0 16px 16px; }
 .rp-drawer-footer { display: flex; align-items: center; justify-content: flex-end; gap: 16px; padding: 16px; border-top: 1px solid var(--divider); }
+/* persistent: a detail panel next to the page (Topic Results). Below the top bar, no backdrop and not modal: the page stays
+   usable and moves aside by the panel's width, and a constrained content wrapper takes all the space left */
+.rp-drawer-overlay-persistent { top: var(--top-bar-height); background: transparent; pointer-events: none; }
+.rp-drawer-overlay-persistent > .rp-drawer { top: 0; width: var(--rp-drawer-persistent-width); pointer-events: auto; box-shadow: var(--shadow-m); }
+body:has(> .rp-drawer-overlay-persistent.open) .rp-content { margin-right: var(--rp-drawer-persistent-width); }
+body:has(> .rp-drawer-overlay-persistent.open) .rp-content-wrapper-constrained { width: 100%; }
 
 /* ═══ ALERT (Alert: variant warning (no class) | confirmation · info · error) ═══ */
 .rp-alert {
@@ -973,11 +1035,15 @@ img { display: block; max-width: 100%; }
 
 /* Side bar (SidebarNav): 48px rail; 32px items with 8/4px margins and 4px gaps = 48px pitch; Expand (edge handle) = 267px with labels (Figma Expanded) */
 .rp-shell-body { display: flex; align-items: stretch; min-height: calc(100vh - var(--top-bar-height)); }
+/* the top bar is sticky: an element that scrolls into view (Tab, Shift+Tab, a link to an id) stops under it, not behind it (WCAG 2.4.11) */
+html:has(.rp-top-bar) { scroll-padding-top: var(--top-bar-height); }
 .rp-side-bar {
   position: sticky; top: var(--top-bar-height); z-index: var(--z-navigation); display: flex; flex: none; flex-direction: column; align-items: center; gap: 4px;
   align-self: flex-start; width: var(--side-bar-width); height: calc(100vh - var(--top-bar-height)); padding: 0; overflow-x: hidden; overflow-y: auto;
   border-right: 1px solid var(--neutral-10); background: var(--background-paper); transition: width .3s ease;
+  scrollbar-width: none; /* the rail still scrolls on a short window, without a scrollbar */
 }
+.rp-side-bar::-webkit-scrollbar { display: none; }
 .rp-side-bar-item {
   position: relative; display: flex; align-items: center; justify-content: center; flex: none; width: 32px; height: 32px; padding: 0; margin: 8px 0 4px;
   border: 0; border-radius: var(--radius-xs); background: transparent; color: var(--brand-rpp70); cursor: pointer; transition: background-color .15s;
@@ -1199,14 +1265,19 @@ img { display: block; max-width: 100%; }
 .rp-uploader { display: flex; flex-direction: column; gap: 0; width: 100%; }
 .rp-uploader-zone { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 140px; padding: 16px;
   border: 1px dashed var(--neutral-main); border-radius: var(--radius-xs); text-align: center; transition: background-color .15s, border-color .15s; }
-.rp-uploader-zone input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+/* the input stays in the zone for the keyboard and screen readers but takes no pointer: only the Upload button opens the file
+   picker, and a file dropped anywhere on the zone is taken (shared.js) */
+.rp-uploader-zone input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
 .rp-uploader-text { display: flex; flex-direction: column; gap: 4px; }
 .rp-uploader-hint { color: var(--blue-60); font-size: 14px; line-height: 22px; letter-spacing: 0.0025em; }
 .rp-uploader-help { color: var(--neutral-60); font-size: 12px; line-height: 18px; letter-spacing: 0.004em; }
-.rp-uploader-dragover .rp-uploader-zone, .rp-uploader-zone:hover { border-color: var(--blue-main); background: var(--blue-05); }
-.rp-uploader-error .rp-uploader-zone { border: 2px dashed var(--red-main); }
+/* States from Uploader states background (2010:17614): hover #282828; drag over (State=active) #3B82F6 on #9FBDD5; disabled #A4A4A4 */
+.rp-uploader-zone:hover { border-color: var(--neutral-90); }
+.rp-uploader-dragover .rp-uploader-zone { border-color: var(--brand-rpp50); background: var(--blue-30); }
+.rp-uploader-zone:has(input[type="file"]:focus-visible) { outline: 2px solid var(--brand-rpp70); outline-offset: 2px; }
+.rp-uploader-error .rp-uploader-zone { border-color: var(--red-main); }
 .rp-uploader-error .rp-field-helper { padding: 8px 0 0; color: var(--red-60); }
-.rp-uploader-disabled .rp-uploader-zone { border-color: var(--neutral-30); background: transparent; pointer-events: none; }
+.rp-uploader-disabled .rp-uploader-zone { border-color: var(--neutral-40); background: transparent; pointer-events: none; }
 .rp-uploader-disabled .rp-uploader-hint, .rp-uploader-disabled .rp-uploader-help, .rp-uploader-disabled .rp-ghost-button { color: var(--neutral-30); }
 .rp-uploader-files { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
 .rp-uploader-file { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 16px; border: 1px solid var(--neutral-10); border-radius: var(--radius-xs); font-size: 14px; line-height: 22px; }
@@ -1214,6 +1285,130 @@ img { display: block; max-width: 100%; }
 .rp-uploader-file-name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .rp-uploader-file-size { flex: none; color: var(--neutral-60); font-size: 12px; line-height: 18px; }
 
+/* ═══ UPLOADER Variants=Image (Uploader 2148:34231; Uploaded Images 2007:64038; Thumbnail states background 1974:18697).
+       Chosen images sit in the zone 16px apart (rp-uploader-images); while they do, the empty-state content and the
+       file input are hidden. Thumbnail: a 4px preview + name 14/22 (the extension stays when the name is cut) and size
+       12/18 #636363. Hover or focus shows the actions on rgba(25,28,29,.4) with white icons. Full width = one image at
+       its own ratio, centred, no file information. Empty slot: #9FBDD5 + dashed #777777; error slot: #E98086 + #D3000C ═══ */
+.rp-uploader-variant-image .rp-uploader-zone:has(.rp-uploader-images) { align-items: stretch; justify-content: flex-start; }
+.rp-uploader-zone:has(.rp-uploader-images) > :not(.rp-uploader-images) { display: none; }
+.rp-uploader-images { display: flex; flex-wrap: wrap; gap: 16px; text-align: left; }
+.rp-uploader-thumbnail { display: flex; flex-direction: column; gap: 8px; width: 220px; min-width: 0; }
+.rp-uploader-thumbnail-full-width { width: 100%; }
+.rp-uploader-thumbnail-preview { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 217px;
+  overflow: hidden; border-radius: var(--radius-xs); }
+.rp-uploader-thumbnail-preview > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.rp-uploader-thumbnail-full-width .rp-uploader-thumbnail-preview { height: 266px; }
+.rp-uploader-thumbnail-full-width .rp-uploader-thumbnail-preview > img { width: auto; max-width: 100%; object-fit: contain; }
+.rp-uploader-thumbnail-actions { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px;
+  border-radius: var(--radius-xs); background: rgba(25, 28, 29, 0.4); opacity: 0; transition: opacity .15s; }
+.rp-uploader-thumbnail-preview:hover .rp-uploader-thumbnail-actions, .rp-uploader-thumbnail-actions:focus-within { opacity: 1; }
+.rp-uploader-thumbnail-actions .rp-icon-button { color: var(--text-inverse); }
+/* Figma draws 32px icons in these IconButtons (Uploaded full width hover 2008:9372, Image editor 3229:7277), as in IconButton 84:215 */
+.rp-uploader-thumbnail-actions .rp-icon, .rp-image-editor-actions .rp-icon { width: 32px; height: 32px; }
+.rp-uploader-thumbnail-info { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.rp-uploader-thumbnail-name { display: flex; min-width: 0; color: var(--text-primary); font-size: 14px; line-height: 22px; letter-spacing: 0.0025em; }
+.rp-uploader-thumbnail-name > span:first-child { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.rp-uploader-thumbnail-name > span:last-child { flex: none; }
+.rp-uploader-thumbnail-size { color: var(--neutral-60); font-size: 12px; line-height: 18px; letter-spacing: 0.004em; }
+.rp-uploader-thumbnail-empty .rp-uploader-thumbnail-preview, .rp-uploader-thumbnail-error .rp-uploader-thumbnail-preview {
+  height: 220px; border: 1px dashed var(--neutral-main); background: var(--blue-30); color: var(--blue-60); font-size: 14px; line-height: 22px; letter-spacing: 0.0025em; cursor: pointer; }
+button.rp-uploader-thumbnail { padding: 0; border: 0; background: none; font: inherit; text-align: inherit; cursor: pointer; }
+.rp-uploader-thumbnail-empty .rp-icon, .rp-uploader-thumbnail-empty .rp-icon-button { color: var(--blue-60); }
+.rp-uploader-thumbnail-empty:hover .rp-uploader-thumbnail-preview { border-color: var(--neutral-90); }
+.rp-uploader-thumbnail-error .rp-uploader-thumbnail-preview { height: 217px; border-color: var(--red-main); background: var(--red-30); color: var(--red-60); }
+.rp-uploader-thumbnail-error .rp-icon, .rp-uploader-thumbnail-error .rp-icon-button, .rp-uploader-thumbnail-error .rp-uploader-thumbnail-name, .rp-uploader-thumbnail-error .rp-uploader-thumbnail-size { color: var(--red-60); }
+
+/* ═══ IMAGE EDITOR (Figma Image editor 3229:7277, in a Dialog): controls (two sliders that share the width, then the
+       rotate, flip horizontally and flip vertically icon buttons 16px apart), then a 320px crop area: the image under a
+       white frame (4:5, the Aspect ratio of the Figma frame; --rp-image-editor-ratio changes it) with a 3x3 grid; outside the frame the area is covered with rgba(25,28,29,.4). shared.js moves (drag,
+       arrow keys), zooms, rotates and flips the image and crops it: rpImageEditorLoad(editor, src), rpImageEditorCrop(editor) ═══ */
+.rp-image-editor { display: flex; flex-direction: column; gap: 16px; }
+.rp-image-editor-controls { display: flex; align-items: flex-end; gap: 24px; }
+.rp-image-editor-controls .rp-slider { flex: 1; width: auto; }
+.rp-image-editor-controls .rp-slider-row > :last-child { flex: none; width: 42px; }
+.rp-image-editor-actions { display: flex; align-items: center; gap: 16px; }
+.rp-image-editor-canvas { position: relative; height: 320px; overflow: hidden; background: var(--background-paper); cursor: grab; touch-action: none; user-select: none; }
+.rp-image-editor-canvas:active { cursor: grabbing; }
+.rp-image-editor-canvas:focus-visible { outline: 2px solid var(--brand-rpp70); outline-offset: 2px; }
+.rp-image-editor-image { position: absolute; left: 50%; top: 50%; max-width: none; transform: translate(-50%, -50%); transform-origin: center; pointer-events: none; }
+.rp-image-editor-frame { position: absolute; left: 50%; top: 0; height: 100%; aspect-ratio: var(--rp-image-editor-ratio, 4 / 5); transform: translateX(-50%);
+  border: 1px solid var(--text-inverse); box-shadow: 0 0 0 2000px rgba(25, 28, 29, 0.4); pointer-events: none;
+  background-image: linear-gradient(to right, transparent calc(100% / 3 - 1px), var(--text-inverse) calc(100% / 3 - 1px), var(--text-inverse) calc(100% / 3), transparent calc(100% / 3), transparent calc(200% / 3 - 1px), var(--text-inverse) calc(200% / 3 - 1px), var(--text-inverse) calc(200% / 3), transparent calc(200% / 3)),
+    linear-gradient(to bottom, transparent calc(100% / 3 - 1px), var(--text-inverse) calc(100% / 3 - 1px), var(--text-inverse) calc(100% / 3), transparent calc(100% / 3), transparent calc(200% / 3 - 1px), var(--text-inverse) calc(200% / 3 - 1px), var(--text-inverse) calc(200% / 3), transparent calc(200% / 3)); }
+
+/* ═══ SORTABLE (drag and drop: cards, dashboard widgets, table rows). A list with rp-sortable holds the items; an item moves by its
+       handle (data-rp-drag-handle, or rp-table-drag in a table). shared.js: the item follows the pointer as a ghost, the other items
+       move aside (220ms), the drop settles into place (200ms), Escape cancels; Arrow Up / Down on a focused handle moves one place.
+       Table rows show a drop line; a dashboard (data-rp-sortable-dwell) shows the drop slot only after the pointer stays 2s over one area,
+       while a circle grows in the ghost; the slot is a dashed outline. Both use the palette greens (--green-20, --green-main). Palette entries (data-rp-drag-source) drop a new item. ═══ */
+.rp-sortable { position: relative; }
+[data-rp-drag-handle], .rp-table-drag, [data-rp-drag-source] { cursor: grab; touch-action: none; }
+.rp-sortable-active, .rp-sortable-active * { cursor: grabbing !important; user-select: none; }
+[data-rp-drag-handle][aria-disabled="true"], .rp-table-drag:disabled { color: var(--text-disabled); cursor: default; }
+.rp-sortable-ghost { position: fixed; left: 0; top: 0; z-index: var(--z-popover); margin: 0 !important; overflow: hidden; pointer-events: none;
+  box-shadow: var(--shadow-l); will-change: transform; transition: box-shadow .15s, border-color .15s; }
+.rp-sortable-ghost-chip, .rp-sortable-ghost-row { display: inline-flex; align-items: center; gap: 8px; max-width: 360px; padding: 8px 16px; border-radius: var(--radius-xs);
+  background: var(--background-paper); color: var(--text-primary); font-size: 14px; line-height: 22px; letter-spacing: 0.0025em; white-space: nowrap; box-shadow: var(--shadow-m); opacity: 0.94; }
+.rp-sortable-ghost-row { padding: 4px 16px 4px 8px; }
+.rp-sortable-dwell { position: absolute; left: 50%; top: 50%; width: var(--rp-sortable-dwell-size, 200px); height: var(--rp-sortable-dwell-size, 200px);
+  margin: calc(var(--rp-sortable-dwell-size, 200px) / -2) 0 0 calc(var(--rp-sortable-dwell-size, 200px) / -2); border-radius: 50%;
+  background: var(--green-20); opacity: 0.6; transform: scale(0); pointer-events: none; }
+.rp-sortable-ghost-armed { border-color: var(--green-main) !important; } /* the same green as its slot */
+/* an item that wraps cards (a card with its nested list): the cards keep their own look, the wrapper adds no shadow or box */
+.rp-sortable-ghost:not(.rp-tile):has(> .rp-tile) { border-color: transparent; background: transparent; box-shadow: none; }
+.rp-sortable-ghost:not(.rp-tile):has(> .rp-tile):not(:has(> .rp-sortable-dwell)) { overflow: visible; }
+.rp-sortable-ghost-armed .rp-sortable-dwell { transform: scale(1); }
+.rp-sortable-source { display: none !important; }
+.rp-sortable-placeholder { flex: none; box-sizing: border-box; list-style: none; }
+.rp-sortable-placeholder-add { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border: 1px dashed var(--neutral-main);
+  border-radius: var(--radius-xs); background: var(--neutral-08); color: var(--text-secondary); font-size: 14px; line-height: 22px; letter-spacing: 0.0025em; }
+.rp-sortable-placeholder-target { border: 2px dashed var(--green-main); border-radius: var(--radius-xs); }
+/* table rows (draft): the row being moved stays in place, outlined; a 2px line shows where it goes */
+.rp-table .rp-table-row-dragging > td { background-color: var(--blue-05); box-shadow: inset 0 1px 0 var(--brand-rpp70), inset 0 -1px 0 var(--brand-rpp70); }
+.rp-table .rp-table-row-dragging > td:first-child { box-shadow: inset 1px 0 0 var(--brand-rpp70), inset 0 1px 0 var(--brand-rpp70), inset 0 -1px 0 var(--brand-rpp70); }
+.rp-table .rp-table-row-dragging > td:last-child { box-shadow: inset -1px 0 0 var(--brand-rpp70), inset 0 1px 0 var(--brand-rpp70), inset 0 -1px 0 var(--brand-rpp70); }
+.rp-table-row-dragging .rp-table-drag::before, [data-rp-drag-handle][data-rp-dragging]::before { background: var(--rp-icon-button-press); }
+
+/* ═══ TRANSFER LIST (two-list selection: Settings › Semantic Categories › New Category; no Figma component, no confirmed React one).
+   Two white panels side by side: Available on the left, Selected on the right. Each has a title with the count, a search (and
+   filters), a Select all row with "{n} selected", the list (5 rows, then it scrolls) and its move button (Add / Remove) at the
+   bottom. Check items, then Add moves them to Selected (Remove moves them back, in their first order). shared.js does it all. ═══ */
+.rp-transfer-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.rp-transfer-list[hidden] { display: none; }
+.rp-transfer-list-panel { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--neutral-10); border-radius: var(--radius-s); background: var(--background-paper); --rp-surface: var(--background-paper); overflow: hidden; }
+.rp-transfer-list-header { display: flex; align-items: baseline; gap: 8px; padding: 16px 12px 12px; }
+.rp-transfer-list-title { margin: 0; font-size: 14px; line-height: 22px; font-weight: 600; letter-spacing: 0.0025em; color: var(--text-primary); }
+.rp-transfer-list-count { font-size: 14px; line-height: 22px; color: var(--text-primary); }
+.rp-transfer-list-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 12px 8px; }
+.rp-transfer-list-toolbar > .rp-search { flex: 1 1 160px; min-width: 0; }
+.rp-transfer-list-toolbar > .rp-select { flex: 0 0 140px; min-width: 0; } /* fits Sentiment and Category with the chevron: never cut */
+/* a filter shows its name inside until a value is chosen, then the name moves to the outline (MUI label shrink) */
+.rp-transfer-list-toolbar .rp-select:has(.rp-select-placeholder) > .rp-field-label { display: none; }
+.rp-transfer-list-select-all { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 0 12px;
+  border-top: 1px solid var(--neutral-10); border-bottom: 1px solid var(--neutral-10); background: var(--neutral-05); }
+.rp-transfer-list-select-all .rp-form-control-label { gap: 4px; }
+.rp-transfer-list-checked { flex: none; font-size: 12px; line-height: 18px; letter-spacing: 0.004em; color: var(--text-secondary); }
+.rp-transfer-list-items { flex: none; height: 200px; margin: 0; padding: 0; list-style: none; overflow-y: auto; }
+.rp-transfer-list-item { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; }
+.rp-transfer-list-item[hidden] { display: none; }
+.rp-transfer-list-item > .rp-form-control-label { flex: 1 1 auto; min-width: 0; gap: 4px; padding: 8px 0; }
+.rp-transfer-list-item > .rp-chip { flex: none; }
+.rp-transfer-list-item:hover { background: var(--neutral-05); }
+.rp-transfer-list-label { min-width: 0; overflow-wrap: anywhere; }
+/* topics: rows on grey, the label in the sentiment's colour; a checked row takes the sentiment's background */
+.rp-transfer-list-item-positive, .rp-transfer-list-item-negative { background: var(--neutral-05); }
+.rp-transfer-list-item-positive:hover, .rp-transfer-list-item-negative:hover { background: var(--neutral-08); }
+.rp-transfer-list-item-positive .rp-transfer-list-label { color: var(--green-60); font-weight: 600; }
+.rp-transfer-list-item-negative .rp-transfer-list-label { color: var(--red-60); font-weight: 600; }
+.rp-transfer-list-item-positive.rp-transfer-list-item-checked { background: var(--green-10); }
+.rp-transfer-list-item-negative.rp-transfer-list-item-checked { background: var(--red-10); }
+.rp-transfer-list-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; height: 200px; padding: 0 16px;
+  font-size: 14px; line-height: 22px; text-align: center; color: var(--text-secondary); }
+.rp-transfer-list-empty[hidden] { display: none; }
+.rp-transfer-list-action { display: block; margin-top: auto; padding: 8px 12px 12px; }
+.rp-transfer-list-action > button { width: 100%; }
+@media (max-width: 767px) { .rp-transfer-list { grid-template-columns: minmax(0, 1fr); } }
 /* ═══ TIMELINE (Figma Timeline: stages 8px apart; a stage is #EBF2F8 + 1px #D9E5EE, radius 4, padding 16, gap 24; title 14/22 bold #777;
        172px events 8px apart: 24px badge + grey line, title 16/24 bold, text 14/22 #636363) ═══ */
 .rp-timeline { display: flex; gap: 8px; max-width: 100%; overflow-x: auto; }
@@ -1233,6 +1428,219 @@ img { display: block; max-width: 100%; }
 .rp-timeline-event-cancelled .rp-timeline-badge { background: var(--red-main); }
 .rp-timeline-event-title { margin: 0; color: var(--text-primary); font-size: 16px; line-height: 24px; font-weight: 700; letter-spacing: 0.005em; }
 .rp-timeline-event-text { margin: -4px 0 0; color: var(--neutral-60); font-size: 14px; line-height: 22px; letter-spacing: 0.0025em; }
+/* ═══ DETAIL PAGES (starter 28: Guests › Profiles, a profile, a stay). Kit names (kit-detail-*): the React names were not checked, so each part is
+   one class that maps to one product part (see components/kit-detail-pages.md). ═══ */
+.kit-detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 25%); gap: 16px; align-items: start; }
+.kit-detail-main, .kit-detail-aside { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.kit-detail-pager { display: flex; align-items: center; justify-content: space-between; padding: 0 8px; color: var(--text-secondary); }
+.kit-detail-pager-label { white-space: nowrap; }
+.kit-detail-pager-label strong { margin: 0 4px; color: var(--text-primary); }
+.kit-detail-summary { display: flex; flex-wrap: wrap; gap: 16px 48px; margin: 0 16px 16px; }
+.kit-detail-facts { display: flex; flex-wrap: wrap; gap: 16px 64px; }
+.kit-detail-fact { display: flex; align-items: center; gap: 8px; }
+.kit-detail-fact > .rp-icon { color: var(--text-secondary); }
+.kit-detail-fields { display: flex; flex-direction: column; gap: 16px; }
+.kit-detail-fields + .kit-detail-fields, .kit-detail-fields + .rp-text-subtitle2, .rp-text-subtitle2 + .kit-detail-fields { margin-top: 8px; }
+.kit-detail-fields .kit-label-value > :not(.kit-label-value-label) { overflow-wrap: anywhere; }
+/* An accordion that carries a date: title on the left, then the date between two lines that fill the room left over, then the arrow.
+   The title stops growing so the date never sits on top of it. */
+.rp-accordion-summary > .rp-accordion-title:has(+ .kit-detail-date) { flex: none; }
+.kit-detail-date { display: flex; flex: 1; align-items: center; gap: 16px; min-width: 0; margin: 0 8px; color: var(--text-secondary); white-space: nowrap; }
+.kit-detail-date::before, .kit-detail-date::after { content: ""; flex: 1; height: 1px; background: var(--neutral-20); }
+.kit-detail-log { display: flex; flex-direction: column; gap: 16px; margin: 0; padding: 8px 0 0; list-style: none; }
+.kit-detail-event { display: grid; grid-template-columns: 24px 40px minmax(0, 1fr); column-gap: 8px; align-items: start; }
+.kit-detail-event > .rp-icon { grid-row: 1 / span 2; color: var(--text-secondary); }
+.kit-detail-event-time, .kit-detail-event-title { color: var(--text-secondary); font-size: 12px; line-height: 24px; font-weight: 700; letter-spacing: 0.004em; }
+.kit-detail-event-time { grid-column: 2; }
+.kit-detail-event-title { grid-column: 3; }
+.kit-detail-event-text { grid-column: 3; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 900px) { .kit-detail { grid-template-columns: minmax(0, 1fr); } }
+
+/* ═══ CHAT (Messaging › Conversations, starter 27). Kit names for now (kit-chat-*): the React names in @reviewpro/ui-components were not
+   checked, so each part is one class that maps to one product part and can be renamed in one place (see components/kit-chat.md).
+   Folders, conversation list (wide, compact, mini), thread (day line, event line, bubbles), composer, selection bar, side panel. ═══ */
+.kit-chat-folders { display: flex; flex-direction: column; min-width: 0; padding: 8px 0; }
+.kit-chat-folder { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 40px; padding: 0 16px 0 12px;
+  border: 0; background: transparent; color: var(--text-primary); font: inherit; font-size: 14px; line-height: 22px; text-align: left; cursor: pointer; }
+.kit-chat-folder:hover { background: var(--neutral-05); }
+.kit-chat-folder-selected { background: var(--neutral-08); font-weight: 700; }
+.kit-chat-folder-count { color: var(--text-secondary); font-size: 12px; line-height: 18px; font-weight: 400; }
+.kit-chat-folder-selected .kit-chat-folder-count { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 6px;
+  border-radius: 12px; background: var(--blue-main); color: var(--text-inverse); }
+/* avatar with the channel badge at its bottom right (rp-avatar inside) */
+.kit-chat-avatar { position: relative; display: inline-flex; flex: none; }
+.kit-chat-avatar > .rp-avatar { background: var(--neutral-20); color: var(--text-primary); }
+.kit-chat-avatar-alert > .rp-avatar { background: var(--red-40); color: var(--text-primary); }
+.kit-chat-avatar-channel { position: absolute; right: -2px; bottom: -2px; display: flex; align-items: center; justify-content: center; width: 16px; height: 16px;
+  border-radius: 50%; background: var(--background-paper); }
+.kit-chat-avatar-channel .rp-icon { width: 14px; height: 14px; }
+/* conversation list and its rows; density on the list: wide (default), compact (next to an open conversation), mini (avatars only) */
+.kit-chat-list { display: flex; flex-direction: column; min-width: 0; }
+.kit-chat-item { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 6px 12px; border-bottom: 1px solid var(--divider);
+  background: var(--background-paper); cursor: pointer; }
+.kit-chat-item-open { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.kit-chat-item-open::after { content: ""; position: absolute; inset: 0; } /* the whole row opens the conversation; buttons in the meta sit above it */
+.kit-chat-item-open:focus-visible { outline: 2px solid var(--brand-rpp70); outline-offset: 2px; border-radius: 2px; }
+.kit-chat-item-meta button { position: relative; z-index: 1; }
+.kit-chat-item:hover { background: var(--neutral-05); }
+.kit-chat-item-selected, .kit-chat-item-selected:hover { background: var(--blue-05); }
+.kit-chat-item-body { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.kit-chat-item-head { display: flex; align-items: baseline; gap: 4px; min-width: 0; white-space: nowrap; }
+.kit-chat-item-name { overflow: hidden; flex: none; max-width: 60%; color: var(--text-primary); font-size: 14px; line-height: 22px; text-overflow: ellipsis; }
+.kit-chat-item-hub { overflow: hidden; min-width: 0; color: var(--text-secondary); font-size: 12px; line-height: 18px; text-overflow: ellipsis; }
+.kit-chat-item-preview { overflow: hidden; color: var(--text-secondary); font-size: 12px; line-height: 18px; white-space: nowrap; text-overflow: ellipsis; }
+.kit-chat-item-failed .kit-chat-item-preview { color: var(--text-error); }
+.kit-chat-item-unread .kit-chat-item-name { font-weight: 700; }
+.kit-chat-item-meta { display: flex; flex: none; align-items: center; gap: 12px; }
+.kit-chat-item-time { min-width: 72px; color: var(--text-secondary); font-size: 12px; line-height: 18px; text-align: right; white-space: nowrap; }
+.kit-chat-item-flag { color: var(--red-main); }
+.kit-chat-item-error { color: var(--red-main); }
+.kit-chat-item-service { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 2px; background: var(--neutral-60);
+  color: var(--text-inverse); font-size: 10px; line-height: 16px; font-weight: 700; }
+.kit-chat-item-count { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px;
+  background: var(--blue-main); color: var(--text-inverse); font-size: 12px; line-height: 18px; }
+.kit-chat-item-count:empty { visibility: hidden; }
+.kit-chat-list-compact .kit-chat-item-status, .kit-chat-list-compact .kit-chat-item-service { display: none; }
+.kit-chat-list-compact .kit-chat-item-time { min-width: 32px; }
+.kit-chat-list-compact .kit-chat-item-meta { gap: 8px; }
+.kit-chat-list-mini .kit-chat-item { flex-direction: column; justify-content: center; gap: 4px; padding: 8px 4px; }
+.kit-chat-list-mini .kit-chat-item-body, .kit-chat-list-mini .kit-chat-item-meta > :not(.kit-chat-item-count):not(.kit-chat-item-error) { display: none; }
+/* thread: day line, event line, messages */
+.kit-chat-thread { display: flex; flex-direction: column; gap: 8px; min-height: 0; padding: 8px 24px 16px; overflow-y: auto; }
+.kit-chat-day { display: flex; align-items: center; gap: 16px; margin: 4px 0; color: var(--text-secondary); font-size: 11px; line-height: 16px; }
+.kit-chat-day::before, .kit-chat-day::after { content: ""; flex: 1; height: 1px; background: var(--divider); }
+.kit-chat-event { color: var(--text-secondary); font-size: 11px; line-height: 16px; text-align: center; }
+.kit-chat-message { display: flex; align-items: flex-end; gap: 8px; max-width: 75%; }
+.kit-chat-message-outgoing { align-self: flex-end; }
+.kit-chat-message-select { flex: none; align-self: center; margin-right: 4px; }
+.kit-chat-message-selecting { max-width: 100%; align-self: stretch; }
+.kit-chat-message-selecting.kit-chat-message-outgoing > .kit-chat-bubble { margin-left: auto; }
+.kit-chat-message-sender { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 24px; height: 24px; border: 1px solid var(--neutral-20);
+  border-radius: 2px; background: var(--background-paper); color: var(--text-secondary); font-size: 10px; line-height: 16px; }
+.kit-chat-message-sender .rp-icon { width: 20px; height: 20px; }
+.kit-chat-bubble { display: flex; flex-direction: column; min-width: 72px; padding: 6px 12px 4px; border-radius: 4px; background: var(--yellow-20); color: var(--text-primary);
+  font-size: 14px; line-height: 22px; overflow-wrap: anywhere; }
+.kit-chat-bubble-staff { background: var(--blue-20); }
+.kit-chat-bubble-bot { background: var(--neutral-10); }
+.kit-chat-bubble-template { background: var(--green-20); }
+.kit-chat-bubble-failed { background: var(--red-20); }
+.kit-chat-bubble-label { color: var(--text-secondary); font-size: 14px; line-height: 22px; }
+.kit-chat-bubble-meta { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-top: 2px; color: var(--text-secondary); font-size: 11px; line-height: 16px; }
+.kit-chat-bubble-meta .rp-icon { width: 16px; height: 16px; color: var(--blue-main); }
+.kit-chat-bubble-failed .kit-chat-bubble-meta .rp-icon { color: var(--red-main); }
+.kit-chat-media { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 240px; max-width: 100%; height: 180px; margin-top: 4px;
+  border-radius: 2px; background: var(--neutral-05); color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+.kit-chat-media .rp-icon { color: var(--neutral-40); }
+.kit-chat-audio { display: flex; align-items: center; gap: 8px; min-width: 220px; color: var(--text-secondary); font-size: 11px; line-height: 16px; }
+.kit-chat-audio .rp-icon-button .rp-icon { color: var(--orange-main); }
+.kit-chat-audio-track { position: relative; flex: 1; height: 2px; background: var(--neutral-20); }
+.kit-chat-audio-track > span { position: absolute; top: -4px; left: 0; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--orange-main); }
+.kit-chat-file { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+.kit-chat-file .rp-icon { color: var(--red-main); }
+.kit-chat-file small { display: block; color: var(--text-secondary); font-size: 11px; line-height: 16px; }
+.kit-chat-rating { display: flex; gap: 24px; margin: 8px 0 0; padding: 0; list-style: none; }
+.kit-chat-rating li { display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--text-secondary); font-size: 11px; line-height: 16px; }
+.kit-chat-rating b { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 4px; background: var(--blue-main);
+  color: var(--text-inverse); font-size: 12px; line-height: 18px; font-weight: 600; }
+/* composer (the message box with its tools) and the selection bar */
+.kit-chat-composer { display: flex; flex-direction: column; margin: 0 8px 8px; border: 1px solid var(--neutral-main); border-radius: 4px; background: var(--background-paper); }
+.kit-chat-composer:focus-within { border-color: var(--blue-main); box-shadow: inset 0 0 0 1px var(--blue-main); }
+.kit-chat-composer-input { display: block; width: 100%; min-height: 120px; padding: 12px 16px; border: 0; background: transparent; color: var(--text-primary);
+  font: inherit; font-size: 14px; line-height: 22px; resize: none; outline: none; }
+.kit-chat-composer-input::placeholder { color: var(--text-hint); }
+.kit-chat-composer-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px 12px 8px; }
+.kit-chat-composer-tools { display: flex; align-items: center; gap: 4px; }
+.kit-chat-selection-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 0 8px; border-top: 1px solid var(--divider); }
+.kit-chat-selection-bar > div { display: flex; align-items: center; gap: 4px; }
+/* side panel (Contact information, Notes, Create case, Quick replies): next to the thread, 340px */
+.kit-chat-panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-left: 1px solid var(--divider); background: var(--background-paper); --rp-surface: var(--background-paper); }
+.kit-chat-panel-head { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 8px 8px 8px 12px; }
+.kit-chat-panel-title { flex: 1; min-width: 0; margin: 0; font-size: 20px; line-height: 28px; font-weight: 400; letter-spacing: 0.0015em; }
+.kit-chat-panel-body { display: flex; flex: 1; flex-direction: column; gap: 16px; min-height: 0; padding: 8px 16px 16px; overflow-y: auto; }
+.kit-chat-panel-section { padding-bottom: 16px; border-bottom: 1px solid var(--divider); }
+.kit-chat-panel-foot { display: flex; gap: 8px; padding: 12px 16px 16px; border-top: 1px solid var(--divider); }
+.kit-chat-panel-foot > * { flex: 1; }
+.kit-chat-note { padding: 12px; border: 1px solid var(--neutral-10); border-radius: 4px; font-size: 14px; line-height: 22px; }
+.kit-chat-note small { display: block; margin-top: 4px; color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+
+/* ═══ FILTERS (Filters dialog, applied filters, advanced rows, semantic search; starter 30). Kit names (kit-filter-*): the React names in
+   @reviewpro/ui-components were not checked; each class maps to one product part and can be renamed in one place (components/kit-filters.md). ═══ */
+/* applied filters: in the dialog (kit-filter-applied) and on the page under the toolbar (+ kit-filter-banner) */
+.kit-filter-applied { padding: 0 0 12px; border-bottom: 1px solid var(--divider); }
+.kit-filter-applied-head { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 0; border: 0; background: none; color: var(--text-primary);
+  font: inherit; font-size: 16px; line-height: 24px; font-weight: 700; text-align: left; cursor: pointer; }
+.kit-filter-applied-head > .rp-icon:first-child { width: 20px; height: 20px; color: var(--neutral-60); transition: transform .15s; }
+.kit-filter-applied-head[aria-expanded="false"] > .rp-icon:first-child { transform: rotate(-90deg); }
+.kit-filter-applied-head > .rp-icon + .rp-icon { color: var(--blue-main); }
+.kit-filter-applied-head:focus-visible { outline-offset: -2px; } /* inside: a dialog's scroll area would cut the ring */
+.kit-filter-applied-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 0 56px; }
+.kit-filter-applied-chips[hidden] { display: none; }
+.kit-filter-applied-actions { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 12px 0 0 56px; padding-top: 12px; border-top: 1px solid var(--blue-30); }
+.kit-filter-banner { position: relative; padding: 8px 16px 12px 16px; border-bottom: 0; border-radius: var(--radius-xs); background: var(--blue-20); }
+.kit-filter-banner::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 4px; border-radius: var(--radius-xs) 0 0 var(--radius-xs); background: var(--blue-60); }
+.kit-filter-banner[hidden] { display: none; }
+/* a range: the scale over From and To and an action (Add range, Delete range, Include skipped) */
+.kit-filter-range { display: grid; grid-template-columns: repeat(2, minmax(0, 160px)) auto; align-items: end; gap: 12px; }
+.kit-filter-range + .kit-filter-range { margin-top: 12px; }
+.kit-filter-range > .rp-default-button, .kit-filter-range > span, .kit-filter-range > .rp-form-control-label { justify-self: start; align-self: center; }
+.kit-filter-range-scale { grid-column: 1 / -1; margin-bottom: -6px; color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+.kit-filter-section-title { margin: 8px 0 -8px; font-size: 16px; line-height: 24px; font-weight: 700; } /* in a dialog panel (flex, gap 16): more space above than below */
+.kit-filter-section-title:first-child { margin-top: 0; }
+.kit-filter-intro { margin: 0; color: var(--text-secondary); font-size: 14px; line-height: 22px; }
+/* advanced rows (Surveys): label + group chip, the control and + OR; hover shows the delete button; OR rows nest under their row */
+.kit-filter-row { position: relative; padding: 12px 8px; border-radius: var(--radius-xs); }
+.kit-filter-row:hover, .kit-filter-row:focus-within { background: var(--neutral-08); }
+.kit-filter-row-label { display: flex; align-items: center; gap: 8px; min-height: 24px; margin-bottom: 8px; font-size: 14px; line-height: 22px; }
+.kit-filter-row-delete { position: absolute; top: 8px; right: 8px; visibility: hidden; }
+.kit-filter-row:hover > .kit-filter-row-delete, .kit-filter-row:focus-within > .kit-filter-row-delete { visibility: visible; }
+.kit-filter-row-controls { display: grid; grid-template-columns: minmax(0, 1fr) 96px; align-items: end; gap: 16px; }
+.kit-filter-row-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.kit-filter-row-or { margin-left: 0; padding-left: 32px; }
+.kit-filter-row-or::before { content: ""; position: absolute; top: 14px; left: 10px; width: 12px; height: 12px; border-left: 1px solid var(--neutral-60); border-bottom: 1px solid var(--neutral-60); }
+.kit-filter-or-pill { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 12px; background: var(--blue-main); color: var(--text-inverse); font-size: 12px; line-height: 18px; font-weight: 700; }
+.kit-filter-and { display: flex; align-items: center; gap: 16px; margin: 4px 0; color: var(--text-secondary); font-size: 12px; line-height: 18px; letter-spacing: 0.04em; }
+.kit-filter-and::before, .kit-filter-and::after { content: ""; flex: 1; height: 1px; background: var(--divider); }
+/* advanced cards (Guest Communications): field, operator, value, + OR, delete; OR conditions fold inside the card; AND between cards */
+.kit-filter-card { padding: 12px 16px 16px; border-radius: var(--radius-xs); background: var(--neutral-08); --rp-surface: var(--neutral-08); }
+.kit-filter-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; margin-bottom: 8px; }
+.kit-filter-card-body { display: grid; grid-template-columns: 180px minmax(0, 1fr) auto; align-items: end; gap: 8px; }
+.kit-filter-card-or { margin: 16px 0 0 24px; }
+.kit-filter-card-or-head { display: flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: var(--text-primary); font: inherit; font-size: 14px; line-height: 22px; font-weight: 700; cursor: pointer; }
+.kit-filter-card-or-head > .rp-icon { width: 20px; height: 20px; transition: transform .15s; }
+.kit-filter-card-or-head[aria-expanded="false"] > .rp-icon { transform: rotate(-90deg); }
+.kit-filter-card-or > .kit-filter-card-head { margin-top: 12px; padding-left: 24px; }
+.kit-filter-card-or > .kit-filter-card-body { padding-left: 24px; grid-template-columns: 180px minmax(0, 1fr); }
+.kit-filter-and-label { margin: 12px 0; color: var(--text-secondary); font-size: 14px; line-height: 22px; font-weight: 700; }
+/* counts next to the dialog actions: label over value / total */
+.kit-filter-counts { display: flex; justify-content: flex-end; gap: 24px; margin: 8px 16px 0; padding-top: 12px; border-top: 1px solid var(--divider); }
+.kit-filter-count { display: flex; flex-direction: column; align-items: flex-end; color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+.kit-filter-count strong { color: var(--text-primary); font-size: 24px; line-height: 32px; font-weight: 400; }
+.kit-filter-count strong span { color: var(--text-secondary); }
+/* field picker in a popover: search, then groups with "selected / total" and checkboxes (or plain items) */
+.kit-filter-picker { width: 400px; max-height: 440px; overflow: auto; padding: 12px 0 8px; }
+.kit-filter-picker .rp-search { margin: 0 12px 8px; }
+.kit-filter-picker-count { margin-left: 8px; color: var(--text-secondary); font-size: 12px; line-height: 18px; font-weight: 400; }
+.kit-filter-picker .rp-accordion-summary { min-height: 40px; font-weight: 700; }
+.kit-filter-picker .rp-accordion-details { padding: 0 0 8px; }
+.kit-filter-picker-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 40px; padding: 0 16px; border: 0; background: none; color: inherit; font: inherit; font-size: 14px; line-height: 22px; text-align: left; cursor: pointer; }
+.kit-filter-picker-item:hover { background: var(--neutral-05); }
+.kit-filter-picker-empty { padding: 16px; color: var(--text-secondary); font-size: 14px; line-height: 22px; }
+/* semantic search: the query field (terms, operators, groups) and the chips to pick from */
+.kit-filter-query { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 48px; padding: 6px 8px 6px 12px; border: 1px solid var(--neutral-main); border-radius: var(--radius-xs); background: var(--background-paper); }
+.kit-filter-query:focus-within { border-color: var(--blue-main); box-shadow: inset 0 0 0 1px var(--blue-main); }
+.kit-filter-query > .rp-icon:first-child { width: 24px; height: 24px; color: var(--neutral-60); }
+.kit-filter-query-input { flex: 1; min-width: 200px; height: 32px; border: 0; outline: 0; background: transparent; color: var(--text-primary); font: inherit; font-size: 14px; }
+.kit-filter-query-input::placeholder { color: var(--text-hint); }
+.kit-filter-query-op { display: inline-flex; align-items: center; gap: 2px; height: 24px; padding: 0 6px 0 10px; border: 2px solid var(--blue-main); border-radius: 12px; background: var(--background-paper);
+  color: var(--blue-60); font: inherit; font-size: 12px; line-height: 18px; font-weight: 700; cursor: pointer; }
+.kit-filter-query-op .rp-icon { width: 16px; height: 16px; color: inherit; }
+.kit-filter-query-paren { display: inline-flex; align-items: center; gap: 2px; height: 24px; padding: 0 2px 0 10px; border: 2px solid var(--blue-main); border-radius: 12px; color: var(--blue-60); font-size: 12px; line-height: 18px; font-weight: 700; }
+.kit-filter-query-tool { margin-left: auto; }
+.kit-filter-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 16px; }
+.kit-filter-chips .rp-chip { font-weight: 600; }
+.kit-filter-recent { display: inline-flex; align-items: center; gap: 8px; padding: 8px 8px 8px 12px; border: 1px solid var(--neutral-20); border-radius: 12px; background: var(--neutral-05); font-size: 12px; line-height: 18px; }
+.kit-filter-recent > button:first-child { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+
 /* ═══ VERSION SWITCH (kit-only prototype control: Current UI <-> Modernised V2, Light <-> Dark; built by shared.js) ═══ */
 .kit-version-switch { position: fixed; left: 50%; bottom: 16px; z-index: 1650; display: flex; align-items: center; gap: 2px; padding: 4px; transform: translateX(-50%);
   border-radius: 999px; background: rgba(12, 16, 36, 0.92); color: #FFFFFF; box-shadow: 0 8px 24px rgba(12, 16, 36, 0.28); font: 600 13px/20px "Noto Sans", sans-serif; }
@@ -1243,12 +1651,41 @@ img { display: block; max-width: 100%; }
 .kit-version-switch-divider { width: 1px; height: 20px; margin: 0 6px; background: rgba(255, 255, 255, 0.2); }
 .kit-version-switch-tag { display: inline-block; margin-left: 6px; padding: 0 6px; border: 1px solid currentColor; border-radius: 4px; font-size: 10px; line-height: 16px; letter-spacing: 0.06em; text-transform: uppercase; vertical-align: 1px; }
 .kit-version-switch-option:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; }
+/* Handle at the right end of the pill: drag it to move the pill out of the way, click it to send the pill to the other edge,
+   arrow keys nudge it. shared.js sets left / top and keeps the spot per browser, inside the window. */
+.kit-version-switch-handle { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 24px; height: 32px; margin-left: 2px; padding: 0;
+  border: 0; border-radius: 999px; background: transparent; color: rgba(255, 255, 255, 0.56); cursor: grab; touch-action: none; }
+.kit-version-switch-handle:hover { background: rgba(255, 255, 255, 0.1); color: #FFFFFF; }
+.kit-version-switch-handle:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; }
+.kit-version-switch-placed { bottom: auto; transform: none; }
+.kit-version-switch-dragging { box-shadow: 0 12px 32px rgba(12, 16, 36, 0.36); -webkit-user-select: none; user-select: none; }
+.kit-version-switch-dragging .kit-version-switch-handle { cursor: grabbing; }
+/* Cases switch (kit chrome): a pattern page with several cases ([data-kit-case]) or a page of a group of starters
+   (meta[name="kit-case"]) gets this pill from shared.js; one option per case or page, the label folds it. The page keeps room
+   for it so it never covers the end of the page or a focused control. A long list scrolls sideways inside the pill. */
+.kit-case-switch { position: fixed; left: 50%; bottom: 16px; z-index: 1650; display: flex; align-items: center; gap: 2px; max-width: calc(100vw - 32px); padding: 4px; transform: translateX(-50%); overflow-x: auto; scrollbar-width: none;
+  border-radius: 999px; background: rgba(12, 16, 36, 0.92); color: #FFFFFF; box-shadow: 0 8px 24px rgba(12, 16, 36, 0.28); font: 600 13px/20px "Noto Sans", sans-serif; }
+body:has(> .kit-version-switch) .kit-case-switch { bottom: 64px; }
+.kit-case-switch::-webkit-scrollbar { display: none; }
+.kit-case-switch-label { display: inline-flex; flex: none; align-items: center; gap: 4px; padding: 6px 8px 6px 12px; border: 0; border-radius: 999px; background: transparent;
+  color: rgba(255, 255, 255, 0.64); font: inherit; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
+.kit-case-switch-label:hover { color: #FFFFFF; }
+.kit-case-switch-label .rp-icon { width: 16px; height: 16px; color: inherit; transition: transform .15s; }
+.kit-case-switch-collapsed .kit-case-switch-label .rp-icon { transform: rotate(180deg); }
+.kit-case-switch-collapsed .kit-case-switch-option { display: none; }
+.kit-case-switch-option { flex: none; padding: 6px 14px; border: 0; border-radius: 999px; background: transparent; color: rgba(255, 255, 255, 0.8); font: inherit; white-space: nowrap; cursor: pointer; }
+.kit-case-switch-option:hover { background: rgba(255, 255, 255, 0.1); color: #FFFFFF; }
+.kit-case-switch-option-selected, .kit-case-switch-option-selected:hover { background: #FFFFFF; color: #0C1024; cursor: default; }
+.kit-case-switch-label:focus-visible, .kit-case-switch-option:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; }
+html:has(.kit-case-switch) { scroll-padding-bottom: 88px; }
+body:has(> .kit-case-switch) .rp-content { padding-bottom: 88px; }
 @media (max-width: 480px) {
   .kit-version-switch { left: 8px; right: 8px; flex-wrap: wrap; justify-content: center; border-radius: 16px; transform: none; }
   .kit-version-switch-label { display: none; }
   .kit-version-switch-option { padding: 6px 10px; }
+  .kit-version-switch-handle { display: none; }
 }
-@media print { .kit-version-switch { display: none; } }
+@media print { .kit-version-switch, .kit-case-switch { display: none; } }
 /* ═══ TYPOGRAPHY (Typography variant / color) — after the components so a text class wins ═══ */
 .rp-text-h4 { font-size: 34px; line-height: 40px; font-weight: 500; letter-spacing: 0; }
 .rp-text-h6 { font-size: 20px; line-height: 28px; font-weight: 400; letter-spacing: 0.0015em; }
@@ -1296,8 +1733,96 @@ img { display: block; max-width: 100%; }
 .kit-legend { display: flex; flex-wrap: wrap; gap: 16px; color: var(--text-secondary); font-size: 12px; line-height: 18px; }
 .kit-legend-item { display: inline-flex; align-items: center; gap: 6px; }
 .kit-legend-mark { width: 12px; height: 12px; border-radius: 2px; }
+.kit-chart + .kit-legend { margin-top: var(--spacing-2); } /* a legend sits 16px under its chart */
 .kit-label-value { display: flex; flex-direction: column; gap: 2px; }
 .kit-label-value-label { color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+
+/* ═══ CHART INTERACTIONS (kit names, React names not checked; starter 29, components/kit-charts.md) — the chart tooltip, legends
+   that show and hide series, series checkboxes, hover markers, KPI hover targets and rings, goals, breakdowns in popovers, the
+   filter summary and the word cloud. shared.js wires them (§ CHARTS); the page draws the SVG. ═══ */
+/* series colours of the product charts (Highcharts): sampled from product screenshots, not in theme.palette */
+:root {
+  --kit-chart-berry: #A11D5A; --kit-chart-coral: #F25A5A; --kit-chart-violet: #8A1CFF; --kit-chart-pink: #E75A93; --kit-chart-purple: #9C27B0;
+  --kit-chart-indigo: #3F51B5; --kit-chart-lime: #CDDC39; --kit-chart-deep-orange: #FF5722; --kit-chart-teal: #00897B; --kit-chart-azure: #2196F3;
+  --kit-chart-steel: #A3BED6; --kit-chart-sky: #7CC0E3; --kit-chart-rose: #F4949E; --kit-chart-lavender: #B0A9D6; --kit-chart-mint: #8CE6AE;
+  --kit-chart-olive: #B1B52B;
+}
+.kit-chart text { fill: var(--text-secondary); font-size: 12px; }
+.kit-chart[tabindex]:focus-visible { outline: 2px solid var(--brand-rpp70); outline-offset: 2px; }
+.kit-chart-hit { fill: transparent; pointer-events: all; }
+.kit-chart-marker { opacity: 0; pointer-events: none; transition: opacity 0.1s; }
+.kit-chart-marker-on { opacity: 1; }
+.kit-chart-hover { filter: brightness(1.1); }
+.kit-series-hidden { display: none; }
+svg [data-kit-series] { transition: opacity 0.15s; }
+svg .kit-series-faded { opacity: 0.2; }
+/* the tooltip a chart shows at the pointer (Highcharts tooltip): built once by shared.js */
+.kit-chart-tooltip { position: fixed; z-index: var(--z-tooltip); max-width: 340px; padding: 8px; border: 1px solid var(--neutral-20); border-radius: var(--radius-xs);
+  background: var(--background-paper); box-shadow: var(--shadow-m); color: var(--text-primary); font-size: 12px; line-height: 18px; white-space: nowrap; pointer-events: none; }
+.kit-chart-tooltip-title { margin-bottom: 4px; color: var(--text-secondary); }
+.kit-chart-tooltip-row { display: flex; align-items: center; gap: 6px; }
+.kit-chart-tooltip-total { font-weight: 700; }
+.kit-chart-tooltip-sub { padding-left: 16px; }
+/* dark variant (data-kit-tip-variant="dark" on the hovered part): the look of the Tooltip, for charts that are not Highcharts (the conversion funnel) */
+.kit-chart-tooltip-dark { border-color: transparent; background: rgba(24, 24, 24, 0.9); color: var(--text-inverse); font-size: 14px; line-height: 22px; }
+.kit-chart-tooltip-dark .kit-chart-tooltip-title { color: inherit; }
+.kit-chart-tooltip-table { display: grid; grid-template-columns: auto auto auto; gap: 2px 16px; }
+.kit-chart-tooltip-table > :nth-child(-n+3) { color: var(--text-secondary); }
+.kit-chart-tooltip-current { font-weight: 700; }
+/* legend: a button per series (aria-pressed) shows and hides it; marks take the colour of --kit-series */
+.kit-legend-center { justify-content: center; }
+.kit-legend-columns { display: grid; grid-template-columns: repeat(var(--kit-columns, 2), max-content); gap: 4px 48px; justify-content: center; }
+.kit-legend-mark { background: var(--kit-series); }
+button.kit-legend-item { margin: 0; padding: 2px 4px; border: 0; border-radius: var(--radius-xs); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+button.kit-legend-item:hover { color: var(--text-primary); }
+.kit-legend-item[aria-pressed="false"] { color: var(--text-disabled); }
+.kit-legend-item[aria-pressed="false"] .kit-legend-mark { filter: grayscale(1); opacity: 0.35; }
+.kit-legend-mark-line, .kit-legend-mark-dashed, .kit-legend-mark-dotted { width: 16px; height: 0; border-top: 2px solid var(--kit-series); border-radius: 0; background: none; }
+.kit-legend-mark-dashed { border-top-style: dashed; }
+.kit-legend-mark-dotted { border-top: 3px dotted var(--kit-series); }
+.kit-legend-mark-dot { width: 10px; height: 10px; border-radius: 50%; }
+.kit-legend-mark-area { width: 16px; height: 10px; border-top: 2px solid var(--kit-series); border-radius: 0; background: color-mix(in srgb, var(--kit-series) 40%, transparent); }
+/* a checkbox in the colour of its series (Checkbox with a custom colour): checked fills the box with --kit-series */
+.rp-checkbox.kit-series-checkbox:checked { padding: 3px; background-color: var(--kit-series, var(--blue-60)); background-clip: content-box;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath fill='%23fff' d='M14.42 4.5c-.24 0-.47.1-.64.27L7.08 11.48 4.26 8.65a.93.93 0 0 0-1.28 1.32l3.46 3.46c.17.17.4.27.64.27s.47-.1.64-.27l7.34-7.34a.93.93 0 0 0-.64-1.6Z'/%3E%3C/svg%3E"); }
+/* KPI that opens a popover on hover (data-rp-hover): grey while hovered, focused or open */
+.kit-kpi-trigger { margin: -8px; padding: 8px; border-radius: var(--radius-xs); cursor: default; }
+.kit-kpi-trigger:hover, .kit-kpi-trigger:focus-visible, .kit-kpi-trigger[aria-expanded="true"] { background: var(--neutral-05); }
+/* ring KPI: the value in the middle of a donut or a gauge */
+.kit-kpi-ring { position: relative; display: grid; place-items: center; width: 100%; max-width: 200px; aspect-ratio: 1; margin: 0 auto; }
+.kit-kpi-ring-chart { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.kit-kpi-ring-text { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.kit-kpi-ring .kit-kpi-value { font-size: 40px; line-height: 48px; font-weight: 400; }
+/* goal of a KPI: the target icon, the goal and its deadline; a button opens the goal editor */
+.kit-kpi-goal { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 4px 8px; border: 0; border-radius: var(--radius-xs); background: none;
+  color: var(--text-primary); font: inherit; font-size: 14px; line-height: 20px; text-align: left; }
+button.kit-kpi-goal { cursor: pointer; }
+button.kit-kpi-goal:hover, button.kit-kpi-goal[aria-expanded="true"] { background: var(--neutral-05); }
+.kit-kpi-goal-text { display: flex; flex-direction: column; }
+.kit-kpi-goal-date { color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+/* the content of a KPI popover: label, value and change, then a breakdown and links */
+/* (a popover shows only while open: rp-menu hides it, .open shows it as a column) */
+.kit-kpi-popover { flex-direction: column; gap: 8px; width: 340px; padding: 16px; }
+.rp-menu.open.kit-kpi-popover, .rp-menu.open.kit-filter-summary { display: flex; }
+.kit-kpi-popover-wide { width: 420px; }
+.kit-breakdown { display: grid; grid-template-columns: minmax(0, 1fr) auto auto 64px; align-items: center; gap: 4px 16px; font-size: 14px; line-height: 22px; }
+.kit-breakdown-change { color: var(--text-secondary); font-size: 12px; line-height: 18px; text-align: right; }
+.kit-breakdown-bar { display: flex; gap: 2px; min-width: 0; height: 8px; }
+.kit-breakdown-bar > span { height: 100%; }
+td > .kit-breakdown-bar { min-width: 80px; } /* in a table cell (Chatbot Summary, Missing Information Chatbot Articles) */
+.kit-text-sentiment-neutral { color: var(--orange-60); }
+/* filters applied to a widget (hover the filter icon): one block per metric with its chips */
+.kit-filter-summary { flex-direction: column; min-width: 240px; max-width: 420px; padding: 16px; }
+.kit-filter-summary-title { margin-bottom: 4px; color: var(--text-secondary); font-size: 14px; line-height: 22px; }
+.kit-filter-summary-metric { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; }
+.kit-filter-summary-metric + .kit-filter-summary-metric { border-top: 1px solid var(--neutral-20); }
+.kit-filter-summary-metric:last-child { padding-bottom: 0; }
+.kit-filter-summary-name { display: flex; align-items: center; gap: 6px; font-size: 16px; line-height: 24px; font-weight: 700; }
+.kit-filter-summary-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+/* word cloud: each word is a button; size and colour come from the page (font-size, color tokens) */
+.kit-word-cloud { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 16px; padding: 8px 0; }
+.kit-word-cloud-word { margin: 0; padding: 0 2px; border: 0; border-radius: var(--radius-xs); background: none; font: inherit; line-height: 1.15; cursor: pointer; }
+.kit-word-cloud-word:hover, .kit-word-cloud-word[aria-expanded="true"] { text-decoration: underline; }
 
 /* ═══ RESPONSIVE (breakpoints: theme sm 768 · md 980 · lg 1440) ═══ */
 @media (max-width: 979px) {

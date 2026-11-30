@@ -350,6 +350,7 @@
 
   /* ── Keyboard ── */
   function inField(e) { var p = e.composedPath ? e.composedPath()[0] : e.target; return p && (p.tagName === 'INPUT' || p.tagName === 'SELECT' || p.tagName === 'TEXTAREA'); }
+  function onMoveHandle(e) { var p = e.composedPath ? e.composedPath()[0] : e.target; return !!(p && p.closest && p.closest('[data-kit-move]')); }
   function closeTopmost() {
     if (T.dropdownOpen()) T.closeDropdown();
     else if (T.colorPickerOpen()) T.closeColorPicker();
@@ -375,6 +376,7 @@
       return;
     }
     if (fromUI(e) && inField(e)) return; /* inspector inputs handle their own keys */
+    if (fromUI(e) && onMoveHandle(e) && /^(Arrow|Enter$| $)/.test(e.key)) return; /* arrows / Enter on the toolbar's handle move the toolbar, not the selection */
     if (S.tool === 'interact') {
       if (e.key === 'v' || e.key === 'V') { T.setTool('select'); e.preventDefault(); }
       return;

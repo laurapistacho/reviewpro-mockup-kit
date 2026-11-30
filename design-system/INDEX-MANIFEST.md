@@ -22,7 +22,7 @@ Self-contained design system for building on-brand HTML mockups without dependen
 | UX glossary | `foundation/ux-glossary.md` | The verb for each action (buttons, menu items) and the noun for each thing |
 | Pattern matching | `foundation/decision-tree.md` | Request → starter → components |
 | Blueprints | `pattern-blueprints.md` | Rules per starter |
-| Starters | `examples/NN-*.html` | One working page per pattern (00–16), copied by `new-mockup` |
+| Starters | `examples/NN-*.html` | One working page per pattern (00–30; Tables = 09–16, Drag and Drop = 20–21), copied by `new-mockup` |
 | Showcase | `examples/index.html` | Every component and variant |
 | Icon catalogue | `foundation/icons-full-reference.md` | Every icon with its class and React import |
 

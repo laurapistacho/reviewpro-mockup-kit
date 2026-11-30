@@ -70,6 +70,13 @@ input { font: inherit; color: inherit; }
 .tb { height: 32px; min-width: 32px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 8px; padding: 0 8px; white-space: nowrap; }
 .tb:hover { background: #f0f0f0; }
 .tb.on { background: var(--blue); color: #fff; }
+/* the toolbar's handle (rpKitMove in shared.js): drag it to move the toolbar, click it for the other edge, arrows nudge it.
+   #barTools holds the buttons that are redrawn; display: contents keeps them in the bar's row */
+.bar-tools { display: contents; }
+.tb.tb-move { width: 24px; min-width: 24px; padding: 0; color: #8c8c8c; cursor: grab; touch-action: none; }
+.tb.tb-move:hover { color: #1e1e1e; }
+.bar.dragging, .bar.dragging .tb-move { cursor: grabbing; }
+.bar.dragging { box-shadow: 0 0 0 .5px rgba(0, 0, 0, .12), 0 4px 10px rgba(0, 0, 0, .08), 0 16px 40px rgba(0, 0, 0, .2); }
 .modes { display: flex; gap: 2px; padding: 2px; margin-right: 2px; background: #f5f5f5; border-radius: 9px; }
 .modes .tb { height: 28px; min-width: 32px; border-radius: 7px; padding: 0 8px; gap: 4px; color: #757575; }
 .modes .tb:hover { background: none; color: #1e1e1e; }
@@ -263,6 +270,12 @@ input { font: inherit; color: inherit; }
 .mhint.tip { transition-duration: .1s; }
 .mhint kbd { margin-left: 8px; font: inherit; color: #a3a3a3; }
 .mhint::after { content: ""; position: absolute; left: 50%; bottom: -4px; width: 8px; height: 8px; margin-left: -4px; background: #1e1e1e; transform: rotate(45deg); }
+/* below a toolbar that was moved near the top of the window (ui.js: besideBar, nearBar) */
+.mhint.below { transform: translateX(-50%) translateY(-4px); }
+.mhint.below.show { transform: translateX(-50%) translateY(0); }
+.mhint.below::after { bottom: auto; top: -4px; }
+.note.below { transform: translateX(-50%) translateY(-8px); }
+.note.below.show { transform: translateX(-50%) translateY(0); }
 .note.error { background: #dc2626; }
 /* + panel preview: the hovered component, rendered with the page's shared.css */
 #library { position: fixed; } /* the preview floats over the list */

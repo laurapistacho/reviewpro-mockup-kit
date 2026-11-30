@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Surveys Responses · ReviewPro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../foundation/shared.css" />
+  <link rel="stylesheet" href="../foundation/rp-icons.css" />
+  <style>
+    /* Page layout only (tokens). Score tones copy the product: red 1-2 (0-6 of 10), orange 3 (7-8), green 4-5 (9-10). */
+    .page-title-secondary { font-weight: var(--font-regular); }
+    .toolbar-search { width: 240px; }
+
+    /* Response list: collapsed rows share one tile; an expanded row lifts out as its own card (MUI Accordion) */
+    .responses { display: flex; flex-direction: column; gap: var(--spacing-2); }
+    .responses > .rp-accordion { margin-top: 0; }
+    .response-name { display: flex; align-items: center; gap: var(--spacing-1); }
+    .response-cols { display: grid; grid-template-columns: 48px 112px 48px 88px 24px; align-items: center; justify-items: start; column-gap: var(--spacing-2); }
+    .response-check { display: flex; padding-left: var(--spacing-2); }
+    .responses:not(.responses-bulk) .response-check { display: none; }
+    .responses-bulk .response-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+    .responses-bulk .response-row > .rp-accordion-details { grid-column: 1 / -1; }
+
+    .detail-list { display: grid; grid-template-columns: minmax(96px, 2fr) 3fr; align-content: start; align-items: baseline; gap: var(--spacing-1) var(--spacing-2); margin: 0; }
+    .detail-list dd { margin: 0; overflow-wrap: anywhere; }
+    .more-details { display: flex; justify-content: center; margin-top: var(--spacing-1); }
+    .answers-table td:first-child { width: 40%; }
+    .sub-question { padding-left: var(--spacing-1); }
+    .score { display: flex; align-items: center; gap: var(--spacing-2); }
+    .score-value { width: 48px; }
+    .score-bar { flex: 0 0 88px; }
+    .translated { display: flex; align-items: center; gap: var(--spacing-0-5); margin-top: var(--spacing-0-5); }
+    .mr-block { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-1); }
+    .mr-text { white-space: pre-line; }
+    .response-actions { margin-top: var(--spacing-1); gap: var(--spacing-1); }
+    .response-actions > :last-child { margin-left: auto; }
+
+    /* Orange has no text class in the kit (red and green are rp-text-error / rp-text-success) */
+    .tone-mid { color: var(--orange-60); }
+    .fill-low { background: var(--red-main); }
+    .fill-mid { background: var(--orange-main); }
+    .fill-high { background: var(--green-main); }
+
+    /* Summary tile and its hover popovers */
+    .summary-bar { flex: none; width: 230px; }
+    .kpi-popover { width: 320px; padding: var(--spacing-2); }
+    .breakdown { display: grid; grid-template-columns: 1fr auto auto 56px; align-items: center; gap: var(--spacing-0-5) var(--spacing-2); margin-top: var(--spacing-2); }
+    .goal-grid { display: grid; grid-template-columns: 1fr auto auto auto; align-items: center; gap: var(--spacing-0-5) var(--spacing-1); margin-top: var(--spacing-2); }
+    .goal-head { display: flex; align-items: center; gap: var(--spacing-1); margin-top: var(--spacing-2); }
+    .mini-bar { display: flex; height: 8px; }
+
+    /* Display settings popover */
+    .display-popover { width: 340px; padding: var(--spacing-1) var(--spacing-2); }
+    .display-row { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-2); min-height: 48px; }
+  </style>
+</head>
+<body>
+  <header class="rp-top-bar">
+    <div class="rp-top-bar-left">
+      <img class="rp-top-bar-logo" src="../brand/establishment-logo.png" alt="" />
+      <button type="button" class="rp-top-bar-button rp-top-bar-establishment" data-rp-top-bar="establishment" aria-label="Select establishment">
+        <span class="rp-top-bar-establishment-text"><strong>Grand Marina Resort &amp; Spa</strong><span>Establishment view</span></span><span class="rp-icon rp-icon-size-32 rp-icon-down-big"></span>
+      </button>
+      <button type="button" class="rp-top-bar-button rp-top-bar-date-range" data-rp-top-bar="date" aria-label="Date range">
+        <span class="rp-icon rp-icon-size-32 rp-icon-calendar"></span>
+        <span class="rp-top-bar-date-text"><strong>1 Jan 2026 - 18 Nov 2026</strong><span>vs. 13 Feb 2025 - 31 Dec 2025</span></span><span class="rp-icon rp-icon-size-32 rp-icon-down-big"></span>
+      </button>
+    </div>
+    <div class="rp-top-bar-right">
+      <button type="button" class="rp-icon-button" data-rp-top-bar="notifications" aria-label="Notifications" data-rp-tooltip="Notifications" data-rp-tooltip-placement="bottom"><span class="rp-badge rp-badge-error rp-badge-size-small"><span class="rp-icon rp-icon-alert"></span><span class="rp-badge-content">30</span></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="help" aria-label="Help" data-rp-tooltip="Help" data-rp-tooltip-placement="bottom"><span class="rp-icon rp-icon-question-mark"></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="apps" aria-label="App Launcher" data-rp-tooltip="App Launcher" data-rp-tooltip-placement="bottom"><span class="rp-icon rp-icon-size-32 rp-icon-shiji-menu"></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="account" aria-label="Account menu, Gregor Samsa" data-rp-user-name="Gregor Samsa" data-rp-user-email="gregor.samsa@coastalhotels.com"><span class="rp-avatar">GS</span></button>
+    </div>
+  </header>
+  <div class="rp-shell-body">
+    <nav class="rp-side-bar" aria-label="Main navigation">
+      <a class="rp-side-bar-item" href="#" data-rp-section="dashboard" aria-label="Dynamic Dashboard" data-rp-tooltip="Dynamic Dashboard" data-rp-tooltip-placement="right"><span class="rp-badge rp-badge-dot"><span class="rp-icon rp-icon-dashboard"></span><span class="rp-badge-content"></span></span></a>
+      <a class="rp-side-bar-item" href="#" data-rp-section="home" aria-label="My Page" data-rp-tooltip="My Page" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-home"></span></a>
+      <button type="button" class="rp-side-bar-item" data-rp-section="reviews" aria-label="Reviews" data-rp-tooltip="Reviews" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-reviews"></span></button>
+      <button type="button" class="rp-side-bar-item rp-side-bar-item-active" data-rp-section="surveys" aria-label="Surveys" data-rp-tooltip="Surveys" data-rp-tooltip-placement="right" aria-controls="panel-surveys" aria-expanded="false" data-rp-current><span class="rp-icon rp-icon-survey"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="semantic" aria-label="Semantic" data-rp-tooltip="Semantic" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-semantic"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="cases" aria-label="Cases" data-rp-tooltip="Cases" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-case"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="messaging" aria-label="Messaging" data-rp-tooltip="Messaging" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-messaging"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="guests" aria-label="Guests" data-rp-tooltip="Guests" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-guest"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="revenue" aria-label="Revenue Optimizer" data-rp-tooltip="Revenue Optimizer" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-revenue-optimizer"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="manage" aria-label="Manage" data-rp-tooltip="Manage" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-manage"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="settings" aria-label="Settings" data-rp-tooltip="Settings" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-settings-outlined"></span></button>
+      <button type="button" class="rp-side-bar-item rp-side-bar-knowledge-hub" aria-label="Knowledge Hub" data-rp-tooltip="Knowledge Hub" data-rp-tooltip-placement="right" data-rp-snackbar="Opens the Knowledge Hub" data-rp-snackbar-variant="info"><span class="rp-side-bar-knowledge-hub-glyph"><span class="rp-icon rp-icon-learning"></span></span></button>
+    </nav>
+    <aside class="rp-side-bar-panel" id="panel-surveys" aria-label="Surveys pages">
+      <div class="rp-side-bar-panel-header">Surveys</div>
+      <ul class="rp-side-bar-panel-list">
+        <li><a class="rp-side-bar-panel-item" href="#"><span>Dashboard</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="#"><span>Results</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="#"><span>Results by Question</span></a></li>
+        <li><a class="rp-side-bar-panel-item rp-side-bar-panel-item-active" href="#" aria-current="page"><span>Responses</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="#"><span>Management Response</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="#"><span>Delivery</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="#"><span>Behavior</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="#"><span>Reports</span></a></li>
+      </ul>
+      <img class="rp-side-bar-panel-logo" src="../brand/reviewpro-reputation-logo.svg" alt="ReviewPro Reputation" />
+    </aside>
+    <main class="rp-content">
+      <div class="rp-content-wrapper">
+        <div class="rp-page-header">
+          <h1 class="rp-page-header-title">Surveys Responses: <span id="surveyTitle">Post-Stay</span> <span class="rp-text-secondary page-title-secondary" id="surveyName">Post-Stay</span></h1>
+          <div class="rp-page-header-actions">
+            <button type="button" class="rp-ghost-button rp-ghost-button-inherit" id="bulkButton"><span class="rp-icon rp-icon-ai"></span><span>Bulk generate AI responses</span></button>
+            <button type="button" class="rp-ghost-button" data-rp-snackbar="Report downloaded"><span class="rp-icon rp-icon-download"></span><span>Download report</span></button>
+            <span class="rp-divider rp-divider-vertical"></span>
+            <button type="button" class="rp-icon-button" data-rp-menu="pageMenu" aria-haspopup="menu" aria-expanded="false" aria-label="More actions"><span class="rp-icon rp-icon-actions"></span></button>
+          </div>
+        </div>
+        <hr class="rp-divider rp-page-header-divider" />
+        <div class="kit-toolbar">
+          <div class="kit-toolbar-group">
+            <div class="rp-select rp-select-size-small" style="width: 128px" id="surveySelect" data-rp-placeholder="Select">
+              <span class="rp-field-label">Survey</span>
+              <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Survey"><span class="rp-select-value">Post-Stay</span></button>
+              <div class="rp-menu" role="listbox">
+                <button type="button" class="rp-menu-item" role="option" aria-selected="false">Pre-Arrival</button>
+                <button type="button" class="rp-menu-item" role="option" aria-selected="false">In-Stay</button>
+                <button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">Post-Stay</button>
+              </div>
+            </div>
+            <div class="rp-select rp-select-size-small" style="width: 156px" id="viewSelect" data-rp-placeholder="Select">
+              <span class="rp-field-label">View</span>
+              <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="View"><span class="rp-select-value">1-3 overall regression</span></button>
+              <div class="rp-menu" role="listbox">
+                <button type="button" class="rp-menu-item" role="option" aria-selected="false">All responses</button>
+                <button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">1-3 overall regression</button>
+                <button type="button" class="rp-menu-item" role="option" aria-selected="false">Detractors</button>
+              </div>
+            </div>
+            <button type="button" class="rp-icon-button" id="searchToggle" aria-label="Search responses" data-rp-tooltip="Search"><span class="rp-icon rp-icon-search"></span></button>
+            <div class="rp-search rp-search-size-small toolbar-search" id="searchField" hidden>
+              <div class="rp-field-box"><span class="rp-icon rp-icon-search"></span><input class="rp-field-input" type="search" placeholder="Search by guest name" aria-label="Search by guest name" /><button type="button" class="rp-icon-button rp-icon-button-size-small rp-search-clear" aria-label="Clear search" hidden><span class="rp-icon rp-icon-close"></span></button></div>
+            </div>
+          </div>
+          <div class="kit-toolbar-group">
+            <button type="button" class="rp-icon-button" id="filterButton" data-rp-open="filterDrawer" aria-label="Filters, 2 applied" data-rp-tooltip="Filters"><span class="rp-badge rp-badge-size-small"><span class="rp-icon rp-icon-filter"></span><span class="rp-badge-content" id="filterCount">2</span></span></button>
+            <button type="button" class="rp-icon-button" data-rp-menu="displayPopover" aria-haspopup="dialog" aria-expanded="false" aria-label="Display settings" data-rp-tooltip="Display settings"><span class="rp-badge rp-badge-dot"><span class="rp-icon rp-icon-parameters"></span><span class="rp-badge-content"></span></span></button>
+          </div>
+        </div>
+
+        <div class="kit-stack">
+          <div class="rp-alert rp-alert-info" role="status" id="bulkAlert" hidden>
+            <span class="rp-icon rp-icon-info"></span>
+            <div class="rp-alert-content">
+              <strong class="rp-alert-title" id="bulkCount">0 responses selected to generate AI responses</strong>
+              <div class="kit-row" style="gap: var(--spacing-1); margin-top: var(--spacing-1)">
+                <button type="button" class="rp-ghost-button" id="bulkGenerate" disabled><span class="rp-icon rp-icon-ai"></span><span>Generate AI responses</span></button>
+                <button type="button" class="rp-ghost-button" id="bulkSelectAll"><span class="rp-icon rp-icon-checkbox-selected"></span><span>Select all</span></button>
+              </div>
+            </div>
+            <button type="button" class="rp-icon-button rp-alert-close" id="bulkClose" aria-label="Close bulk generation"><span class="rp-icon rp-icon-close"></span></button>
+          </div>
+
+          <section class="rp-tile" aria-labelledby="summaryTitle">
+            <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-tile-title-label" id="summaryTitle">Summary</h2></div></div>
+            <div class="rp-tile-content">
+              <div class="kit-grid" style="--kit-columns: 2">
+                <div class="kit-kpi" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" data-rp-menu="responsesPopover" aria-label="Responses, show the breakdown">
+                  <span class="rp-text-body2">Responses</span>
+                  <span class="kit-kpi-value">1,132</span>
+                  <span class="rp-text-caption rp-text-secondary">+880</span>
+                  <div class="rp-volume-bar summary-bar" aria-hidden="true"><div class="rp-volume-bar-value fill-mid" style="width: 68.7%"></div></div>
+                </div>
+                <div class="kit-kpi" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" data-rp-menu="mrPopover" aria-label="Management Response, show the goal">
+                  <span class="rp-text-body2">Management Response</span>
+                  <span class="kit-kpi-value">10.34%</span>
+                  <span class="rp-text-caption rp-text-secondary">-2.35</span>
+                  <div class="rp-progress-bar summary-bar" aria-hidden="true"><div class="rp-progress-bar-track"><div class="rp-progress-bar-value" style="width: 10.34%"></div></div></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <div class="responses" id="responses" aria-label="Survey responses">
+            <div class="rp-tile">
+            <div class="rp-accordion rp-accordion-show-dividers response-row" id="resp-1" data-guest="Ava Wilson" data-first="Ava" data-date="15 Nov 2026" data-overall="2" data-category="Detractor" data-lang="EN" data-comments="yes" data-mr="ai" data-issue="your room did not meet your expectations for the price">
+              <label class="response-check"><input type="checkbox" class="rp-checkbox" aria-label="Select Ava Wilson" /></label>
+              <button type="button" class="rp-accordion-summary" id="resp-1-summary" aria-expanded="false" aria-controls="resp-1-details"><span class="rp-accordion-title response-name"><span class="rp-link rp-text-body2">Ava Wilson</span></span><span class="response-cols rp-text-body2"><span class="rp-chip rp-chip-size-small rp-chip-deactivated" aria-label="English">EN</span><span>15 Nov 2026</span><span><strong class="rp-text-error">2</strong> / 5</span><span class="rp-text-error">Detractor</span><span class="rp-icon rp-icon-email-reminder" role="img" aria-label="Contact requested" data-rp-tooltip="Contact requested"></span></span></button>
+              <div class="rp-accordion-details" id="resp-1-details" role="region" aria-labelledby="resp-1-summary">
+                <div class="rp-accordion rp-accordion-secondary rp-accordion-expanded">
+                  <button type="button" class="rp-accordion-summary" aria-expanded="true"><span class="rp-accordion-title rp-text-bold">Guest Details</span></button>
+                  <div class="rp-accordion-details">
+                    <div class="kit-grid" style="--kit-columns: 2">
+                      <dl class="detail-list">
+                        <dt class="rp-text-caption rp-text-secondary">Name</dt>
+                        <dd class="rp-text-body2">Ava</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Surname</dt>
+                        <dd class="rp-text-body2">Wilson</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Title</dt>
+                        <dd class="rp-text-body2">-</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Language</dt>
+                        <dd class="rp-text-body2">English (EN)</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Establishment</dt>
+                        <dd class="rp-text-body2">Grand Marina Resort &amp; Spa</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Country</dt>
+                        <dd class="rp-text-body2">United Kingdom</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Reservation ID</dt>
+                        <dd class="rp-text-body2" data-more hidden>GMR-480101</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Booking channel</dt>
+                        <dd class="rp-text-body2" data-more hidden>Expedia</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Adults</dt>
+                        <dd class="rp-text-body2" data-more hidden>2</dd>
+                      </dl>
+                      <dl class="detail-list">
+                        <dt class="rp-text-caption rp-text-secondary">E-mail</dt>
+                        <dd class="rp-text-body2">Ava.Wilson@example.com</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Arrival date</dt>
+                        <dd class="rp-text-body2">11 Nov 2026</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Departure date</dt>
+                        <dd class="rp-text-body2">14 Nov 2026</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Room number</dt>
+                        <dd class="rp-text-body2">205</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Room type</dt>
+                        <dd class="rp-text-body2">Single</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Nights</dt>
+                        <dd class="rp-text-body2" data-more hidden>3</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Loyalty member</dt>
+                        <dd class="rp-text-body2" data-more hidden>No</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Survey sent</dt>
+                        <dd class="rp-text-body2" data-more hidden>14 Nov 2026</dd>
+                      </dl>
+                    </div>
+                    <div class="more-details">
+                      <button type="button" class="rp-ghost-button rp-ghost-button-inherit rp-text-secondary" data-action="more" aria-expanded="false"><span>Show more details</span><span class="rp-icon rp-icon-down"></span></button>
+                    </div>
+                  </div>
+                </div>
+                <div class="rp-accordion rp-accordion-secondary rp-accordion-expanded">
+                  <button type="button" class="rp-accordion-summary" aria-expanded="true"><span class="rp-accordion-title rp-text-bold">Guest Response</span></button>
+                  <div class="rp-accordion-details">
+                    <table class="rp-table rp-table-compact answers-table" aria-label="Answers of Ava Wilson">
+                      <tbody>
+                        <tr><td>Overall</td><td><span class="score"><span class="score-value"><strong class="rp-text-error">2</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-low" style="width: 40%"></span></span></span></td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ Overall Comments</span></td><td data-comment>Pretty bad experience. The room was tired and too small for the price.</td></tr>
+                        <tr><td>Purpose</td><td>Business</td></tr>
+                        <tr><td>Reception</td><td><span class="score"><span class="score-value"><strong class="tone-mid">3</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-mid" style="width: 60%"></span></span></span></td></tr>
+                        <tr><td>Service</td><td><span class="score"><span class="score-value"><strong class="rp-text-error">2</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-low" style="width: 40%"></span></span></span></td></tr>
+                        <tr><td>Room</td><td><span class="score"><span class="score-value"><strong class="tone-mid">3</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-mid" style="width: 60%"></span></span></span></td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ Room Problem Area?</span></td><td>Bathroom</td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ Room Comments</span></td><td>The bathroom needs renovation and the shower pressure was low.</td></tr>
+                        <tr><td>Cleanliness</td><td><span class="score"><span class="score-value"><strong class="tone-mid">3</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-mid" style="width: 60%"></span></span></span></td></tr>
+                        <tr><td>Breakfast buffet</td><td>Yes</td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ Breakfast</span></td><td><span class="score"><span class="score-value"><strong class="rp-text-error">2</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-low" style="width: 40%"></span></span></span></td></tr>
+                        <tr><td>M&amp;H Restaurant</td><td>Yes</td></tr>
+                        <tr><td>Check-out</td><td><span class="score"><span class="score-value"><strong class="tone-mid">3</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-mid" style="width: 60%"></span></span></span></td></tr>
+                        <tr><td>Problems</td><td>No</td></tr>
+                        <tr><td>What made you choose our hotel</td><td>Recommendation</td></tr>
+                        <tr><td>Value</td><td><span class="score"><span class="score-value"><strong class="rp-text-error">2</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-low" style="width: 40%"></span></span></span></td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ Value Comments</span></td><td>Parking and breakfast should be included at this price.</td></tr>
+                        <tr><td>Recommend</td><td><span class="score"><span class="score-value"><strong class="rp-text-error">5</strong> / 10</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-low" style="width: 50%"></span></span></span></td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ NPS Comments</span></td><td>There are better options nearby for the same price.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <div class="rp-accordion rp-accordion-secondary rp-accordion-expanded">
+                  <button type="button" class="rp-accordion-summary" aria-expanded="true"><span class="rp-accordion-title rp-text-bold">Management Response <span class="rp-icon rp-icon-size-20 rp-icon-info rp-text-active" role="img" aria-label="About management responses" data-rp-tooltip="Your reply is sent to the guest by email"></span></span></button>
+                  <div class="rp-accordion-details" data-mr-body>
+                    <div class="mr-block">
+                      <span class="rp-text-caption rp-text-secondary">Generated on 16 Nov 2026</span>
+                      <button type="button" class="rp-chip rp-chip-size-small rp-chip-warning rp-chip-clickable" data-action="reply"><span class="rp-icon rp-icon-ai-ready"></span>AI response ready to use</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="kit-row response-actions">
+                  <button type="button" class="rp-ghost-button" data-action="reply"><span class="rp-icon rp-icon-reply"></span><span>Reply</span></button>
+                  <button type="button" class="rp-ghost-button" data-action="case"><span class="rp-icon rp-icon-case"></span><span>Create case</span></button>
+                  <button type="button" class="rp-ghost-button" data-action="publish"><span class="rp-icon rp-icon-publish"></span><span>Publish</span></button>
+                  <button type="button" class="rp-icon-button" data-rp-menu="responseMenu" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for Ava Wilson"><span class="rp-icon rp-icon-actions"></span></button>
+                </div>
+              </div>
+            </div>
+            <div class="rp-accordion rp-accordion-show-dividers response-row" id="resp-2001" data-guest="Leonor Pereira" data-first="Leonor" data-date="15 Nov 2026" data-overall="3" data-category="Passive" data-lang="PT" data-comments="yes" data-mr="none" data-issue="your room was noisy and the air conditioning did not work well" data-deleted>
+              <label class="response-check"><input type="checkbox" class="rp-checkbox" aria-label="Select Leonor Pereira" disabled /></label>
+              <button type="button" class="rp-accordion-summary" id="resp-2001-summary" aria-expanded="false" aria-controls="resp-2001-details"><span class="rp-accordion-title response-name"><span class="rp-link rp-text-body2">Leonor Pereira</span><span class="rp-chip rp-chip-size-small rp-chip-error" data-deleted-chip>Deleted</span></span><span class="response-cols rp-text-body2"><span class="rp-chip rp-chip-size-small rp-chip-deactivated" aria-label="Portuguese">PT</span><span>15 Nov 2026</span><span><strong class="tone-mid">3</strong> / 5</span><span class="tone-mid">Passive</span><span></span></span></button>
+              <div class="rp-accordion-details" id="resp-2001-details" role="region" aria-labelledby="resp-2001-summary">
+                <div class="rp-accordion rp-accordion-secondary rp-accordion-expanded">
+                  <button type="button" class="rp-accordion-summary" aria-expanded="true"><span class="rp-accordion-title rp-text-bold">Guest Details</span></button>
+                  <div class="rp-accordion-details">
+                    <div class="kit-grid" style="--kit-columns: 2">
+                      <dl class="detail-list">
+                        <dt class="rp-text-caption rp-text-secondary">Name</dt>
+                        <dd class="rp-text-body2">Leonor</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Surname</dt>
+                        <dd class="rp-text-body2">Pereira</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Title</dt>
+                        <dd class="rp-text-body2">-</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Language</dt>
+                        <dd class="rp-text-body2">Portuguese (PT)</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Establishment</dt>
+                        <dd class="rp-text-body2">Grand Marina Resort &amp; Spa</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Country</dt>
+                        <dd class="rp-text-body2">Portugal</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Reservation ID</dt>
+                        <dd class="rp-text-body2" data-more hidden>GMR-550000</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Booking channel</dt>
+                        <dd class="rp-text-body2" data-more hidden>Direct</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Adults</dt>
+                        <dd class="rp-text-body2" data-more hidden>2</dd>
+                      </dl>
+                      <dl class="detail-list">
+                        <dt class="rp-text-caption rp-text-secondary">E-mail</dt>
+                        <dd class="rp-text-body2">Leonor.Pereira@example.com</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Arrival date</dt>
+                        <dd class="rp-text-body2">09 Nov 2026</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Departure date</dt>
+                        <dd class="rp-text-body2">14 Nov 2026</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Room number</dt>
+                        <dd class="rp-text-body2">507</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Room type</dt>
+                        <dd class="rp-text-body2">Junior Suite</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Nights</dt>
+                        <dd class="rp-text-body2" data-more hidden>5</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Loyalty member</dt>
+                        <dd class="rp-text-body2" data-more hidden>Yes</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Survey sent</dt>
+                        <dd class="rp-text-body2" data-more hidden>14 Nov 2026</dd>
+                      </dl>
+                    </div>
+                    <div class="more-details">
+                      <button type="button" class="rp-ghost-button rp-ghost-button-inherit rp-text-secondary" data-action="more" aria-expanded="false"><span>Show more details</span><span class="rp-icon rp-icon-down"></span></button>
+                    </div>
+                  </div>
+                </div>
+                <div class="rp-accordion rp-accordion-secondary rp-accordion-expanded">
+                  <button type="button" class="rp-accordion-summary" aria-expanded="true"><span class="rp-accordion-title rp-text-bold">Guest Response</span></button>
+                  <div class="rp-accordion-details">
+                    <table class="rp-table rp-table-compact answers-table" aria-label="Answers of Leonor Pereira">
+                      <tbody>
+                        <tr><td>Overall</td><td><span class="score"><span class="score-value"><strong class="tone-mid">3</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-mid" style="width: 60%"></span></span></span></td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ Overall Comments</span></td><td data-comment><span data-original>Quarto barulhento virado para a rua e o ar condicionado não funcionava bem.</span><span data-translation hidden>Noisy room facing the street and the air conditioning did not work well.<span class="translated rp-text-caption rp-text-secondary"><span class="rp-icon rp-icon-size-16 rp-icon-translation"></span>Translated from Portuguese</span></span></td></tr>
+                        <tr><td>Purpose</td><td>Leisure</td></tr>
+                        <tr><td>Reception</td><td><span class="score"><span class="score-value"><strong class="rp-text-success">4</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-high" style="width: 80%"></span></span></span></td></tr>
+                        <tr><td>Service</td><td><span class="score"><span class="score-value"><strong class="rp-text-success">4</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-high" style="width: 80%"></span></span></span></td></tr>
+                        <tr><td>Room</td><td><span class="score"><span class="score-value"><strong class="tone-mid">3</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-mid" style="width: 60%"></span></span></span></td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ Room Problem Area?</span></td><td>Cleanliness</td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ Room Comments</span></td><td><span data-original>A limpeza não passou no segundo dia.</span><span data-translation hidden>Housekeeping did not come on the second day.<span class="translated rp-text-caption rp-text-secondary"><span class="rp-icon rp-icon-size-16 rp-icon-translation"></span>Translated from Portuguese</span></span></td></tr>
+                        <tr><td>Cleanliness</td><td><span class="score"><span class="score-value"><strong class="rp-text-success">5</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-high" style="width: 100%"></span></span></span></td></tr>
+                        <tr><td>Breakfast buffet</td><td>No</td></tr>
+                        <tr><td>M&amp;H Restaurant</td><td>No</td></tr>
+                        <tr><td>Check-out</td><td><span class="score"><span class="score-value"><strong class="rp-text-success">4</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-high" style="width: 80%"></span></span></span></td></tr>
+                        <tr><td>Problems</td><td>Yes</td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ Problem Area</span></td><td>Room service</td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ Problem details</span></td><td><span data-original>Esperámos 40 minutos pelo serviço de quartos.</span><span data-translation hidden>We waited 40 minutes for room service.<span class="translated rp-text-caption rp-text-secondary"><span class="rp-icon rp-icon-size-16 rp-icon-translation"></span>Translated from Portuguese</span></span></td></tr>
+                        <tr><td>What made you choose our hotel</td><td>Recommendation</td></tr>
+                        <tr><td>Value</td><td><span class="score"><span class="score-value"><strong class="rp-text-success">5</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-high" style="width: 100%"></span></span></span></td></tr>
+                        <tr><td>Recommend</td><td><span class="score"><span class="score-value"><strong class="tone-mid">7</strong> / 10</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-mid" style="width: 70%"></span></span></span></td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ NPS Comments</span></td><td><span data-original>Há melhores opções perto pelo mesmo preço.</span><span data-translation hidden>There are better options nearby for the same price.<span class="translated rp-text-caption rp-text-secondary"><span class="rp-icon rp-icon-size-16 rp-icon-translation"></span>Translated from Portuguese</span></span></td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <div class="rp-accordion rp-accordion-secondary rp-accordion-expanded">
+                  <button type="button" class="rp-accordion-summary" aria-expanded="true"><span class="rp-accordion-title rp-text-bold">Management Response <span class="rp-icon rp-icon-size-20 rp-icon-info rp-text-active" role="img" aria-label="About management responses" data-rp-tooltip="Your reply is sent to the guest by email"></span></span></button>
+                  <div class="rp-accordion-details" data-mr-body>
+                    <p class="rp-text-body2 rp-text-secondary">No response yet</p>
+                  </div>
+                </div>
+                <div class="kit-row response-actions">
+                  <button type="button" class="rp-ghost-button" data-action="reply"><span class="rp-icon rp-icon-reply"></span><span>Reply</span></button>
+                  <button type="button" class="rp-ghost-button" data-action="case"><span class="rp-icon rp-icon-case"></span><span>Create case</span></button>
+                  <button type="button" class="rp-ghost-button" data-action="publish"><span class="rp-icon rp-icon-publish"></span><span>Publish</span></button>
+                  <button type="button" class="rp-icon-button" data-rp-menu="responseMenu" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for Leonor Pereira"><span class="rp-icon rp-icon-actions"></span></button>
+                </div>
+              </div>
+            </div>
+            <div class="rp-accordion rp-accordion-show-dividers response-row" id="resp-2" data-guest="Tomas Costa" data-first="Tomas" data-date="13 Nov 2026" data-overall="3" data-category="Detractor" data-lang="PT" data-comments="yes" data-mr="none" data-issue="breakfast was not up to our standard">
+              <label class="response-check"><input type="checkbox" class="rp-checkbox" aria-label="Select Tomas Costa" /></label>
+              <button type="button" class="rp-accordion-summary" id="resp-2-summary" aria-expanded="false" aria-controls="resp-2-details"><span class="rp-accordion-title response-name"><span class="rp-link rp-text-body2">Tomas Costa</span></span><span class="response-cols rp-text-body2"><span class="rp-chip rp-chip-size-small rp-chip-deactivated" aria-label="Portuguese">PT</span><span>13 Nov 2026</span><span><strong class="tone-mid">3</strong> / 5</span><span class="rp-text-error">Detractor</span><span></span></span></button>
+              <div class="rp-accordion-details" id="resp-2-details" role="region" aria-labelledby="resp-2-summary">
+                <div class="rp-accordion rp-accordion-secondary rp-accordion-expanded">
+                  <button type="button" class="rp-accordion-summary" aria-expanded="true"><span class="rp-accordion-title rp-text-bold">Guest Details</span></button>
+                  <div class="rp-accordion-details">
+                    <div class="kit-grid" style="--kit-columns: 2">
+                      <dl class="detail-list">
+                        <dt class="rp-text-caption rp-text-secondary">Name</dt>
+                        <dd class="rp-text-body2">Tomas</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Surname</dt>
+                        <dd class="rp-text-body2">Costa</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Title</dt>
+                        <dd class="rp-text-body2">-</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Language</dt>
+                        <dd class="rp-text-body2">Portuguese (PT)</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Establishment</dt>
+                        <dd class="rp-text-body2">Grand Marina Resort &amp; Spa</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Country</dt>
+                        <dd class="rp-text-body2">Portugal</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Reservation ID</dt>
+                        <dd class="rp-text-body2" data-more hidden>GMR-480102</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Booking channel</dt>
+                        <dd class="rp-text-body2" data-more hidden>Direct</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Adults</dt>
+                        <dd class="rp-text-body2" data-more hidden>2</dd>
+                      </dl>
+                      <dl class="detail-list">
+                        <dt class="rp-text-caption rp-text-secondary">E-mail</dt>
+                        <dd class="rp-text-body2">Tomas.Costa@example.com</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Arrival date</dt>
+                        <dd class="rp-text-body2">10 Nov 2026</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Departure date</dt>
+                        <dd class="rp-text-body2">12 Nov 2026</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Room number</dt>
+                        <dd class="rp-text-body2">115</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Room type</dt>
+                        <dd class="rp-text-body2">Double</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Nights</dt>
+                        <dd class="rp-text-body2" data-more hidden>2</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Loyalty member</dt>
+                        <dd class="rp-text-body2" data-more hidden>No</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Survey sent</dt>
+                        <dd class="rp-text-body2" data-more hidden>12 Nov 2026</dd>
+                      </dl>
+                    </div>
+                    <div class="more-details">
+                      <button type="button" class="rp-ghost-button rp-ghost-button-inherit rp-text-secondary" data-action="more" aria-expanded="false"><span>Show more details</span><span class="rp-icon rp-icon-down"></span></button>
+                    </div>
+                  </div>
+                </div>
+                <div class="rp-accordion rp-accordion-secondary rp-accordion-expanded">
+                  <button type="button" class="rp-accordion-summary" aria-expanded="true"><span class="rp-accordion-title rp-text-bold">Guest Response</span></button>
+                  <div class="rp-accordion-details">
+                    <table class="rp-table rp-table-compact answers-table" aria-label="Answers of Tomas Costa">
+                      <tbody>
+                        <tr><td>Overall</td><td><span class="score"><span class="score-value"><strong class="tone-mid">3</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-mid" style="width: 60%"></span></span></span></td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ Overall Comments</span></td><td data-comment><span data-original>Boa localização, mas o pequeno-almoço era fraco e o café estava frio.</span><span data-translation hidden>Good location, but the breakfast was poor and the coffee was cold.<span class="translated rp-text-caption rp-text-secondary"><span class="rp-icon rp-icon-size-16 rp-icon-translation"></span>Translated from Portuguese</span></span></td></tr>
+                        <tr><td>Purpose</td><td>Leisure</td></tr>
+                        <tr><td>Reception</td><td><span class="score"><span class="score-value"><strong class="rp-text-success">4</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-high" style="width: 80%"></span></span></span></td></tr>
+                        <tr><td>Service</td><td><span class="score"><span class="score-value"><strong class="tone-mid">3</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-mid" style="width: 60%"></span></span></span></td></tr>
+                        <tr><td>Room</td><td><span class="score"><span class="score-value"><strong class="rp-text-success">5</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-high" style="width: 100%"></span></span></span></td></tr>
+                        <tr><td>Cleanliness</td><td><span class="score"><span class="score-value"><strong class="rp-text-success">5</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-high" style="width: 100%"></span></span></span></td></tr>
+                        <tr><td>Breakfast buffet</td><td>Yes</td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ Breakfast</span></td><td><span class="score"><span class="score-value"><strong class="rp-text-success">4</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-high" style="width: 80%"></span></span></span></td></tr>
+                        <tr><td>M&amp;H Restaurant</td><td>No</td></tr>
+                        <tr><td>Check-out</td><td><span class="score"><span class="score-value"><strong class="tone-mid">3</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-mid" style="width: 60%"></span></span></span></td></tr>
+                        <tr><td>Problems</td><td>Yes</td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ Problem Area</span></td><td>Room key</td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ Problem details</span></td><td><span data-original>O cartão do quarto deixou de funcionar duas vezes.</span><span data-translation hidden>The room key stopped working twice.<span class="translated rp-text-caption rp-text-secondary"><span class="rp-icon rp-icon-size-16 rp-icon-translation"></span>Translated from Portuguese</span></span></td></tr>
+                        <tr><td>What made you choose our hotel</td><td>Location</td></tr>
+                        <tr><td>Value</td><td><span class="score"><span class="score-value"><strong class="tone-mid">3</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-mid" style="width: 60%"></span></span></span></td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ Value Comments</span></td><td><span data-original>O estacionamento e o pequeno-almoço deviam estar incluídos neste preço.</span><span data-translation hidden>Parking and breakfast should be included at this price.<span class="translated rp-text-caption rp-text-secondary"><span class="rp-icon rp-icon-size-16 rp-icon-translation"></span>Translated from Portuguese</span></span></td></tr>
+                        <tr><td>Recommend</td><td><span class="score"><span class="score-value"><strong class="rp-text-error">6</strong> / 10</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-low" style="width: 60%"></span></span></span></td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ NPS Comments</span></td><td><span data-original>Há melhores opções perto pelo mesmo preço.</span><span data-translation hidden>There are better options nearby for the same price.<span class="translated rp-text-caption rp-text-secondary"><span class="rp-icon rp-icon-size-16 rp-icon-translation"></span>Translated from Portuguese</span></span></td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <div class="rp-accordion rp-accordion-secondary rp-accordion-expanded">
+                  <button type="button" class="rp-accordion-summary" aria-expanded="true"><span class="rp-accordion-title rp-text-bold">Management Response <span class="rp-icon rp-icon-size-20 rp-icon-info rp-text-active" role="img" aria-label="About management responses" data-rp-tooltip="Your reply is sent to the guest by email"></span></span></button>
+                  <div class="rp-accordion-details" data-mr-body>
+                    <p class="rp-text-body2 rp-text-secondary">No response yet</p>
+                  </div>
+                </div>
+                <div class="kit-row response-actions">
+                  <button type="button" class="rp-ghost-button" data-action="reply"><span class="rp-icon rp-icon-reply"></span><span>Reply</span></button>
+                  <button type="button" class="rp-ghost-button" data-action="case"><span class="rp-icon rp-icon-case"></span><span>Create case</span></button>
+                  <button type="button" class="rp-ghost-button" data-action="publish"><span class="rp-icon rp-icon-publish"></span><span>Publish</span></button>
+                  <button type="button" class="rp-icon-button" data-rp-menu="responseMenu" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for Tomas Costa"><span class="rp-icon rp-icon-actions"></span></button>
+                </div>
+              </div>
+            </div>
+            <div class="rp-accordion rp-accordion-show-dividers response-row" id="resp-3" data-guest="Matilde Santos" data-first="Matilde" data-date="12 Nov 2026" data-overall="3" data-category="Detractor" data-lang="PT" data-comments="yes" data-mr="ai" data-issue="your check-in took so long">
+              <label class="response-check"><input type="checkbox" class="rp-checkbox" aria-label="Select Matilde Santos" /></label>
+              <button type="button" class="rp-accordion-summary" id="resp-3-summary" aria-expanded="false" aria-controls="resp-3-details"><span class="rp-accordion-title response-name"><span class="rp-link rp-text-body2">Matilde Santos</span></span><span class="response-cols rp-text-body2"><span class="rp-chip rp-chip-size-small rp-chip-deactivated" aria-label="Portuguese">PT</span><span>12 Nov 2026</span><span><strong class="tone-mid">3</strong> / 5</span><span class="rp-text-error">Detractor</span><span></span></span></button>
+              <div class="rp-accordion-details" id="resp-3-details" role="region" aria-labelledby="resp-3-summary">
+                <div class="rp-accordion rp-accordion-secondary rp-accordion-expanded">
+                  <button type="button" class="rp-accordion-summary" aria-expanded="true"><span class="rp-accordion-title rp-text-bold">Guest Details</span></button>
+                  <div class="rp-accordion-details">
+                    <div class="kit-grid" style="--kit-columns: 2">
+                      <dl class="detail-list">
+                        <dt class="rp-text-caption rp-text-secondary">Name</dt>
+                        <dd class="rp-text-body2">Matilde</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Surname</dt>
+                        <dd class="rp-text-body2">Santos</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Title</dt>
+                        <dd class="rp-text-body2">-</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Language</dt>
+                        <dd class="rp-text-body2">Portuguese (PT)</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Establishment</dt>
+                        <dd class="rp-text-body2">Grand Marina Resort &amp; Spa</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Country</dt>
+                        <dd class="rp-text-body2">Portugal</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Reservation ID</dt>
+                        <dd class="rp-text-body2" data-more hidden>GMR-480103</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Booking channel</dt>
+                        <dd class="rp-text-body2" data-more hidden>Direct</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Adults</dt>
+                        <dd class="rp-text-body2" data-more hidden>2</dd>
+                      </dl>
+                      <dl class="detail-list">
+                        <dt class="rp-text-caption rp-text-secondary">E-mail</dt>
+                        <dd class="rp-text-body2">Matilde.Santos@example.com</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Arrival date</dt>
+                        <dd class="rp-text-body2">06 Nov 2026</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Departure date</dt>
+                        <dd class="rp-text-body2">11 Nov 2026</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Room number</dt>
+                        <dd class="rp-text-body2">207</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Room type</dt>
+                        <dd class="rp-text-body2">Double</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Nights</dt>
+                        <dd class="rp-text-body2" data-more hidden>5</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Loyalty member</dt>
+                        <dd class="rp-text-body2" data-more hidden>Yes</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Survey sent</dt>
+                        <dd class="rp-text-body2" data-more hidden>11 Nov 2026</dd>
+                      </dl>
+                    </div>
+                    <div class="more-details">
+                      <button type="button" class="rp-ghost-button rp-ghost-button-inherit rp-text-secondary" data-action="more" aria-expanded="false"><span>Show more details</span><span class="rp-icon rp-icon-down"></span></button>
+                    </div>
+                  </div>
+                </div>
+                <div class="rp-accordion rp-accordion-secondary rp-accordion-expanded">
+                  <button type="button" class="rp-accordion-summary" aria-expanded="true"><span class="rp-accordion-title rp-text-bold">Guest Response</span></button>
+                  <div class="rp-accordion-details">
+                    <table class="rp-table rp-table-compact answers-table" aria-label="Answers of Matilde Santos">
+                      <tbody>
+                        <tr><td>Overall</td><td><span class="score"><span class="score-value"><strong class="tone-mid">3</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-mid" style="width: 60%"></span></span></span></td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ Overall Comments</span></td><td data-comment><span data-original>A equipa foi simpática, mas o check-in demorou quase uma hora.</span><span data-translation hidden>The staff were friendly, but check-in took almost an hour.<span class="translated rp-text-caption rp-text-secondary"><span class="rp-icon rp-icon-size-16 rp-icon-translation"></span>Translated from Portuguese</span></span></td></tr>
+                        <tr><td>Purpose</td><td>Leisure</td></tr>
+                        <tr><td>Reception</td><td><span class="score"><span class="score-value"><strong class="rp-text-success">4</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-high" style="width: 80%"></span></span></span></td></tr>
+                        <tr><td>Service</td><td><span class="score"><span class="score-value"><strong class="rp-text-success">5</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-high" style="width: 100%"></span></span></span></td></tr>
+                        <tr><td>Room</td><td><span class="score"><span class="score-value"><strong class="tone-mid">3</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-mid" style="width: 60%"></span></span></span></td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ Room Problem Area?</span></td><td>Cleanliness</td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ Room Comments</span></td><td><span data-original>A casa de banho precisa de obras e a pressão do duche era fraca.</span><span data-translation hidden>The bathroom needs renovation and the shower pressure was low.<span class="translated rp-text-caption rp-text-secondary"><span class="rp-icon rp-icon-size-16 rp-icon-translation"></span>Translated from Portuguese</span></span></td></tr>
+                        <tr><td>Cleanliness</td><td><span class="score"><span class="score-value"><strong class="tone-mid">3</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-mid" style="width: 60%"></span></span></span></td></tr>
+                        <tr><td>Breakfast buffet</td><td>No</td></tr>
+                        <tr><td>M&amp;H Restaurant</td><td>No</td></tr>
+                        <tr><td>Check-out</td><td><span class="score"><span class="score-value"><strong class="tone-mid">3</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-mid" style="width: 60%"></span></span></span></td></tr>
+                        <tr><td>Problems</td><td>No</td></tr>
+                        <tr><td>What made you choose our hotel</td><td>Price</td></tr>
+                        <tr><td>Value</td><td><span class="score"><span class="score-value"><strong class="tone-mid">3</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-mid" style="width: 60%"></span></span></span></td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ Value Comments</span></td><td><span data-original>O estacionamento e o pequeno-almoço deviam estar incluídos neste preço.</span><span data-translation hidden>Parking and breakfast should be included at this price.<span class="translated rp-text-caption rp-text-secondary"><span class="rp-icon rp-icon-size-16 rp-icon-translation"></span>Translated from Portuguese</span></span></td></tr>
+                        <tr><td>Recommend</td><td><span class="score"><span class="score-value"><strong class="rp-text-error">4</strong> / 10</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-low" style="width: 40%"></span></span></span></td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ NPS Comments</span></td><td><span data-original>Só voltaria com uma tarifa melhor.</span><span data-translation hidden>I would only come back with a better rate.<span class="translated rp-text-caption rp-text-secondary"><span class="rp-icon rp-icon-size-16 rp-icon-translation"></span>Translated from Portuguese</span></span></td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <div class="rp-accordion rp-accordion-secondary rp-accordion-expanded">
+                  <button type="button" class="rp-accordion-summary" aria-expanded="true"><span class="rp-accordion-title rp-text-bold">Management Response <span class="rp-icon rp-icon-size-20 rp-icon-info rp-text-active" role="img" aria-label="About management responses" data-rp-tooltip="Your reply is sent to the guest by email"></span></span></button>
+                  <div class="rp-accordion-details" data-mr-body>
+                    <div class="mr-block">
+                      <span class="rp-text-caption rp-text-secondary">Generated on 13 Nov 2026</span>
+                      <button type="button" class="rp-chip rp-chip-size-small rp-chip-warning rp-chip-clickable" data-action="reply"><span class="rp-icon rp-icon-ai-ready"></span>AI response ready to use</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="kit-row response-actions">
+                  <button type="button" class="rp-ghost-button" data-action="reply"><span class="rp-icon rp-icon-reply"></span><span>Reply</span></button>
+                  <button type="button" class="rp-ghost-button" data-action="case"><span class="rp-icon rp-icon-case"></span><span>Create case</span></button>
+                  <button type="button" class="rp-ghost-button" data-action="publish"><span class="rp-icon rp-icon-publish"></span><span>Publish</span></button>
+                  <button type="button" class="rp-icon-button" data-rp-menu="responseMenu" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for Matilde Santos"><span class="rp-icon rp-icon-actions"></span></button>
+                </div>
+              </div>
+            </div>
+            <div class="rp-accordion rp-accordion-show-dividers response-row" id="resp-4" data-guest="Matilde Silva" data-first="Matilde" data-date="12 Nov 2026" data-overall="2" data-category="Detractor" data-lang="PT" data-comments="yes" data-mr="none" data-issue="your stay did not stand out">
+              <label class="response-check"><input type="checkbox" class="rp-checkbox" aria-label="Select Matilde Silva" /></label>
+              <button type="button" class="rp-accordion-summary" id="resp-4-summary" aria-expanded="false" aria-controls="resp-4-details"><span class="rp-accordion-title response-name"><span class="rp-link rp-text-body2">Matilde Silva</span></span><span class="response-cols rp-text-body2"><span class="rp-chip rp-chip-size-small rp-chip-deactivated" aria-label="Portuguese">PT</span><span>12 Nov 2026</span><span><strong class="rp-text-error">2</strong> / 5</span><span class="rp-text-error">Detractor</span><span></span></span></button>
+              <div class="rp-accordion-details" id="resp-4-details" role="region" aria-labelledby="resp-4-summary">
+                <div class="rp-accordion rp-accordion-secondary rp-accordion-expanded">
+                  <button type="button" class="rp-accordion-summary" aria-expanded="true"><span class="rp-accordion-title rp-text-bold">Guest Details</span></button>
+                  <div class="rp-accordion-details">
+                    <div class="kit-grid" style="--kit-columns: 2">
+                      <dl class="detail-list">
+                        <dt class="rp-text-caption rp-text-secondary">Name</dt>
+                        <dd class="rp-text-body2">Matilde</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Surname</dt>
+                        <dd class="rp-text-body2">Silva</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Title</dt>
+                        <dd class="rp-text-body2">-</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Language</dt>
+                        <dd class="rp-text-body2">Portuguese (PT)</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Establishment</dt>
+                        <dd class="rp-text-body2">Grand Marina Resort &amp; Spa</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Country</dt>
+                        <dd class="rp-text-body2">Portugal</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Reservation ID</dt>
+                        <dd class="rp-text-body2" data-more hidden>GMR-480104</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Booking channel</dt>
+                        <dd class="rp-text-body2" data-more hidden>Direct</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Adults</dt>
+                        <dd class="rp-text-body2" data-more hidden>2</dd>
+                      </dl>
+                      <dl class="detail-list">
+                        <dt class="rp-text-caption rp-text-secondary">E-mail</dt>
+                        <dd class="rp-text-body2">Matilde.Silva@example.com</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Arrival date</dt>
+                        <dd class="rp-text-body2">09 Nov 2026</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Departure date</dt>
+                        <dd class="rp-text-body2">11 Nov 2026</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Room number</dt>
+                        <dd class="rp-text-body2">102</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Room type</dt>
+                        <dd class="rp-text-body2">Double</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Nights</dt>
+                        <dd class="rp-text-body2" data-more hidden>2</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Loyalty member</dt>
+                        <dd class="rp-text-body2" data-more hidden>Yes</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Survey sent</dt>
+                        <dd class="rp-text-body2" data-more hidden>11 Nov 2026</dd>
+                      </dl>
+                    </div>
+                    <div class="more-details">
+                      <button type="button" class="rp-ghost-button rp-ghost-button-inherit rp-text-secondary" data-action="more" aria-expanded="false"><span>Show more details</span><span class="rp-icon rp-icon-down"></span></button>
+                    </div>
+                  </div>
+                </div>
+                <div class="rp-accordion rp-accordion-secondary rp-accordion-expanded">
+                  <button type="button" class="rp-accordion-summary" aria-expanded="true"><span class="rp-accordion-title rp-text-bold">Guest Response</span></button>
+                  <div class="rp-accordion-details">
+                    <table class="rp-table rp-table-compact answers-table" aria-label="Answers of Matilde Silva">
+                      <tbody>
+                        <tr><td>Overall</td><td><span class="score"><span class="score-value"><strong class="rp-text-error">2</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-low" style="width: 40%"></span></span></span></td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ Overall Comments</span></td><td data-comment><span data-original>Estadia mediana. Nada de especial para um hotel de quatro estrelas.</span><span data-translation hidden>Average stay. Nothing special for a four-star hotel.<span class="translated rp-text-caption rp-text-secondary"><span class="rp-icon rp-icon-size-16 rp-icon-translation"></span>Translated from Portuguese</span></span></td></tr>
+                        <tr><td>Purpose</td><td>Business</td></tr>
+                        <tr><td>Reception</td><td><span class="score"><span class="score-value"><strong class="tone-mid">3</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-mid" style="width: 60%"></span></span></span></td></tr>
+                        <tr><td>Service</td><td><span class="score"><span class="score-value"><strong class="rp-text-error">2</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-low" style="width: 40%"></span></span></span></td></tr>
+                        <tr><td>Room</td><td><span class="score"><span class="score-value"><strong class="tone-mid">3</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-mid" style="width: 60%"></span></span></span></td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ Room Problem Area?</span></td><td>Noise</td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ Room Comments</span></td><td><span data-original>A limpeza não passou no segundo dia.</span><span data-translation hidden>Housekeeping did not come on the second day.<span class="translated rp-text-caption rp-text-secondary"><span class="rp-icon rp-icon-size-16 rp-icon-translation"></span>Translated from Portuguese</span></span></td></tr>
+                        <tr><td>Cleanliness</td><td><span class="score"><span class="score-value"><strong class="rp-text-error">2</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-low" style="width: 40%"></span></span></span></td></tr>
+                        <tr><td>Breakfast buffet</td><td>Yes</td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ Breakfast</span></td><td><span class="score"><span class="score-value"><strong class="tone-mid">3</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-mid" style="width: 60%"></span></span></span></td></tr>
+                        <tr><td>M&amp;H Restaurant</td><td>No</td></tr>
+                        <tr><td>Check-out</td><td><span class="score"><span class="score-value"><strong class="rp-text-success">4</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-high" style="width: 80%"></span></span></span></td></tr>
+                        <tr><td>Problems</td><td>Yes</td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ Problem Area</span></td><td>Room key</td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ Problem details</span></td><td><span data-original>O cartão do quarto deixou de funcionar duas vezes.</span><span data-translation hidden>The room key stopped working twice.<span class="translated rp-text-caption rp-text-secondary"><span class="rp-icon rp-icon-size-16 rp-icon-translation"></span>Translated from Portuguese</span></span></td></tr>
+                        <tr><td>What made you choose our hotel</td><td>Location</td></tr>
+                        <tr><td>Value</td><td><span class="score"><span class="score-value"><strong class="rp-text-success">4</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-high" style="width: 80%"></span></span></span></td></tr>
+                        <tr><td>Recommend</td><td><span class="score"><span class="score-value"><strong class="rp-text-error">3</strong> / 10</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-low" style="width: 30%"></span></span></span></td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ NPS Comments</span></td><td><span data-original>Só voltaria com uma tarifa melhor.</span><span data-translation hidden>I would only come back with a better rate.<span class="translated rp-text-caption rp-text-secondary"><span class="rp-icon rp-icon-size-16 rp-icon-translation"></span>Translated from Portuguese</span></span></td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <div class="rp-accordion rp-accordion-secondary rp-accordion-expanded">
+                  <button type="button" class="rp-accordion-summary" aria-expanded="true"><span class="rp-accordion-title rp-text-bold">Management Response <span class="rp-icon rp-icon-size-20 rp-icon-info rp-text-active" role="img" aria-label="About management responses" data-rp-tooltip="Your reply is sent to the guest by email"></span></span></button>
+                  <div class="rp-accordion-details" data-mr-body>
+                    <p class="rp-text-body2 rp-text-secondary">No response yet</p>
+                  </div>
+                </div>
+                <div class="kit-row response-actions">
+                  <button type="button" class="rp-ghost-button" data-action="reply"><span class="rp-icon rp-icon-reply"></span><span>Reply</span></button>
+                  <button type="button" class="rp-ghost-button" data-action="case"><span class="rp-icon rp-icon-case"></span><span>Create case</span></button>
+                  <button type="button" class="rp-ghost-button" data-action="publish"><span class="rp-icon rp-icon-publish"></span><span>Publish</span></button>
+                  <button type="button" class="rp-icon-button" data-rp-menu="responseMenu" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for Matilde Silva"><span class="rp-icon rp-icon-actions"></span></button>
+                </div>
+              </div>
+            </div>
+            <div class="rp-accordion rp-accordion-show-dividers response-row" id="resp-5" data-guest="Carolina Fernandes" data-first="Carolina" data-date="12 Nov 2026" data-overall="3" data-category="Detractor" data-lang="PT" data-comments="yes" data-mr="sent" data-issue="your room did not meet your expectations for the price">
+              <label class="response-check"><input type="checkbox" class="rp-checkbox" aria-label="Select Carolina Fernandes" /></label>
+              <button type="button" class="rp-accordion-summary" id="resp-5-summary" aria-expanded="false" aria-controls="resp-5-details"><span class="rp-accordion-title response-name"><span class="rp-link rp-text-body2">Carolina Fernandes</span></span><span class="response-cols rp-text-body2"><span class="rp-chip rp-chip-size-small rp-chip-deactivated" aria-label="Portuguese">PT</span><span>12 Nov 2026</span><span><strong class="tone-mid">3</strong> / 5</span><span class="rp-text-error">Detractor</span><span></span></span></button>
+              <div class="rp-accordion-details" id="resp-5-details" role="region" aria-labelledby="resp-5-summary">
+                <div class="rp-accordion rp-accordion-secondary rp-accordion-expanded">
+                  <button type="button" class="rp-accordion-summary" aria-expanded="true"><span class="rp-accordion-title rp-text-bold">Guest Details</span></button>
+                  <div class="rp-accordion-details">
+                    <div class="kit-grid" style="--kit-columns: 2">
+                      <dl class="detail-list">
+                        <dt class="rp-text-caption rp-text-secondary">Name</dt>
+                        <dd class="rp-text-body2">Carolina</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Surname</dt>
+                        <dd class="rp-text-body2">Fernandes</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Title</dt>
+                        <dd class="rp-text-body2">-</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Language</dt>
+                        <dd class="rp-text-body2">Portuguese (PT)</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Establishment</dt>
+                        <dd class="rp-text-body2">Grand Marina Resort &amp; Spa</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Country</dt>
+                        <dd class="rp-text-body2">Portugal</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Reservation ID</dt>
+                        <dd class="rp-text-body2" data-more hidden>GMR-480105</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Booking channel</dt>
+                        <dd class="rp-text-body2" data-more hidden>Direct</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Adults</dt>
+                        <dd class="rp-text-body2" data-more hidden>2</dd>
+                      </dl>
+                      <dl class="detail-list">
+                        <dt class="rp-text-caption rp-text-secondary">E-mail</dt>
+                        <dd class="rp-text-body2">Carolina.Fernandes@example.com</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Arrival date</dt>
+                        <dd class="rp-text-body2">08 Nov 2026</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Departure date</dt>
+                        <dd class="rp-text-body2">11 Nov 2026</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Room number</dt>
+                        <dd class="rp-text-body2">300</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Room type</dt>
+                        <dd class="rp-text-body2">Junior Suite</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Nights</dt>
+                        <dd class="rp-text-body2" data-more hidden>3</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Loyalty member</dt>
+                        <dd class="rp-text-body2" data-more hidden>No</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Survey sent</dt>
+                        <dd class="rp-text-body2" data-more hidden>11 Nov 2026</dd>
+                      </dl>
+                    </div>
+                    <div class="more-details">
+                      <button type="button" class="rp-ghost-button rp-ghost-button-inherit rp-text-secondary" data-action="more" aria-expanded="false"><span>Show more details</span><span class="rp-icon rp-icon-down"></span></button>
+                    </div>
+                  </div>
+                </div>
+                <div class="rp-accordion rp-accordion-secondary rp-accordion-expanded">
+                  <button type="button" class="rp-accordion-summary" aria-expanded="true"><span class="rp-accordion-title rp-text-bold">Guest Response</span></button>
+                  <div class="rp-accordion-details">
+                    <table class="rp-table rp-table-compact answers-table" aria-label="Answers of Carolina Fernandes">
+                      <tbody>
+                        <tr><td>Overall</td><td><span class="score"><span class="score-value"><strong class="tone-mid">3</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-mid" style="width: 60%"></span></span></span></td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ Overall Comments</span></td><td data-comment><span data-original>Experiência bastante má. O quarto estava gasto e era demasiado pequeno para o preço.</span><span data-translation hidden>Pretty bad experience. The room was tired and too small for the price.<span class="translated rp-text-caption rp-text-secondary"><span class="rp-icon rp-icon-size-16 rp-icon-translation"></span>Translated from Portuguese</span></span></td></tr>
+                        <tr><td>Purpose</td><td>Leisure</td></tr>
+                        <tr><td>Reception</td><td><span class="score"><span class="score-value"><strong class="rp-text-success">5</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-high" style="width: 100%"></span></span></span></td></tr>
+                        <tr><td>Service</td><td><span class="score"><span class="score-value"><strong class="tone-mid">3</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-mid" style="width: 60%"></span></span></span></td></tr>
+                        <tr><td>Room</td><td><span class="score"><span class="score-value"><strong class="tone-mid">3</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-mid" style="width: 60%"></span></span></span></td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ Room Problem Area?</span></td><td>Bathroom</td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ Room Comments</span></td><td><span data-original>A limpeza não passou no segundo dia.</span><span data-translation hidden>Housekeeping did not come on the second day.<span class="translated rp-text-caption rp-text-secondary"><span class="rp-icon rp-icon-size-16 rp-icon-translation"></span>Translated from Portuguese</span></span></td></tr>
+                        <tr><td>Cleanliness</td><td><span class="score"><span class="score-value"><strong class="rp-text-success">4</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-high" style="width: 80%"></span></span></span></td></tr>
+                        <tr><td>Breakfast buffet</td><td>No</td></tr>
+                        <tr><td>M&amp;H Restaurant</td><td>No</td></tr>
+                        <tr><td>Check-out</td><td><span class="score"><span class="score-value"><strong class="tone-mid">3</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-mid" style="width: 60%"></span></span></span></td></tr>
+                        <tr><td>Problems</td><td>No</td></tr>
+                        <tr><td>What made you choose our hotel</td><td>Location</td></tr>
+                        <tr><td>Value</td><td><span class="score"><span class="score-value"><strong class="rp-text-success">4</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-high" style="width: 80%"></span></span></span></td></tr>
+                        <tr><td>Recommend</td><td><span class="score"><span class="score-value"><strong class="rp-text-error">6</strong> / 10</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-low" style="width: 60%"></span></span></span></td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ NPS Comments</span></td><td><span data-original>Só voltaria com uma tarifa melhor.</span><span data-translation hidden>I would only come back with a better rate.<span class="translated rp-text-caption rp-text-secondary"><span class="rp-icon rp-icon-size-16 rp-icon-translation"></span>Translated from Portuguese</span></span></td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <div class="rp-accordion rp-accordion-secondary rp-accordion-expanded">
+                  <button type="button" class="rp-accordion-summary" aria-expanded="true"><span class="rp-accordion-title rp-text-bold">Management Response <span class="rp-icon rp-icon-size-20 rp-icon-info rp-text-active" role="img" aria-label="About management responses" data-rp-tooltip="Your reply is sent to the guest by email"></span></span></button>
+                  <div class="rp-accordion-details" data-mr-body>
+                    <div class="rp-tile rp-tile-secondary">
+                      <div class="rp-tile-content">
+                        <div class="mr-block">
+                          <span class="rp-chip rp-chip-size-small rp-chip-confirmation"><span class="rp-icon rp-icon-check"></span>Sent</span>
+                          <span class="rp-text-caption rp-text-secondary">Sent to the guest by Gregor Samsa on 14 Nov 2026</span>
+                          <p class="rp-text-body2 mr-text">Dear Carolina,
+
+Thank you for sharing your feedback about your stay at Grand Marina Resort &amp; Spa. We regret that your room did not meet your expectations for the price. I have shared your comments with our team so that we can do better.
+
+We hope to welcome you back soon.
+
+Kind regards,
+Gregor Samsa
+General Manager</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="kit-row response-actions">
+                  <button type="button" class="rp-ghost-button" data-action="reply"><span class="rp-icon rp-icon-reply"></span><span>Reply</span></button>
+                  <button type="button" class="rp-ghost-button" data-action="case"><span class="rp-icon rp-icon-case"></span><span>Create case</span></button>
+                  <button type="button" class="rp-ghost-button" data-action="publish"><span class="rp-icon rp-icon-publish"></span><span>Publish</span></button>
+                  <button type="button" class="rp-icon-button" data-rp-menu="responseMenu" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for Carolina Fernandes"><span class="rp-icon rp-icon-actions"></span></button>
+                </div>
+              </div>
+            </div>
+            <div class="rp-accordion rp-accordion-show-dividers response-row" id="resp-6" data-guest="Evie Taylor" data-first="Evie" data-date="11 Nov 2026" data-overall="3" data-category="Passive" data-lang="EN" data-comments="yes" data-mr="none" data-issue="your check-in took so long">
+              <label class="response-check"><input type="checkbox" class="rp-checkbox" aria-label="Select Evie Taylor" /></label>
+              <button type="button" class="rp-accordion-summary" id="resp-6-summary" aria-expanded="false" aria-controls="resp-6-details"><span class="rp-accordion-title response-name"><span class="rp-link rp-text-body2">Evie Taylor</span></span><span class="response-cols rp-text-body2"><span class="rp-chip rp-chip-size-small rp-chip-deactivated" aria-label="English">EN</span><span>11 Nov 2026</span><span><strong class="tone-mid">3</strong> / 5</span><span class="tone-mid">Passive</span><span></span></span></button>
+              <div class="rp-accordion-details" id="resp-6-details" role="region" aria-labelledby="resp-6-summary">
+                <div class="rp-accordion rp-accordion-secondary rp-accordion-expanded">
+                  <button type="button" class="rp-accordion-summary" aria-expanded="true"><span class="rp-accordion-title rp-text-bold">Guest Details</span></button>
+                  <div class="rp-accordion-details">
+                    <div class="kit-grid" style="--kit-columns: 2">
+                      <dl class="detail-list">
+                        <dt class="rp-text-caption rp-text-secondary">Name</dt>
+                        <dd class="rp-text-body2">Evie</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Surname</dt>
+                        <dd class="rp-text-body2">Taylor</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Title</dt>
+                        <dd class="rp-text-body2">-</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Language</dt>
+                        <dd class="rp-text-body2">English (EN)</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Establishment</dt>
+                        <dd class="rp-text-body2">Grand Marina Resort &amp; Spa</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Country</dt>
+                        <dd class="rp-text-body2">United Kingdom</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Reservation ID</dt>
+                        <dd class="rp-text-body2" data-more hidden>GMR-480106</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Booking channel</dt>
+                        <dd class="rp-text-body2" data-more hidden>Hotels.com</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Adults</dt>
+                        <dd class="rp-text-body2" data-more hidden>1</dd>
+                      </dl>
+                      <dl class="detail-list">
+                        <dt class="rp-text-caption rp-text-secondary">E-mail</dt>
+                        <dd class="rp-text-body2">Evie.Taylor@example.com</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Arrival date</dt>
+                        <dd class="rp-text-body2">05 Nov 2026</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Departure date</dt>
+                        <dd class="rp-text-body2">10 Nov 2026</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Room number</dt>
+                        <dd class="rp-text-body2">210</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Room type</dt>
+                        <dd class="rp-text-body2">Single</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Nights</dt>
+                        <dd class="rp-text-body2" data-more hidden>5</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Loyalty member</dt>
+                        <dd class="rp-text-body2" data-more hidden>Yes</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Survey sent</dt>
+                        <dd class="rp-text-body2" data-more hidden>10 Nov 2026</dd>
+                      </dl>
+                    </div>
+                    <div class="more-details">
+                      <button type="button" class="rp-ghost-button rp-ghost-button-inherit rp-text-secondary" data-action="more" aria-expanded="false"><span>Show more details</span><span class="rp-icon rp-icon-down"></span></button>
+                    </div>
+                  </div>
+                </div>
+                <div class="rp-accordion rp-accordion-secondary rp-accordion-expanded">
+                  <button type="button" class="rp-accordion-summary" aria-expanded="true"><span class="rp-accordion-title rp-text-bold">Guest Response</span></button>
+                  <div class="rp-accordion-details">
+                    <table class="rp-table rp-table-compact answers-table" aria-label="Answers of Evie Taylor">
+                      <tbody>
+                        <tr><td>Overall</td><td><span class="score"><span class="score-value"><strong class="tone-mid">3</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-mid" style="width: 60%"></span></span></span></td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ Overall Comments</span></td><td data-comment>The staff were friendly, but check-in took almost an hour.</td></tr>
+                        <tr><td>Purpose</td><td>Business</td></tr>
+                        <tr><td>Reception</td><td><span class="score"><span class="score-value"><strong class="tone-mid">3</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-mid" style="width: 60%"></span></span></span></td></tr>
+                        <tr><td>Service</td><td><span class="score"><span class="score-value"><strong class="rp-text-success">5</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-high" style="width: 100%"></span></span></span></td></tr>
+                        <tr><td>Room</td><td><span class="score"><span class="score-value"><strong class="rp-text-success">5</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-high" style="width: 100%"></span></span></span></td></tr>
+                        <tr><td>Cleanliness</td><td><span class="score"><span class="score-value"><strong class="rp-text-success">5</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-high" style="width: 100%"></span></span></span></td></tr>
+                        <tr><td>Breakfast buffet</td><td>No</td></tr>
+                        <tr><td>M&amp;H Restaurant</td><td>No</td></tr>
+                        <tr><td>Check-out</td><td><span class="score"><span class="score-value"><strong class="tone-mid">3</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-mid" style="width: 60%"></span></span></span></td></tr>
+                        <tr><td>Problems</td><td>No</td></tr>
+                        <tr><td>What made you choose our hotel</td><td>Price</td></tr>
+                        <tr><td>Value</td><td><span class="score"><span class="score-value"><strong class="rp-text-success">4</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-high" style="width: 80%"></span></span></span></td></tr>
+                        <tr><td>Recommend</td><td><span class="score"><span class="score-value"><strong class="tone-mid">7</strong> / 10</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-mid" style="width: 70%"></span></span></span></td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ NPS Comments</span></td><td>It is boring</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <div class="rp-accordion rp-accordion-secondary rp-accordion-expanded">
+                  <button type="button" class="rp-accordion-summary" aria-expanded="true"><span class="rp-accordion-title rp-text-bold">Management Response <span class="rp-icon rp-icon-size-20 rp-icon-info rp-text-active" role="img" aria-label="About management responses" data-rp-tooltip="Your reply is sent to the guest by email"></span></span></button>
+                  <div class="rp-accordion-details" data-mr-body>
+                    <p class="rp-text-body2 rp-text-secondary">No response yet</p>
+                  </div>
+                </div>
+                <div class="kit-row response-actions">
+                  <button type="button" class="rp-ghost-button" data-action="reply"><span class="rp-icon rp-icon-reply"></span><span>Reply</span></button>
+                  <button type="button" class="rp-ghost-button" data-action="case"><span class="rp-icon rp-icon-case"></span><span>Create case</span></button>
+                  <button type="button" class="rp-ghost-button" data-action="publish"><span class="rp-icon rp-icon-publish"></span><span>Publish</span></button>
+                  <button type="button" class="rp-icon-button" data-rp-menu="responseMenu" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for Evie Taylor"><span class="rp-icon rp-icon-actions"></span></button>
+                </div>
+              </div>
+            </div>
+            <div class="rp-accordion rp-accordion-show-dividers response-row" id="resp-7" data-guest="Ella Robinson" data-first="Ella" data-date="11 Nov 2026" data-overall="3" data-category="Passive" data-lang="EN" data-comments="yes" data-mr="ai" data-issue="your stay did not stand out">
+              <label class="response-check"><input type="checkbox" class="rp-checkbox" aria-label="Select Ella Robinson" /></label>
+              <button type="button" class="rp-accordion-summary" id="resp-7-summary" aria-expanded="false" aria-controls="resp-7-details"><span class="rp-accordion-title response-name"><span class="rp-link rp-text-body2">Ella Robinson</span></span><span class="response-cols rp-text-body2"><span class="rp-chip rp-chip-size-small rp-chip-deactivated" aria-label="English">EN</span><span>11 Nov 2026</span><span><strong class="tone-mid">3</strong> / 5</span><span class="tone-mid">Passive</span><span></span></span></button>
+              <div class="rp-accordion-details" id="resp-7-details" role="region" aria-labelledby="resp-7-summary">
+                <div class="rp-accordion rp-accordion-secondary rp-accordion-expanded">
+                  <button type="button" class="rp-accordion-summary" aria-expanded="true"><span class="rp-accordion-title rp-text-bold">Guest Details</span></button>
+                  <div class="rp-accordion-details">
+                    <div class="kit-grid" style="--kit-columns: 2">
+                      <dl class="detail-list">
+                        <dt class="rp-text-caption rp-text-secondary">Name</dt>
+                        <dd class="rp-text-body2">Ella</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Surname</dt>
+                        <dd class="rp-text-body2">Robinson</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Title</dt>
+                        <dd class="rp-text-body2">-</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Language</dt>
+                        <dd class="rp-text-body2">English (EN)</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Establishment</dt>
+                        <dd class="rp-text-body2">Grand Marina Resort &amp; Spa</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Country</dt>
+                        <dd class="rp-text-body2">United Kingdom</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Reservation ID</dt>
+                        <dd class="rp-text-body2" data-more hidden>GMR-480107</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Booking channel</dt>
+                        <dd class="rp-text-body2" data-more hidden>Expedia</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Adults</dt>
+                        <dd class="rp-text-body2" data-more hidden>1</dd>
+                      </dl>
+                      <dl class="detail-list">
+                        <dt class="rp-text-caption rp-text-secondary">E-mail</dt>
+                        <dd class="rp-text-body2">Ella.Robinson@example.com</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Arrival date</dt>
+                        <dd class="rp-text-body2">07 Nov 2026</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Departure date</dt>
+                        <dd class="rp-text-body2">10 Nov 2026</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Room number</dt>
+                        <dd class="rp-text-body2">304</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Room type</dt>
+                        <dd class="rp-text-body2">Double</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Nights</dt>
+                        <dd class="rp-text-body2" data-more hidden>3</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Loyalty member</dt>
+                        <dd class="rp-text-body2" data-more hidden>No</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Survey sent</dt>
+                        <dd class="rp-text-body2" data-more hidden>10 Nov 2026</dd>
+                      </dl>
+                    </div>
+                    <div class="more-details">
+                      <button type="button" class="rp-ghost-button rp-ghost-button-inherit rp-text-secondary" data-action="more" aria-expanded="false"><span>Show more details</span><span class="rp-icon rp-icon-down"></span></button>
+                    </div>
+                  </div>
+                </div>
+                <div class="rp-accordion rp-accordion-secondary rp-accordion-expanded">
+                  <button type="button" class="rp-accordion-summary" aria-expanded="true"><span class="rp-accordion-title rp-text-bold">Guest Response</span></button>
+                  <div class="rp-accordion-details">
+                    <table class="rp-table rp-table-compact answers-table" aria-label="Answers of Ella Robinson">
+                      <tbody>
+                        <tr><td>Overall</td><td><span class="score"><span class="score-value"><strong class="tone-mid">3</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-mid" style="width: 60%"></span></span></span></td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ Overall Comments</span></td><td data-comment>Average stay. Nothing special for a four-star hotel.</td></tr>
+                        <tr><td>Purpose</td><td>Leisure</td></tr>
+                        <tr><td>Reception</td><td><span class="score"><span class="score-value"><strong class="rp-text-success">5</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-high" style="width: 100%"></span></span></span></td></tr>
+                        <tr><td>Service</td><td><span class="score"><span class="score-value"><strong class="rp-text-success">4</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-high" style="width: 80%"></span></span></span></td></tr>
+                        <tr><td>Room</td><td><span class="score"><span class="score-value"><strong class="rp-text-success">4</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-high" style="width: 80%"></span></span></span></td></tr>
+                        <tr><td>Cleanliness</td><td><span class="score"><span class="score-value"><strong class="rp-text-success">4</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-high" style="width: 80%"></span></span></span></td></tr>
+                        <tr><td>Breakfast buffet</td><td>Yes</td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ Breakfast</span></td><td><span class="score"><span class="score-value"><strong class="rp-text-success">4</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-high" style="width: 80%"></span></span></span></td></tr>
+                        <tr><td>M&amp;H Restaurant</td><td>No</td></tr>
+                        <tr><td>Check-out</td><td><span class="score"><span class="score-value"><strong class="tone-mid">3</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-mid" style="width: 60%"></span></span></span></td></tr>
+                        <tr><td>Problems</td><td>Yes</td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ Problem Area</span></td><td>Room key</td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ Problem details</span></td><td>The room key stopped working twice.</td></tr>
+                        <tr><td>What made you choose our hotel</td><td>Location</td></tr>
+                        <tr><td>Value</td><td><span class="score"><span class="score-value"><strong class="tone-mid">3</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-mid" style="width: 60%"></span></span></span></td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ Value Comments</span></td><td>Parking and breakfast should be included at this price.</td></tr>
+                        <tr><td>Recommend</td><td><span class="score"><span class="score-value"><strong class="tone-mid">8</strong> / 10</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-mid" style="width: 80%"></span></span></span></td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ NPS Comments</span></td><td>It is boring</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <div class="rp-accordion rp-accordion-secondary rp-accordion-expanded">
+                  <button type="button" class="rp-accordion-summary" aria-expanded="true"><span class="rp-accordion-title rp-text-bold">Management Response <span class="rp-icon rp-icon-size-20 rp-icon-info rp-text-active" role="img" aria-label="About management responses" data-rp-tooltip="Your reply is sent to the guest by email"></span></span></button>
+                  <div class="rp-accordion-details" data-mr-body>
+                    <div class="mr-block">
+                      <span class="rp-text-caption rp-text-secondary">Generated on 12 Nov 2026</span>
+                      <button type="button" class="rp-chip rp-chip-size-small rp-chip-warning rp-chip-clickable" data-action="reply"><span class="rp-icon rp-icon-ai-ready"></span>AI response ready to use</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="kit-row response-actions">
+                  <button type="button" class="rp-ghost-button" data-action="reply"><span class="rp-icon rp-icon-reply"></span><span>Reply</span></button>
+                  <button type="button" class="rp-ghost-button" data-action="case"><span class="rp-icon rp-icon-case"></span><span>Create case</span></button>
+                  <button type="button" class="rp-ghost-button" data-action="publish"><span class="rp-icon rp-icon-publish"></span><span>Publish</span></button>
+                  <button type="button" class="rp-icon-button" data-rp-menu="responseMenu" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for Ella Robinson"><span class="rp-icon rp-icon-actions"></span></button>
+                </div>
+              </div>
+            </div>
+            <div class="rp-accordion rp-accordion-show-dividers response-row" id="resp-8" data-guest="Raphael Dubois" data-first="Raphael" data-date="11 Nov 2026" data-overall="3" data-category="Detractor" data-lang="FR" data-comments="yes" data-mr="none" data-issue="your room was noisy and the air conditioning did not work well">
+              <label class="response-check"><input type="checkbox" class="rp-checkbox" aria-label="Select Raphael Dubois" /></label>
+              <button type="button" class="rp-accordion-summary" id="resp-8-summary" aria-expanded="false" aria-controls="resp-8-details"><span class="rp-accordion-title response-name"><span class="rp-link rp-text-body2">Raphael Dubois</span></span><span class="response-cols rp-text-body2"><span class="rp-chip rp-chip-size-small rp-chip-deactivated" aria-label="French">FR</span><span>11 Nov 2026</span><span><strong class="tone-mid">3</strong> / 5</span><span class="rp-text-error">Detractor</span><span></span></span></button>
+              <div class="rp-accordion-details" id="resp-8-details" role="region" aria-labelledby="resp-8-summary">
+                <div class="rp-accordion rp-accordion-secondary rp-accordion-expanded">
+                  <button type="button" class="rp-accordion-summary" aria-expanded="true"><span class="rp-accordion-title rp-text-bold">Guest Details</span></button>
+                  <div class="rp-accordion-details">
+                    <div class="kit-grid" style="--kit-columns: 2">
+                      <dl class="detail-list">
+                        <dt class="rp-text-caption rp-text-secondary">Name</dt>
+                        <dd class="rp-text-body2">Raphael</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Surname</dt>
+                        <dd class="rp-text-body2">Dubois</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Title</dt>
+                        <dd class="rp-text-body2">-</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Language</dt>
+                        <dd class="rp-text-body2">French (FR)</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Establishment</dt>
+                        <dd class="rp-text-body2">Grand Marina Resort &amp; Spa</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Country</dt>
+                        <dd class="rp-text-body2">France</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Reservation ID</dt>
+                        <dd class="rp-text-body2" data-more hidden>GMR-480108</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Booking channel</dt>
+                        <dd class="rp-text-body2" data-more hidden>Direct</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Adults</dt>
+                        <dd class="rp-text-body2" data-more hidden>1</dd>
+                      </dl>
+                      <dl class="detail-list">
+                        <dt class="rp-text-caption rp-text-secondary">E-mail</dt>
+                        <dd class="rp-text-body2">Raphael.Dubois@example.com</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Arrival date</dt>
+                        <dd class="rp-text-body2">08 Nov 2026</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Departure date</dt>
+                        <dd class="rp-text-body2">10 Nov 2026</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Room number</dt>
+                        <dd class="rp-text-body2">100</dd>
+                        <dt class="rp-text-caption rp-text-secondary">Room type</dt>
+                        <dd class="rp-text-body2">Single</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Nights</dt>
+                        <dd class="rp-text-body2" data-more hidden>2</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Loyalty member</dt>
+                        <dd class="rp-text-body2" data-more hidden>Yes</dd>
+                        <dt class="rp-text-caption rp-text-secondary" data-more hidden>Survey sent</dt>
+                        <dd class="rp-text-body2" data-more hidden>10 Nov 2026</dd>
+                      </dl>
+                    </div>
+                    <div class="more-details">
+                      <button type="button" class="rp-ghost-button rp-ghost-button-inherit rp-text-secondary" data-action="more" aria-expanded="false"><span>Show more details</span><span class="rp-icon rp-icon-down"></span></button>
+                    </div>
+                  </div>
+                </div>
+                <div class="rp-accordion rp-accordion-secondary rp-accordion-expanded">
+                  <button type="button" class="rp-accordion-summary" aria-expanded="true"><span class="rp-accordion-title rp-text-bold">Guest Response</span></button>
+                  <div class="rp-accordion-details">
+                    <table class="rp-table rp-table-compact answers-table" aria-label="Answers of Raphael Dubois">
+                      <tbody>
+                        <tr><td>Overall</td><td><span class="score"><span class="score-value"><strong class="tone-mid">3</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-mid" style="width: 60%"></span></span></span></td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ Overall Comments</span></td><td data-comment><span data-original>Chambre bruyante côté rue et la climatisation fonctionnait mal.</span><span data-translation hidden>Noisy room facing the street and the air conditioning did not work well.<span class="translated rp-text-caption rp-text-secondary"><span class="rp-icon rp-icon-size-16 rp-icon-translation"></span>Translated from French</span></span></td></tr>
+                        <tr><td>Purpose</td><td>Leisure</td></tr>
+                        <tr><td>Reception</td><td><span class="score"><span class="score-value"><strong class="rp-text-success">4</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-high" style="width: 80%"></span></span></span></td></tr>
+                        <tr><td>Service</td><td><span class="score"><span class="score-value"><strong class="tone-mid">3</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-mid" style="width: 60%"></span></span></span></td></tr>
+                        <tr><td>Room</td><td><span class="score"><span class="score-value"><strong class="rp-text-success">5</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-high" style="width: 100%"></span></span></span></td></tr>
+                        <tr><td>Cleanliness</td><td><span class="score"><span class="score-value"><strong class="tone-mid">3</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-mid" style="width: 60%"></span></span></span></td></tr>
+                        <tr><td>Breakfast buffet</td><td>Yes</td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ Breakfast</span></td><td><span class="score"><span class="score-value"><strong class="rp-text-success">4</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-high" style="width: 80%"></span></span></span></td></tr>
+                        <tr><td>M&amp;H Restaurant</td><td>No</td></tr>
+                        <tr><td>Check-out</td><td><span class="score"><span class="score-value"><strong class="rp-text-success">5</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-high" style="width: 100%"></span></span></span></td></tr>
+                        <tr><td>Problems</td><td>No</td></tr>
+                        <tr><td>What made you choose our hotel</td><td>Price</td></tr>
+                        <tr><td>Value</td><td><span class="score"><span class="score-value"><strong class="tone-mid">3</strong> / 5</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-mid" style="width: 60%"></span></span></span></td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ Value Comments</span></td><td><span data-original>Trop cher pour ce que l'on obtient.</span><span data-translation hidden>Too expensive for what you get.<span class="translated rp-text-caption rp-text-secondary"><span class="rp-icon rp-icon-size-16 rp-icon-translation"></span>Translated from French</span></span></td></tr>
+                        <tr><td>Recommend</td><td><span class="score"><span class="score-value"><strong class="rp-text-error">5</strong> / 10</span><span class="rp-volume-bar rp-volume-bar-neutral score-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-low" style="width: 50%"></span></span></span></td></tr>
+                        <tr><td><span class="rp-text-secondary sub-question">└ NPS Comments</span></td><td><span data-original>Je ne reviendrais qu'avec un meilleur tarif.</span><span data-translation hidden>I would only come back with a better rate.<span class="translated rp-text-caption rp-text-secondary"><span class="rp-icon rp-icon-size-16 rp-icon-translation"></span>Translated from French</span></span></td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <div class="rp-accordion rp-accordion-secondary rp-accordion-expanded">
+                  <button type="button" class="rp-accordion-summary" aria-expanded="true"><span class="rp-accordion-title rp-text-bold">Management Response <span class="rp-icon rp-icon-size-20 rp-icon-info rp-text-active" role="img" aria-label="About management responses" data-rp-tooltip="Your reply is sent to the guest by email"></span></span></button>
+                  <div class="rp-accordion-details" data-mr-body>
+                    <p class="rp-text-body2 rp-text-secondary">No response yet</p>
+                  </div>
+                </div>
+                <div class="kit-row response-actions">
+                  <button type="button" class="rp-ghost-button" data-action="reply"><span class="rp-icon rp-icon-reply"></span><span>Reply</span></button>
+                  <button type="button" class="rp-ghost-button" data-action="case"><span class="rp-icon rp-icon-case"></span><span>Create case</span></button>
+                  <button type="button" class="rp-ghost-button" data-action="publish"><span class="rp-icon rp-icon-publish"></span><span>Publish</span></button>
+                  <button type="button" class="rp-icon-button" data-rp-menu="responseMenu" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for Raphael Dubois"><span class="rp-icon rp-icon-actions"></span></button>
+                </div>
+              </div>
+            </div>
+              <div class="rp-placeholder" id="responsesEmpty">
+                <span class="rp-icon rp-icon-size-80 rp-icon-empty-inbox"></span>
+                <div class="rp-placeholder-content"><span class="rp-placeholder-title">No responses match these filters</span><span>Change the filters or the search, or clear them</span></div>
+                <button type="button" class="rp-default-button rp-default-button-size-small" id="clearFilters">Clear filters</button>
+              </div>
+              <div class="rp-table-pagination" id="pager" data-rp-total="1132">
+                <div class="rp-table-pagination-rows"><span>Responses per page:</span>
+                  <div class="rp-select rp-select-inline" id="perPageSelect" data-rp-placeholder="Select">
+                    <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Responses per page"><span class="rp-select-value">5</span></button>
+                    <div class="rp-menu" role="listbox">
+                      <button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">5</button>
+                      <button type="button" class="rp-menu-item" role="option" aria-selected="false">10</button>
+                      <button type="button" class="rp-menu-item" role="option" aria-selected="false">25</button>
+                    </div>
+                  </div>
+                </div>
+                <span class="rp-table-pagination-range" id="pagerRange">1-5 of 1,132</span>
+                <div class="rp-table-pagination-actions">
+                  <button type="button" class="rp-icon-button" data-rp-page="first" aria-label="First page"><span class="rp-icon rp-icon-rewind"></span></button>
+                  <button type="button" class="rp-icon-button" data-rp-page="prev" aria-label="Previous page"><span class="rp-icon rp-icon-left"></span></button>
+                  <button type="button" class="rp-icon-button" data-rp-page="next" aria-label="Next page"><span class="rp-icon rp-icon-right"></span></button>
+                  <button type="button" class="rp-icon-button" data-rp-page="last" aria-label="Last page"><span class="rp-icon rp-icon-fast-forward"></span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Page header menu -->
+  <div class="rp-menu" id="pageMenu" role="menu" aria-label="More actions" data-rp-align-right>
+    <button type="button" class="rp-menu-item" role="menuitem" data-rp-snackbar="Report scheduled"><span class="rp-icon rp-icon-report-schedule"></span> Schedule report</button>
+    <button type="button" class="rp-menu-item" role="menuitem" data-rp-snackbar="Responses sent to print"><span class="rp-icon rp-icon-print"></span> Print responses</button>
+  </div>
+
+  <!-- Display settings (List = rows collapsed, Details = every row expanded) -->
+  <div class="rp-menu rp-popover display-popover" id="displayPopover" role="dialog" aria-label="Display settings" data-rp-align-right>
+    <div class="display-row">
+      <span class="rp-text-body2" id="displayLabel">Display</span>
+      <div class="rp-select rp-select-size-small" style="width: 136px" id="displaySelect" data-rp-placeholder="Select">
+        <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="displayLabel"><span class="rp-select-value">List</span></button>
+        <div class="rp-menu" role="listbox">
+          <button type="button" class="rp-menu-item" role="option" aria-selected="false">Details</button>
+          <button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">List</button>
+        </div>
+      </div>
+    </div>
+    <hr class="rp-divider" />
+    <div class="display-row">
+      <span class="rp-text-body2" id="deletedLabel">Show deleted answers</span>
+      <button type="button" class="rp-switch rp-switch-size-small" role="switch" aria-checked="false" aria-labelledby="deletedLabel" id="deletedSwitch"></button>
+    </div>
+    <div class="display-row">
+      <span class="rp-text-body2" id="translateLabel">Translate all</span>
+      <button type="button" class="rp-switch rp-switch-size-small" role="switch" aria-checked="false" aria-labelledby="translateLabel" id="translateSwitch"></button>
+    </div>
+  </div>
+
+  <!-- Summary popovers (hover or focus a KPI) -->
+  <div class="rp-menu rp-popover kpi-popover" id="responsesPopover" role="dialog" aria-label="Total Responses">
+    <span class="rp-text-body2 rp-text-secondary">Total Responses</span>
+    <div class="kit-kpi"><span class="kit-kpi-value">1,132</span><span class="rp-text-caption rp-text-secondary">+880</span></div>
+    <div class="breakdown rp-text-body2">
+      <span class="rp-text-success">Positive</span><span>0</span><span>-</span><span class="mini-bar" aria-hidden="true"></span>
+      <span class="tone-mid">Neutral</span><span>778</span><span>68.7%</span><span class="mini-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-mid" style="width: 68.7%"></span></span>
+      <span class="rp-text-error">Negative</span><span>354</span><span>31.3%</span><span class="mini-bar" aria-hidden="true"><span class="rp-volume-bar-value fill-low" style="width: 31.3%"></span></span>
+    </div>
+  </div>
+  <div class="rp-menu rp-popover kpi-popover" id="mrPopover" role="dialog" aria-label="Management Response goal">
+    <span class="rp-text-body2 rp-text-secondary">Management Response</span>
+    <div class="kit-kpi"><span class="kit-kpi-value">10.34%</span><span class="rp-text-caption rp-text-secondary">-2.35</span></div>
+    <div class="rp-progress-bar" aria-hidden="true" style="margin-top: var(--spacing-1)"><div class="rp-progress-bar-track"><div class="rp-progress-bar-value" style="width: 10.34%"></div></div></div>
+    <div class="goal-head"><span class="rp-icon rp-icon-goal rp-text-success"></span><div class="kit-label-value"><span class="rp-text-body2">Goal 3.00%</span><span class="kit-label-value-label">by 17 Nov 2026</span></div></div>
+    <div class="goal-grid rp-text-body2">
+      <span class="rp-text-success">Positive</span><span>0%</span><span class="rp-icon rp-icon-size-20 rp-icon-goal rp-text-secondary" role="img" aria-label="Goal"></span><span>3.00%</span>
+      <span class="tone-mid">Neutral</span><span>0.90% <span class="rp-text-caption rp-text-secondary">-0.18</span></span><span class="rp-icon rp-icon-size-20 rp-icon-goal rp-text-secondary" role="img" aria-label="Goal"></span><span>-</span>
+      <span class="rp-text-error">Negative</span><span>31.16% <span class="rp-text-caption rp-text-secondary">-13.61</span></span><span class="rp-icon rp-icon-size-20 rp-icon-goal rp-text-error" role="img" aria-label="Goal not reached"></span><span>33.30%</span>
+    </div>
+    <a class="rp-link rp-text-body2" href="#" data-rp-snackbar="Opens Surveys › Management Response" data-rp-snackbar-variant="info" style="display: inline-block; margin-top: var(--spacing-1)">Go to Management Response</a>
+  </div>
+
+  <!-- Row menu -->
+  <div class="rp-menu" id="responseMenu" role="menu" aria-label="Response actions" data-rp-align-right>
+    <button type="button" class="rp-menu-item" role="menuitem" data-rp-snackbar="Response link copied"><span class="rp-icon rp-icon-copy"></span> Copy link</button>
+    <button type="button" class="rp-menu-item" role="menuitem" data-rp-snackbar="Response downloaded as PDF"><span class="rp-icon rp-icon-pdf"></span> Download PDF</button>
+    <div class="rp-menu-divider"></div>
+    <button type="button" class="rp-menu-item rp-menu-item-danger" role="menuitem" id="menuDelete" data-rp-open="deleteDialog"><span class="rp-icon rp-icon-delete"></span> Delete response</button>
+    <button type="button" class="rp-menu-item" role="menuitem" id="menuRestore" hidden><span class="rp-icon rp-icon-undo"></span> Restore response</button>
+  </div>
+
+  <!-- Delete confirmation -->
+  <div class="rp-dialog-overlay" id="deleteDialog">
+    <div class="rp-dialog rp-dialog-max-width-xs" role="dialog" aria-modal="true" aria-labelledby="deleteDialog-title">
+      <div class="rp-dialog-title">
+        <h2 class="rp-dialog-title-label" id="deleteDialog-title">Delete this response?</h2>
+        <button type="button" class="rp-icon-button" data-rp-close aria-label="Close"><span class="rp-icon rp-icon-close"></span></button>
+      </div>
+      <div class="rp-dialog-content"><p id="deleteText">The response leaves the results and the reports. You can still see it with Show deleted answers.</p></div>
+      <div class="rp-dialog-actions">
+        <button type="button" class="rp-default-button rp-default-button-size-small" data-rp-close>Cancel</button>
+        <button type="button" class="rp-main-button rp-main-button-size-small rp-main-button-danger" id="confirmDelete">Delete response</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="rp-drawer-overlay" id="filterDrawer">
+    <aside class="rp-drawer rp-drawer-anchor-right" role="dialog" aria-modal="true" aria-labelledby="filterDrawer-title">
+      <div class="rp-drawer-title">
+        <h2 class="rp-drawer-title-label" id="filterDrawer-title">Filters</h2>
+        <button type="button" class="rp-icon-button" data-rp-close aria-label="Close"><span class="rp-icon rp-icon-close"></span></button>
+      </div>
+      <div class="rp-drawer-content">
+        <div class="kit-stack">
+          <div class="rp-select rp-select-size-small rp-select-full-width" id="fOverall" data-rp-placeholder="Select">
+            <span class="rp-field-label">Overall score</span>
+            <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Overall score"><span class="rp-select-value">1-3</span></button>
+            <div class="rp-menu" role="listbox">
+              <button type="button" class="rp-menu-item" role="option" aria-selected="false">All</button>
+              <button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">1-3</button>
+              <button type="button" class="rp-menu-item" role="option" aria-selected="false">4-5</button>
+            </div>
+          </div>
+          <div class="rp-select rp-select-size-small rp-select-full-width" id="fComments" data-rp-placeholder="Select">
+            <span class="rp-field-label">Comments</span>
+            <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Comments"><span class="rp-select-value">With comments</span></button>
+            <div class="rp-menu" role="listbox">
+              <button type="button" class="rp-menu-item" role="option" aria-selected="false">All</button>
+              <button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">With comments</button>
+              <button type="button" class="rp-menu-item" role="option" aria-selected="false">Without comments</button>
+            </div>
+          </div>
+          <div class="rp-select rp-select-size-small rp-select-full-width" id="fCategory" data-rp-placeholder="Select">
+            <span class="rp-field-label">NPS category</span>
+            <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="NPS category"><span class="rp-select-value">All</span></button>
+            <div class="rp-menu" role="listbox">
+              <button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">All</button>
+              <button type="button" class="rp-menu-item" role="option" aria-selected="false">Promoter</button>
+              <button type="button" class="rp-menu-item" role="option" aria-selected="false">Passive</button>
+              <button type="button" class="rp-menu-item" role="option" aria-selected="false">Detractor</button>
+            </div>
+          </div>
+          <div class="rp-select rp-select-size-small rp-select-full-width" id="fLanguage" data-rp-placeholder="Select">
+            <span class="rp-field-label">Language</span>
+            <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Language"><span class="rp-select-value">All</span></button>
+            <div class="rp-menu" role="listbox">
+              <button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">All</button>
+              <button type="button" class="rp-menu-item" role="option" aria-selected="false">English (EN)</button>
+              <button type="button" class="rp-menu-item" role="option" aria-selected="false">Portuguese (PT)</button>
+              <button type="button" class="rp-menu-item" role="option" aria-selected="false">French (FR)</button>
+              <button type="button" class="rp-menu-item" role="option" aria-selected="false">Spanish (ES)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="rp-drawer-footer">
+        <button type="button" class="rp-default-button rp-default-button-size-small" id="filtersReset">Clear filters</button>
+        <button type="button" class="rp-main-button rp-main-button-size-small" id="filtersApply">Apply filters</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Reply to the guest -->
+  <div class="rp-drawer-overlay" id="replyDrawer">
+    <aside class="rp-drawer rp-drawer-anchor-right rp-drawer-width-medium" role="dialog" aria-modal="true" aria-labelledby="replyDrawer-title">
+      <div class="rp-drawer-title">
+        <h2 class="rp-drawer-title-label" id="replyDrawer-title">Management Response</h2>
+        <button type="button" class="rp-icon-button" data-rp-close aria-label="Close"><span class="rp-icon rp-icon-close"></span></button>
+      </div>
+      <div class="rp-drawer-content" data-rp-form>
+        <div class="kit-stack">
+          <div class="kit-row" style="justify-content: space-between">
+            <div class="kit-label-value"><span class="kit-label-value-label">Guest</span><strong id="replyGuest">Ava Wilson</strong></div>
+            <div class="kit-label-value"><span class="kit-label-value-label">Overall</span><span id="replyScore">2 / 5</span></div>
+            <div class="kit-label-value"><span class="kit-label-value-label">Submitted</span><span id="replyDate">15 Nov 2026</span></div>
+          </div>
+          <p class="rp-text-body1" id="replyComment"></p>
+          <hr class="rp-divider" />
+          <div class="rp-text-area rp-text-area-full-width" data-rp-max="1500" id="replyArea">
+            <label class="rp-field-label rp-field-label-required" for="replyText">Your reply</label>
+            <div class="rp-field-box"><textarea class="rp-field-input" id="replyText" rows="9" placeholder="Write a reply"></textarea></div>
+            <span class="rp-field-helper rp-text-area-counter"><span>Sent to the guest by email with your signature</span><span class="rp-text-area-count">0/1500</span></span>
+          </div>
+          <button type="button" class="rp-ghost-button" id="replyGenerate" style="align-self: flex-start"><span class="rp-icon rp-icon-ai"></span><span>Generate AI response</span></button>
+        </div>
+      </div>
+      <div class="rp-drawer-footer">
+        <button type="button" class="rp-default-button rp-default-button-size-small" data-rp-close>Cancel</button>
+        <button type="button" class="rp-main-button rp-main-button-size-small" id="replySend">Send reply</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Blocks the page script adds: Management Response after Bulk generate or Send reply, the Deleted chip -->
+  <template id="mrAiTemplate">
+    <div class="mr-block"><span class="rp-text-caption rp-text-secondary">Generated on 18 Nov 2026</span><button type="button" class="rp-chip rp-chip-size-small rp-chip-warning rp-chip-clickable" data-action="reply"><span class="rp-icon rp-icon-ai-ready"></span>AI response ready to use</button></div>
+  </template>
+  <template id="mrSentTemplate">
+    <div class="rp-tile rp-tile-secondary"><div class="rp-tile-content"><div class="mr-block"><span class="rp-chip rp-chip-size-small rp-chip-confirmation"><span class="rp-icon rp-icon-check"></span>Sent</span><span class="rp-text-caption rp-text-secondary">Sent to the guest by Gregor Samsa on 18 Nov 2026</span><p class="rp-text-body2 mr-text"></p></div></div></div>
+  </template>
+  <template id="deletedChipTemplate"><span class="rp-chip rp-chip-size-small rp-chip-error" data-deleted-chip>Deleted</span></template>
+
+  <script src="../foundation/shared.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    /* Page logic. The responses are in the markup above; this script filters and pages them, lifts an expanded row out of
+       the list tile into its own card (MUI Accordion), and runs the display settings, bulk AI responses, the reply drawer
+       and the row menu. The saved view has 1,132 responses (data-rp-total on the pager): the page holds the newest 8. */
+    function $(s, root) { return (root || document).querySelector(s); }
+    function $$(s, root) { return [].slice.call((root || document).querySelectorAll(s)); }
+    var box = $('#responses'), pager = $('#pager'), empty = $('#responsesEmpty');
+    var rows = $$('.response-row', box);
+    var TOTAL = parseInt(pager.getAttribute('data-rp-total'), 10);
+    var VIEWS = {
+      '1-3 overall regression': { overall: '1-3', comments: 'With comments', category: 'All', language: 'All' },
+      'All responses': { overall: 'All', comments: 'All', category: 'All', language: 'All' },
+      'Detractors': { overall: 'All', comments: 'All', category: 'Detractor', language: 'All' }
+    };
+    var SAVED = VIEWS['1-3 overall regression'], KEYS = ['overall', 'comments', 'category', 'language'];
+    var state = { filters: Object.assign({}, SAVED), search: '', page: 0, perPage: 5, showDeleted: false, bulk: false, menuRow: null, replyRow: null };
+    var deletedAtLoad = rows.filter(isDeleted).length;
+
+    function isDeleted(r) { return r.hasAttribute('data-deleted'); }
+    function guest(r) { return r.getAttribute('data-guest'); }
+    function rowOf(el) { return el.closest('.response-row'); }
+    function checkbox(r) { return $('.response-check .rp-checkbox', r); }
+    function num(n) { return n.toLocaleString('en-US'); }
+    function selectValue(id) { return window.rpSelectValues(document.getElementById(id))[0]; }
+    function setSelect(id, value) {
+      var sel = document.getElementById(id);
+      $$('.rp-menu-item', sel).forEach(function (i) {
+        var on = i.textContent.trim() === value;
+        i.classList.toggle('rp-menu-item-selected', on); i.setAttribute('aria-selected', on);
+        if (on) $('.rp-select-value', sel).textContent = value;
+      });
+    }
+    function setOpen(r, open) { r.classList.toggle('rp-accordion-expanded', open); $(':scope > .rp-accordion-summary', r).setAttribute('aria-expanded', open); }
+
+    function matches(r) {
+      var f = state.filters, d = r.dataset, q = state.search.trim().toLowerCase();
+      if (isDeleted(r) && !state.showDeleted) return false;
+      if (f.overall === '1-3' && +d.overall > 3) return false;
+      if (f.overall === '4-5' && +d.overall < 4) return false;
+      if (f.comments === 'With comments' && d.comments !== 'yes') return false;
+      if (f.comments === 'Without comments' && d.comments === 'yes') return false;
+      if (f.category !== 'All' && d.category !== f.category) return false;
+      if (f.language !== 'All' && f.language.indexOf('(' + d.lang + ')') < 0) return false;
+      return !q || d.guest.toLowerCase().indexOf(q) > -1;
+    }
+
+    /* Collapsed rows share a tile, an expanded row is its own card. Rows keep their order and the tiles of the markup
+       are reused, so with every row collapsed the page stays exactly as written. */
+    function regroup() {
+      var focus = box.contains(document.activeElement) ? document.activeElement : null;
+      var spare = $$(':scope > .rp-tile', box), frag = document.createDocumentFragment(), tile = null, waiting = [];
+      function newTile() {
+        tile = spare.shift() || document.createElement('div');
+        tile.className = 'rp-tile'; frag.appendChild(tile);
+        waiting.forEach(function (w) { tile.appendChild(w); }); waiting = [];
+      }
+      rows.forEach(function (r) {
+        var open = r.classList.contains('rp-accordion-expanded');
+        r.classList.toggle('rp-accordion-show-dividers', !open);
+        if (r.hidden) { if (tile) tile.appendChild(r); else waiting.push(r); }
+        else if (open) { frag.appendChild(r); tile = null; }
+        else { if (!tile) newTile(); tile.appendChild(r); }
+      });
+      if (!tile) newTile();
+      waiting.forEach(function (w) { tile.appendChild(w); });
+      tile.appendChild(empty); tile.appendChild(pager);
+      box.replaceChildren(frag);
+      if (focus && document.activeElement !== focus) focus.focus({ preventScroll: true });
+    }
+
+    function render() {
+      var list = rows.filter(matches), size = state.perPage, pages = Math.max(1, Math.ceil(list.length / size));
+      state.page = Math.min(state.page, pages - 1);
+      var from = state.page * size, deleted = rows.filter(isDeleted).length;
+      rows.forEach(function (r) { r.hidden = true; });
+      list.forEach(function (r, i) { r.hidden = i < from || i >= from + size; });
+      var saved = KEYS.every(function (k) { return state.filters[k] === SAVED[k]; }) && !state.search.trim();
+      var total = saved ? TOTAL - (deleted - deletedAtLoad) + (state.showDeleted ? deleted : 0) : list.length;
+      $('#pagerRange').textContent = list.length ? (from + 1) + '-' + Math.min(from + size, list.length) + ' of ' + num(Math.max(total, list.length)) : '0 of 0';
+      $$('[data-rp-page]', pager).forEach(function (b) {
+        var k = b.getAttribute('data-rp-page');
+        b.disabled = k === 'first' || k === 'prev' ? state.page === 0 : state.page >= pages - 1;
+      });
+      empty.classList.toggle('rp-placeholder-show', !list.length);
+      renderFilterBadge();
+      renderBulk();
+      regroup();
+    }
+    function renderFilterBadge() {
+      var n = KEYS.filter(function (k) { return state.filters[k] !== 'All'; }).length, c = $('#filterCount');
+      c.textContent = n; c.hidden = !n;
+      $('#filterButton').setAttribute('aria-label', n ? 'Filters, ' + n + ' applied' : 'Filters');
+    }
+    function pageRows() { return rows.filter(function (r) { return !r.hidden && !isDeleted(r); }); }
+    function renderBulk() {
+      var n = rows.filter(function (r) { return checkbox(r).checked; }).length, sel = pageRows(), b = $('#bulkButton');
+      $('#bulkAlert').hidden = !state.bulk;
+      b.disabled = state.bulk; b.classList.toggle('rp-ghost-button-disabled', state.bulk);
+      $('#bulkCount').textContent = n + (n === 1 ? ' response' : ' responses') + ' selected to generate AI responses';
+      $('#bulkGenerate').disabled = !n;
+      var all = sel.length && sel.every(function (r) { return checkbox(r).checked; });
+      $('#bulkSelectAll span:last-child').textContent = all ? 'Clear selection' : 'Select all';
+      box.classList.toggle('responses-bulk', state.bulk);
+    }
+    function clearSelection() { rows.forEach(function (r) { checkbox(r).checked = false; }); }
+    function applyFilters(f) { state.filters = Object.assign({}, f); state.page = 0; render(); }
+    function scrollToList() { var y = box.getBoundingClientRect().top + window.scrollY - 80; if (window.scrollY > y) window.scrollTo({ top: y }); }
+
+    /* Management Response: the blocks come from the templates at the end of the page */
+    function setMr(r, kind, text) {
+      var body = $('[data-mr-body]', r);
+      body.replaceChildren($(kind === 'sent' ? '#mrSentTemplate' : '#mrAiTemplate').content.cloneNode(true));
+      if (text != null) $('.mr-text', body).textContent = text;
+      r.setAttribute('data-mr', kind);
+    }
+    var replyText = $('#replyText');
+    function setReply(v) { replyText.value = v; replyText.dispatchEvent(new Event('input', { bubbles: true })); }
+    function aiText(r) {
+      return 'Dear ' + r.getAttribute('data-first') + ',\n\nThank you for sharing your feedback about your stay at Grand Marina Resort & Spa. We regret that ' +
+        r.getAttribute('data-issue') + '. I have shared your comments with our team so that we can do better.\n\nWe hope to welcome you back soon.\n\nKind regards,\nGregor Samsa\nGeneral Manager';
+    }
+    function openReply(r, opener) {
+      var comment = $('[data-comment]', r), p = $('#replyComment'), mr = r.getAttribute('data-mr');
+      state.replyRow = r;
+      $('#replyGuest').textContent = guest(r);
+      $('#replyScore').textContent = r.getAttribute('data-overall') + ' / 5';
+      $('#replyDate').textContent = r.getAttribute('data-date');
+      if (comment) p.innerHTML = comment.innerHTML; else p.textContent = 'The guest left no comments';
+      p.classList.toggle('rp-text-secondary', !comment);
+      setReply(mr === 'ai' ? aiText(r) : mr === 'sent' ? $('.mr-text', r).textContent : '');
+      window.rpOpen('replyDrawer', opener);
+    }
+
+    /* Registered after shared.js: an accordion is already toggled when this runs */
+    document.addEventListener('click', function (e) {
+      var t = e.target, el, r;
+      if (t.closest('#dl-tweak-host')) return;
+      if (t.closest('.response-row > .rp-accordion-summary')) { regroup(); return; }
+      if ((el = t.closest('[data-rp-menu="responseMenu"]'))) {
+        r = state.menuRow = rowOf(el);
+        $('#menuDelete').hidden = isDeleted(r); $('#menuRestore').hidden = !isDeleted(r);
+        return;
+      }
+      if ((el = t.closest('.response-row [data-action]'))) {
+        var action = el.getAttribute('data-action'); r = rowOf(el);
+        if (action === 'reply') openReply(r, el);
+        else if (action === 'case') window.rpSnackbar('Case created for ' + guest(r) + ' and assigned to Grete Samsa');
+        else if (action === 'publish') window.rpSnackbar('Response of ' + guest(r) + ' published');
+        else if (action === 'more') {
+          var more = el.getAttribute('aria-expanded') !== 'true', icon = el.lastElementChild;
+          $$('[data-more]', r).forEach(function (x) { x.hidden = !more; });
+          el.setAttribute('aria-expanded', more);
+          el.firstElementChild.textContent = more ? 'Show fewer details' : 'Show more details';
+          icon.classList.toggle('rp-icon-up', more); icon.classList.toggle('rp-icon-down', !more);
+        }
+        return;
+      }
+      if (t.closest('#clearFilters')) {
+        state.filters = Object.assign({}, VIEWS['All responses']); state.page = 0; setSelect('viewSelect', 'All responses');
+        var s = $('#searchField input'); s.value = ''; s.dispatchEvent(new Event('input', { bubbles: true }));
+        return;
+      }
+      if (t.closest('#menuRestore')) {
+        r = state.menuRow; r.removeAttribute('data-deleted');
+        var chip = $('[data-deleted-chip]', r); if (chip) chip.remove();
+        checkbox(r).disabled = false;
+        render(); window.rpSnackbar('Response restored'); return;
+      }
+      if (t.closest('#confirmDelete')) {
+        r = state.menuRow; r.setAttribute('data-deleted', '');
+        $('.response-name', r).appendChild($('#deletedChipTemplate').content.cloneNode(true));
+        var c = checkbox(r); c.checked = false; c.disabled = true;
+        window.rpClose('deleteDialog'); render(); window.rpSnackbar('Response deleted'); return;
+      }
+      if (t.closest('#bulkButton')) { state.bulk = true; clearSelection(); renderBulk(); $('#bulkSelectAll').focus(); return; }
+      if (t.closest('#bulkClose')) { state.bulk = false; clearSelection(); renderBulk(); $('#bulkButton').focus(); return; }
+      if (t.closest('#bulkSelectAll')) {
+        var page = pageRows(), all = page.every(function (x) { return checkbox(x).checked; });
+        clearSelection(); if (!all) page.forEach(function (x) { checkbox(x).checked = true; });
+        renderBulk(); return;
+      }
+      if (t.closest('#bulkGenerate')) {
+        var picked = rows.filter(function (x) { return checkbox(x).checked; });
+        picked.forEach(function (x) { if (x.getAttribute('data-mr') !== 'sent') setMr(x, 'ai'); });
+        state.bulk = false; clearSelection(); renderBulk();
+        window.rpSnackbar(picked.length + (picked.length === 1 ? ' AI response generated' : ' AI responses generated'));
+        $('#bulkButton').focus(); return;
+      }
+      if ((el = t.closest('#pager [data-rp-page]'))) {
+        var k = el.getAttribute('data-rp-page'), last = Math.max(0, Math.ceil(rows.filter(matches).length / state.perPage) - 1);
+        state.page = k === 'first' ? 0 : k === 'last' ? last : k === 'prev' ? Math.max(0, state.page - 1) : Math.min(last, state.page + 1);
+        render(); scrollToList(); return;
+      }
+      if (t.closest('#searchToggle')) {
+        $('#searchToggle').hidden = true;
+        var field = $('#searchField'); field.hidden = false; $('input', field).focus();
+        return;
+      }
+      if (t.closest('[data-rp-open="filterDrawer"]')) {
+        setSelect('fOverall', state.filters.overall); setSelect('fComments', state.filters.comments);
+        setSelect('fCategory', state.filters.category); setSelect('fLanguage', state.filters.language);
+        return;
+      }
+      if (t.closest('#filtersReset')) { ['fOverall', 'fComments', 'fCategory', 'fLanguage'].forEach(function (id) { setSelect(id, 'All'); }); return; }
+      if (t.closest('#filtersApply')) {
+        applyFilters({ overall: selectValue('fOverall'), comments: selectValue('fComments'), category: selectValue('fCategory'), language: selectValue('fLanguage') });
+        window.rpClose('filterDrawer'); return;
+      }
+      if (t.closest('#replyGenerate')) { setReply(aiText(state.replyRow)); window.rpSnackbar('AI response generated'); return; }
+      if ((el = t.closest('#replySend'))) {
+        if (!window.rpValidate(el)) return;
+        r = state.replyRow; setMr(r, 'sent', replyText.value);
+        window.rpClose('replyDrawer'); window.rpSnackbar('Reply sent to ' + guest(r), 'confirmation');
+      }
+    });
+
+    document.addEventListener('change', function (e) {
+      var t = e.target;
+      if (t.id === 'displaySelect') { var details = selectValue('displaySelect') === 'Details'; rows.forEach(function (r) { setOpen(r, details); }); regroup(); }
+      else if (t.id === 'deletedSwitch') { state.showDeleted = t.getAttribute('aria-checked') === 'true'; render(); }
+      else if (t.id === 'translateSwitch') {
+        var on = t.getAttribute('aria-checked') === 'true';
+        $$('[data-original]').forEach(function (x) { x.hidden = on; });
+        $$('[data-translation]').forEach(function (x) { x.hidden = !on; });
+      }
+      else if (t.id === 'perPageSelect') { state.perPage = parseInt(selectValue('perPageSelect'), 10); state.page = 0; render(); }
+      else if (t.id === 'viewSelect') applyFilters(VIEWS[selectValue('viewSelect')]);
+      else if (t.id === 'surveySelect') { var s = selectValue('surveySelect'); $('#surveyTitle').textContent = s; $('#surveyName').textContent = s; }
+      else if (t.matches('.response-check .rp-checkbox')) renderBulk();
+    });
+    $('#searchField input').addEventListener('input', function (e) { state.search = e.target.value; state.page = 0; render(); });
+
+    /* Summary popovers open on hover and on focus + Enter, like the product tooltips */
+    $$('.kit-kpi[data-rp-menu]').forEach(function (trig) {
+      var pop = document.getElementById(trig.getAttribute('data-rp-menu')), timer;
+      function open() { clearTimeout(timer); if (!pop.classList.contains('open')) trig.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 })); }
+      function later() { clearTimeout(timer); timer = setTimeout(function () { if (pop.classList.contains('open') && pop._trigger === trig) { pop.classList.remove('open'); trig.setAttribute('aria-expanded', 'false'); } }, 150); }
+      trig.addEventListener('mouseenter', open); trig.addEventListener('mouseleave', later);
+      pop.addEventListener('mouseenter', function () { clearTimeout(timer); }); pop.addEventListener('mouseleave', later);
+      trig.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); trig.click(); } });
+    });
+
+    render();
+  })();
+  </script>
+</body>
+</html>

@@ -94,6 +94,15 @@ One per page, fixed at the bottom right. icon = the .rp-icon; children = the men
 | `rp-field-box` | the outlined input box |
 | `rp-field-input` | the input (value, placeholder, type) |
 | `rp-field-helper` | helperText |
+| `rp-field-adornment` | InputAdornment (startAdornment / endAdornment): a unit or a symbol inside the box (#, px, %) |
+
+**`rp-color-field`** = `ColorField` · `(check the code: no colour field found in @reviewpro/ui-components; Figma has no component; the Survey Design Builder draws a text field with # and a swatch)` · Figma: —
+
+| Class | Code |
+|---|---|
+| `rp-color-field-swatch` | the colour square at the end of the box; holds an input type="color" that opens the browser's colour picker |
+
+On a small rp-text-field: the # adornment, the hex input (six characters, no #) and the swatch. shared.js keeps the swatch and the text in step, shows the error for a value that is not a hex colour (data-rp-error-text), and fires input and change on the text input. JS: rpColorFieldSet(field, hex).
 
 **`rp-select`** = `Select` · `@reviewpro/ui-components/Select` · Figma: NewField · Select · no class = `size="medium"`
 
@@ -182,14 +191,15 @@ Native <input type="checkbox">: checked = checked, indeterminate = partial.
 
 Start and end values go either side of the input; data-rp-slider-value on the end value shows the current value ({v}).
 
-**`rp-uploader`** = `Uploader` · `@reviewpro/ui-components/Uploader (check the code: Figma Uploader)` · Figma: Uploader (2148:38845)
+**`rp-uploader`** = `Uploader` · `@reviewpro/ui-components/Uploader (check the code: Figma Uploader)` · Figma: Uploader (2148:38845, Variants=Image 2148:34231) · Uploaded Images (2007:64038)
 
 | Class | Code |
 |---|---|
 | `rp-uploader-error` | error (helper text below) |
 | `rp-uploader-disabled` | disabled |
 | `rp-uploader-dragover` | state while a file is dragged over (shared.js) |
-| `rp-uploader-zone` | dashed drop zone (holds the hidden <input type="file">) |
+| `rp-uploader-variant-image` | variant="image": the page shows the chosen images as thumbnails (shared.js fires rp-upload) |
+| `rp-uploader-zone` | dashed drop zone (holds the hidden <input type="file">): only its Upload button opens the file picker, a drop anywhere on it is taken |
 | `rp-uploader-text` | hint + help |
 | `rp-uploader-hint` | Or drag and drop… |
 | `rp-uploader-help` | file types and size |
@@ -197,8 +207,52 @@ Start and end values go either side of the input; data-rp-slider-value on the en
 | `rp-uploader-file` | one file row |
 | `rp-uploader-file-name` | name |
 | `rp-uploader-file-size` | size |
+| `rp-uploader-images` | the images shown in the zone (16px apart); hides the empty-state content and the input |
+| `rp-uploader-thumbnail` | one image (Uploaded Images, Variants=Uploaded) |
+| `rp-uploader-thumbnail-full-width` | Variants=Uploaded full width: one image at its own ratio, no file information |
+| `rp-uploader-thumbnail-empty` | Variants=Empty: the slot that adds another image |
+| `rp-uploader-thumbnail-error` | State=Error: the image that failed, with Retry |
+| `rp-uploader-thumbnail-preview` | the 4px preview (an <img>, or the empty / error content) |
+| `rp-uploader-thumbnail-actions` | hover actions over the preview (white icon buttons on rgba(25,28,29,.4)) |
+| `rp-uploader-thumbnail-info` | file name + size |
+| `rp-uploader-thumbnail-name` | name and extension (two spans: the name is cut, the extension stays) |
+| `rp-uploader-thumbnail-size` | size, or the error message |
 
-The Upload file action is an rp-ghost-button rp-ghost-button-size-medium with rp-icon-upload.
+The Upload file action is an rp-ghost-button rp-ghost-button-size-medium with rp-icon-upload. Optional checks on the input: accept, data-rp-max-size (MB), data-rp-error-type, data-rp-error-size. data-rp-uploader-browse on a button opens the file picker; data-rp-uploader-remove removes its file or thumbnail (fires rp-uploader-remove).
+
+**`rp-image-editor`** = `ImageEditor` · `@reviewpro/ui-components/ImageEditor (check the code: Figma Image editor)` · Figma: Image editor (3229:7277)
+
+| Class | Code |
+|---|---|
+| `rp-image-editor-controls` | Zoom and Rotation sliders (rp-slider) + the actions |
+| `rp-image-editor-actions` | rotate, flip horizontally, flip vertically (rp-icon-button) |
+| `rp-image-editor-canvas` | the 320px crop area (drag or arrow keys move the image) |
+| `rp-image-editor-image` | the <img> being edited |
+| `rp-image-editor-frame` | the crop frame with the 3x3 grid (--rp-image-editor-ratio, default 4 / 5) |
+
+Goes in an rp-dialog. data-rp-image-editor="zoom | rotation" on the slider inputs, "rotate | flip-horizontal | flip-vertical" on the buttons. JS: rpImageEditorLoad(editor, src, state), rpImageEditorState(editor), rpImageEditorCrop(editor, width).
+
+**`rp-transfer-list`** = `TransferList` · `(check the code: no transfer list found in @reviewpro/ui-components; Figma has no component)` · Figma: —
+
+| Class | Code |
+|---|---|
+| `rp-transfer-list-panel` | one list: Available (data-rp-transfer-side="available") or Selected ("selected"); white, 1px neutral-10, radius 8 |
+| `rp-transfer-list-header` | the title row of a panel |
+| `rp-transfer-list-title` | the panel title (14/22 semibold) |
+| `rp-transfer-list-count` | "(n)" after the title: the items of the panel (shared.js) |
+| `rp-transfer-list-toolbar` | search (takes the free width, at least 160px; the row wraps under it) and filter selects (140px; the name shows inside until a value is chosen) |
+| `rp-transfer-list-select-all` | the grey Select all row with the checked count |
+| `rp-transfer-list-checked` | "{n} selected" (data-rp-label) |
+| `rp-transfer-list-items` | the list: 5 rows high, then it scrolls |
+| `rp-transfer-list-item` | a row: a checkbox with its label, then an optional chip |
+| `rp-transfer-list-label` | the item's text |
+| `rp-transfer-list-empty` | the message of an empty panel (data-rp-transfer-empty) or of a search without matches (data-rp-transfer-no-match) |
+| `rp-transfer-list-action` | the move button at the bottom (Add or Remove, full width); data-rp-transfer-tip = the tooltip while it is off |
+| `rp-transfer-list-item-positive` | a positive topic: grey row, green-60 semibold label |
+| `rp-transfer-list-item-negative` | a negative topic: grey row, red-60 semibold label |
+| `rp-transfer-list-item-checked` | a checked row (shared.js): green-10 for a positive topic, red-10 for a negative one, no change for other items |
+
+Two-list selection. Panels: data-rp-transfer-side. Select all: data-rp-transfer-all. Filters: .rp-select[data-rp-transfer-filter="key"] keeps items whose data-key is the value (data-rp-filter-all = no filter). Move: button[data-rp-transfer-move]. Status: data-rp-label-added / -added-one / -removed / -removed-one on the component. Event: rp-transfer-change (detail: selected, moved, to). JS: rpTransferSelected(el), rpTransferSync(el).
 
 ## Status
 
@@ -369,6 +423,7 @@ label = the text after the icon. On a dashboard it sits first in rp-content and 
 | `rp-table-head-search-field` | inline header searcher (rp-search shown in the header): the label on the first line, the query on the second, no outline, the X clears and closes (Tables doc) |
 | `rp-table-resize-handle` | resize handle on the header right edge (added by shared.js) (Tables doc) |
 | `rp-table-cell-pinned` | pinned column (sticky left, tile fill, right divider) (Tables doc) |
+| `rp-table-cell-primary` | primary column: takes all the free width, the others fit their content (Tables doc) |
 | `rp-table-cell-control` | leading control cell: switch, radio, drag handle (Tables doc) |
 | `rp-table-drag` | drag handle icon button (reorder rows) (Tables doc) |
 | `rp-table-row-clickable` | interactive row: hover, pressed and focus states, Enter activates. Only for expand rows: a row that opens a page or a drawer opens through its name (rp-link) (Tables doc) |
@@ -403,7 +458,7 @@ label = the text after the icon. On a dashboard it sits first in rp-content and 
 | `rp-table-head-search-applied` | inline header searcher with a query (Tables doc) |
 | `rp-table-cell-pinned-last` | last pinned column (draws the right divider) (Tables doc) |
 | `rp-table-resizing` | a column is being resized |
-| `rp-table-row-dragging` | row being dragged (faded in its place) |
+| `rp-table-row-dragging` | row being dragged (outlined in its place, rp-sortable.md) |
 | `rp-table-row-drop-before` | drop line above the row |
 | `rp-table-row-drop-after` | drop line below the row |
 | `rp-table-assignee-empty` | unassigned: dashed avatar (Tables doc) |
@@ -478,6 +533,8 @@ A row of stages; the last event has no line.
 | `rp-tile-tabs` | TileTabs |
 | `rp-tile-expanded` | TileExpand isExpanded |
 
+Editable tile (same-page editing): data-rp-tile-editable on the tile, data-rp-tile-edit (pencil), data-rp-tile-view / data-rp-tile-form (the parts that read / edit), data-rp-tile-cancel, data-rp-tile-save, data-rp-tile-close (optional X). Events: rp-tile-edit-open, rp-tile-save (cancelable), rp-tile-cancel. JS: rpTileEdit(tile, on).
+
 **`rp-accordion`** = `Accordion` · `@reviewpro/ui-components/Accordion` · Figma: Accordion · no class = `variant="default"`
 
 | Class | Code |
@@ -510,6 +567,23 @@ Dashboards and list pages built on PageHeader (e.g. the Reviews Dashboard). The 
 | `rp-divider-primary` | Figma Colour=Primary |
 | `rp-divider-secondary` | Figma Colour=Secondary |
 | `rp-divider-active` | Figma Colour=Active |
+
+**`rp-sortable`** = `Sortable` · `(check the code: the product uses a drag-and-drop library on each screen; Figma has no component)` · Figma: —
+
+| Class | Code |
+|---|---|
+| `rp-sortable-ghost` | the copy that follows the pointer while dragging (added by shared.js) |
+| `rp-sortable-ghost-chip` | the ghost of a palette entry: icon + label |
+| `rp-sortable-ghost-row` | the ghost of a table row: its name cell |
+| `rp-sortable-dwell` | the circle that grows in the ghost during the wait of a dashboard drop |
+| `rp-sortable-placeholder` | the slot where the item will land (the item's height) |
+| `rp-sortable-placeholder-add` | the slot of a palette entry: dashed, with the drop label |
+| `rp-sortable-placeholder-target` | the slot of a dashboard drop after the wait: dashed green-main |
+| `rp-sortable-active` | on <html> while dragging (grabbing cursor, no text selection) |
+| `rp-sortable-source` | the item being moved, hidden while its ghost moves |
+| `rp-sortable-ghost-armed` | the wait is over: the drop is possible (green-main outline, as the slot) |
+
+Lists: data-rp-sortable="group", data-rp-sortable-accept, data-rp-sortable-dwell, data-rp-sortable-label. Items: data-rp-drag-kind, data-rp-drag-label, data-rp-sortable-into (an item that holds a list: the pointer over it drops into that list). Handles: data-rp-drag-handle (rp-table-drag in tables). Palette: data-rp-drag-source + data-rp-drop-label. Menu items: data-rp-sortable-move="up | down" (Move up / Move down from a kebab in the item). Events: rp-reorder, rp-sortable-add, rp-sortable-over (the drop area changed: restyle the ghost). JS: rpSortableAnnounce(text).
 
 ## Navigation
 
@@ -562,7 +636,7 @@ Dashboards and list pages built on PageHeader (e.g. the Reviews Dashboard). The 
 | `rp-menu-item-selected` | MenuItem selected |
 | `rp-menu-item-disabled` | MenuItem disabled |
 | `rp-menu-item-danger` | destructive item (red) |
-| `rp-menu-fixed` | positioned at its trigger (runtime) |
+| `rp-menu-fixed` | positioned fixed at its trigger, on top of every layer (runtime: every open menu) |
 | `rp-menu-item-focused` | keyboard focus (runtime) |
 
 **`rp-popover`** = `Popover` · `@reviewpro/ui-components/Popover` · Figma: Popover
@@ -604,6 +678,7 @@ Dashboards and list pages built on PageHeader (e.g. the Reviews Dashboard). The 
 | `rp-drawer-width-full-width` | width="fullWidth" |
 | `rp-drawer-secondary` | variant="secondary" |
 | `rp-drawer-overlay-hide-backdrop` | hideBackdrop |
+| `rp-drawer-overlay-persistent` | persistent (to confirm in @reviewpro/ui-components): next to the page, below the top bar, no backdrop, not modal; the page moves aside |
 
 ## App shell
 
@@ -764,6 +839,48 @@ rp-icon-{name} classes and rp-icon-size-* live in rp-icons.css (generated).
 | `kit-legend` | chart legend |
 | `kit-legend-item` | legend entry |
 | `kit-legend-mark` | legend color mark |
+| `kit-chart-tooltip` | Chart tooltip at the pointer (Highcharts tooltip), built by shared.js from data-kit-tip. Kit name, React name not checked (components/kit-charts.md) |
+| `kit-chart-tooltip-title` | the date or name at the top of the chart tooltip |
+| `kit-chart-tooltip-row` | one line of the chart tooltip: the mark of the series and its value |
+| `kit-chart-tooltip-total` | a bold total line in the chart tooltip (172 mentions) |
+| `kit-chart-tooltip-sub` | an indented line under a bold line of the chart tooltip (a breakdown: Mobile, Desktop) |
+| `kit-chart-tooltip-dark` | variant: the look of the Tooltip (data-kit-tip-variant="dark"), for charts that are not Highcharts (the conversion funnel) |
+| `kit-chart-tooltip-table` | a small table in the chart tooltip (the quadrant: period, CQI™, the index) |
+| `kit-chart-tooltip-current` | the row of the hovered point in kit-chart-tooltip-table (bold) |
+| `kit-chart-hit` | transparent SVG shape over a point or a period that carries data-kit-tip |
+| `kit-chart-marker` | SVG marker of a point (halo and symbol), hidden until its data-kit-x is hovered |
+| `kit-chart-marker-on` | state: the markers of the hovered point (shared.js) |
+| `kit-chart-hover` | state: the hovered chart part (shared.js) |
+| `kit-series-hidden` | state: a chart part whose series is switched off (shared.js) |
+| `kit-series-faded` | state: the other series while a legend item is hovered (shared.js) |
+| `kit-series-checkbox` | Checkbox in the colour of its series (style="--kit-series: …") that shows or hides it, in a table or under a chart. Kit name, React name not checked (components/kit-charts.md) |
+| `kit-legend-center` | legend centred under its chart |
+| `kit-legend-columns` | legend in two columns, centred (charts with many series) |
+| `kit-legend-mark-line` | legend mark of a line series |
+| `kit-legend-mark-dashed` | legend mark of a dashed series (a goal) |
+| `kit-legend-mark-dotted` | legend mark of a dotted series (the previous period) |
+| `kit-legend-mark-dot` | legend mark as a dot (columns, pies, the filter summary) |
+| `kit-legend-mark-area` | legend mark of an area series |
+| `kit-kpi-trigger` | a KPI that opens a popover on hover (data-rp-hover): grey while hovered, focused or open. Kit name, React name not checked (components/kit-charts.md) |
+| `kit-kpi-ring` | ring KPI: the value in the middle of a donut or a gauge. Kit name, React name not checked (components/kit-charts.md) |
+| `kit-kpi-ring-chart` | the SVG ring (200 × 200 box) behind the value |
+| `kit-kpi-ring-text` | the value and the change in the middle of the ring |
+| `kit-kpi-goal` | goal of a KPI: target icon, Goal and the deadline; a button opens the goal editor. Kit name, React name not checked (components/kit-charts.md) |
+| `kit-kpi-goal-text` | the goal and its deadline, one under the other |
+| `kit-kpi-goal-date` | by 30 Jun 2026 (grey, 12px) |
+| `kit-kpi-popover` | content of a KPI popover (rp-popover): label, value, change, breakdown, link. Kit name, React name not checked (components/kit-charts.md) |
+| `kit-kpi-popover-wide` | a KPI popover with a wide breakdown (420px) |
+| `kit-breakdown` | grid of a breakdown (label, value, change, share, bar); columns set inline when they differ |
+| `kit-breakdown-change` | a change in a breakdown (grey, 12px) |
+| `kit-breakdown-bar` | a short bar in a breakdown; its spans take a width and a background token |
+| `kit-text-sentiment-neutral` | orange text for Neutral (rp-text-success / rp-text-error are the others) |
+| `kit-filter-summary` | popover of the filters applied to a widget (hover the filter icon). Kit name, React name not checked (components/kit-charts.md) |
+| `kit-filter-summary-title` | Metrics with applied filters |
+| `kit-filter-summary-metric` | one metric with its filters (a line between metrics) |
+| `kit-filter-summary-name` | the dot and the name of the metric |
+| `kit-filter-summary-chips` | the filter chips of a metric |
+| `kit-word-cloud` | word cloud (key drivers): a wrap of words. Kit name, React name not checked (components/kit-charts.md) |
+| `kit-word-cloud-word` | a word of the cloud, a button; font-size and colour set inline with tokens |
 | `kit-label-value` | label above a value (read-only detail) |
 | `kit-label-value-label` | the label |
 | `kit-version-switch` | Version switch pill (Current UI / Modernised, Light / Dark), built by shared.js from <link rel="alternate" data-rp-version> |
@@ -772,6 +889,124 @@ rp-icon-{name} classes and rp-icon-size-* live in rp-icons.css (generated).
 | `kit-version-switch-option-selected` | current option |
 | `kit-version-switch-divider` | divider before Light / Dark |
 | `kit-version-switch-tag` | "Concept" tag on the Modernised option: V2 is a design concept, not the UI App library |
+| `kit-version-switch-handle` | handle at the right end: drag it to move the pill, click it to send the pill to the other edge, arrow keys nudge it (the spot is saved per browser) |
+| `kit-version-switch-placed` | the pill after it was moved: shared.js sets left / top |
+| `kit-version-switch-dragging` | while the handle is dragged |
+| `kit-case-switch` | Cases switch pill (kit chrome): one option per case of a pattern page, built by shared.js from [data-kit-case] when there are two cases or more |
+| `kit-case-switch-label` | Cases label: folds or unfolds the pill |
+| `kit-case-switch-option` | one case |
+| `kit-case-switch-option-selected` | the case shown |
+| `kit-case-switch-collapsed` | folded: only the label shows |
+| `kit-chat-folders` | Messaging › Conversations: the folder list (All conversations, Unassigned, My conversations…). Kit name, React name not checked |
+| `kit-chat-folder` | one folder: label and count |
+| `kit-chat-folder-selected` | the open folder (bold, count in a blue pill) |
+| `kit-chat-folder-count` | number of conversations in the folder |
+| `kit-chat-avatar` | guest avatar (rp-avatar inside) with the channel badge |
+| `kit-chat-avatar-alert` | avatar of a guest with an alert (red fill) |
+| `kit-chat-avatar-channel` | channel icon at the bottom right of the avatar |
+| `kit-chat-list` | conversation list |
+| `kit-chat-item` | conversation row (a div; the name button opens it) |
+| `kit-chat-item-selected` | the open conversation |
+| `kit-chat-item-body` | name, messaging service and last message |
+| `kit-chat-item-head` | name + messaging service line |
+| `kit-chat-item-name` | guest name |
+| `kit-chat-item-hub` | messaging service of the conversation |
+| `kit-chat-item-preview` | last message |
+| `kit-chat-item-failed` | the last message failed (red preview) |
+| `kit-chat-item-unread` | unread conversation (bold name) |
+| `kit-chat-item-meta` | right side of the row: flag, time, chips, service, assign, count |
+| `kit-chat-item-time` | time since the last message |
+| `kit-chat-item-flag` | flag of a flagged conversation |
+| `kit-chat-item-error` | error icon of a failed message |
+| `kit-chat-item-service` | messaging service initials (square) |
+| `kit-chat-item-count` | unread messages |
+| `kit-chat-list-compact` | list density next to an open conversation (hides status and messaging service) |
+| `kit-chat-item-status` | status chip slot (hidden in compact) |
+| `kit-chat-list-mini` | list density with a side panel open (avatars and counts only) |
+| `kit-chat-thread` | the messages of a conversation (scrolls) |
+| `kit-chat-day` | day separator line |
+| `kit-chat-event` | system event line (assigned, released, resolved…) |
+| `kit-chat-message` | one message row (bubble + sender) |
+| `kit-chat-message-outgoing` | a message sent to the guest (right) |
+| `kit-chat-message-select` | checkbox of a message in selection mode |
+| `kit-chat-message-selecting` | message row while selecting (full width, checkbox first) |
+| `kit-chat-bubble` | message bubble; no modifier = from the guest (yellow 20) |
+| `kit-chat-message-sender` | who sent an outgoing message: initials or the bot icon |
+| `kit-chat-bubble-staff` | sent by a person (blue 20) |
+| `kit-chat-bubble-bot` | automatic message: welcome, waiting, out of office (neutral 10) |
+| `kit-chat-bubble-template` | autoreply or template (green 20) |
+| `kit-chat-bubble-failed` | not delivered (red 20) |
+| `kit-chat-bubble-label` | name of an automatic message (Welcome message) |
+| `kit-chat-bubble-meta` | time and delivery status |
+| `kit-chat-media` | image or video message (placeholder in the kit) |
+| `kit-chat-audio` | audio message player |
+| `kit-chat-audio-track` | audio progress line |
+| `kit-chat-file` | file message (PDF icon, name, date) |
+| `kit-chat-rating` | rating options of an autoreply (1-5) |
+| `kit-chat-composer` | message box with its tools |
+| `kit-chat-composer-input` | the textarea |
+| `kit-chat-composer-actions` | tools on the left, Send on the right |
+| `kit-chat-composer-tools` | attach, emoji, quick replies |
+| `kit-chat-selection-bar` | bottom bar while selecting messages (close, copy, share) |
+| `kit-chat-panel` | side panel next to the thread (Contact information, Notes, Create case, Quick replies) |
+| `kit-chat-panel-head` | panel header: back or title, close |
+| `kit-chat-panel-title` | panel title |
+| `kit-chat-panel-body` | panel content (scrolls) |
+| `kit-chat-panel-section` | section of the contact panel with a divider |
+| `kit-chat-panel-foot` | panel actions at the bottom |
+| `kit-chat-note` | one note in the Notes panel |
+| `kit-chat-item-open` | the button that opens the conversation (the name), stretched over the row |
+| `kit-detail` | Detail page body: the main column and a narrow column on the right (25%, min 240px); one column under 900px. Kit name, React name not checked |
+| `kit-detail-aside` | the narrow column on the right: the pager (if any) above the Guest details tile |
+| `kit-detail-date` | a date inside an accordion summary, between two lines that fill the room left over |
+| `kit-detail-event` | one event: icon, time, title and text |
+| `kit-detail-event-text` | the detail lines under the title of an event (or a chip) |
+| `kit-detail-event-time` | the time of an event (12px bold, grey) |
+| `kit-detail-event-title` | the title of an event (12px bold, grey) |
+| `kit-detail-fact` | one fact: icon and label and value |
+| `kit-detail-facts` | a row of facts with an icon (Check-in, Check-out) |
+| `kit-detail-fields` | a column of label and value pairs (Guest information) |
+| `kit-detail-log` | the list of events of a stay phase |
+| `kit-detail-main` | the main column: tiles and accordions stacked with 16px |
+| `kit-detail-pager` | Guest 3 of 51: previous and next guest around the label, above the narrow tile |
+| `kit-detail-pager-label` | the pager label (also used in the page header actions: Profile 6 of 68); the current number is a <strong> |
+| `kit-detail-summary` | a row of label and value pairs at the top of a tile (Responses, Overall score, NPS) |
+| `kit-filter-applied` | Applied filters (kit name, React not checked): the folding head and the removable chips; in the Filters dialog |
+| `kit-filter-applied-head` | toggle: chevron, filter icon, title |
+| `kit-filter-applied-chips` | the chips of the applied filters |
+| `kit-filter-applied-actions` | banner actions: Refine results, Update view, Save as new view, Download report, Clear filters |
+| `kit-filter-banner` | the applied filters on the page, under the toolbar (blue 20, blue 60 edge) |
+| `kit-filter-range` | a range: scale caption, From, To and an action (Add range, Delete range, Include skipped) |
+| `kit-filter-range-scale` | the range written out over the fields (3 - 5) |
+| `kit-filter-section-title` | section title inside the Filters dialog |
+| `kit-filter-intro` | one line that explains a tab or a section |
+| `kit-filter-row` | advanced filter row (Surveys): label + group chip, control, + OR; grey on hover with a delete button |
+| `kit-filter-row-label` | field name and the chip of its group |
+| `kit-filter-row-delete` | delete button, shown on hover and focus |
+| `kit-filter-row-controls` | the control and the + OR button |
+| `kit-filter-row-pair` | From and To fields side by side |
+| `kit-filter-row-or` | an OR condition nested under its row (corner line) |
+| `kit-filter-or-pill` | OR pill of a nested condition |
+| `kit-filter-and` | AND divider between rows |
+| `kit-filter-card` | advanced condition card (Guest Communications): field, operator, value, + OR, delete |
+| `kit-filter-card-head` | field name and delete |
+| `kit-filter-card-body` | operator select, value field, + OR |
+| `kit-filter-card-or` | the OR conditions inside a card |
+| `kit-filter-card-or-head` | folds the OR conditions: OR (n conditions) |
+| `kit-filter-and-label` | AND label between cards |
+| `kit-filter-counts` | result counts next to the dialog actions |
+| `kit-filter-count` | one count: label over value / total |
+| `kit-filter-picker` | popover to add filters: search, groups with selected / total, checkboxes |
+| `kit-filter-picker-count` | selected / total of a group |
+| `kit-filter-picker-item` | one field of the picker |
+| `kit-filter-picker-empty` | no field matches the search |
+| `kit-filter-query` | semantic search field: terms, operators and groups, then the input and the operator button |
+| `kit-filter-query-input` | the text input of the query |
+| `kit-filter-query-op` | AND / OR between two terms; opens a menu to change it |
+| `kit-filter-query-paren` | opening or closing bracket of a group, removable |
+| `kit-filter-query-tool` | the operator and group button at the end of the field |
+| `kit-filter-chips` | a wrap of chips to pick from (categories, concepts, subconcepts) |
+| `kit-filter-recent` | a recent search: its terms and a remove button |
 
 ## Tokens
 
@@ -791,3 +1026,4 @@ rp-icon-{name} classes and rp-icon-size-* live in rp-icons.css (generated).
 | `--radius-xs | s | m | l` | `theme.radius.xs | s | m | l` | Radius XS (4) · S (8) · M (12) · L (16) |
 | `--shadow-xs | s | m | l | xl` | `theme.appShadows.xs | s | m | l | xl` | ElevationXS … ElevationXL |
 | `--z-navigation | drawer | popover | dialog | snackbar | tooltip` | `theme.zIndex.navigationBar | MUI drawer | MUI modal | modal | snackbar | tooltip` | — |
+| `--kit-chart-{name} (--kit-chart-berry, --kit-chart-violet, --kit-chart-coral …)` | `not in theme.palette: the series colours of the product charts (Highcharts), sampled from product screenshots; check them against the chart theme of the code` | not in the UI App library |

@@ -55,7 +55,7 @@ First line of the content area (new navigation: body2 size). Section link(s), th
   <div class="rp-step rp-step-active"><span class="rp-step-icon">2</span><span>Questions</span></div>
 </div>
 ```
-Wizard buttons: "Back" (default button) and "Next"; the last step uses the action verb ("Create survey"). See `09-wizard.html` for the step logic.
+Wizard buttons: "Back" (default button) and "Next"; the last step uses the action verb ("Create survey"). See `08-wizard.html` for the step logic.
 
 ## Timeline
 Figma Timeline: a row of stages (blue tint; `rp-timeline-stage-completed` = grey), each with a title and 172px events. An event is a 24px badge on a line, a bold title and a short text. Badge colour by state: `rp-timeline-event-completed` (green), `rp-timeline-event-ongoing` (RPP70), `rp-timeline-event-cancelled` (red), none = future (grey).

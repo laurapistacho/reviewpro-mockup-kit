@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Establishment Settings · Reviewpro</title>
+  <!-- Kit chrome: the pages of the Tables pattern. The Cases pill at the bottom opens them; new-mockup leaves these lines out. -->
+  <meta name="kit-case" content="Settings list" data-kit-case-group="Tables" data-kit-case-page="09-settings-list.html" data-kit-case-detail="Users: folded search, Sort by, bulk bar with overflow, a switch and a kebab per row" />
+  <meta name="kit-case" content="Analysis" data-kit-case-group="Tables" data-kit-case-page="10-analysis-table.html" data-kit-case-detail="Read only: KPIs per establishment with their change and bars" />
+  <meta name="kit-case" content="Accordion" data-kit-case-group="Tables" data-kit-case-page="11-accordion-table.html" data-kit-case-detail="Parent rows open their child rows to compare" />
+  <meta name="kit-case" content="Hybrid" data-kit-case-group="Tables" data-kit-case-page="12-hybrid-table.html" data-kit-case-detail="Tabs, filters, Sort by and bulk actions" />
+  <meta name="kit-case" content="Index" data-kit-case-group="Tables" data-kit-case-page="13-index-table.html" data-kit-case-detail="Switches, header searchers and a kebab per row" />
+  <meta name="kit-case" content="Index navigation" data-kit-case-group="Tables" data-kit-case-page="14-index-navigation.html" data-kit-case-detail="Each row opens its item through its name" />
+  <meta name="kit-case" content="Editable" data-kit-case-group="Tables" data-kit-case-page="15-editable-table.html" data-kit-case-detail="Values typed in the cells, then saved" />
+  <meta name="kit-case" content="Draggable rows" data-kit-case-group="Tables" data-kit-case-page="16-draggable-rows.html" data-kit-case-detail="Rows and sections reordered with a handle or Move up / Move down" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../foundation/shared.css" />
+  <link rel="stylesheet" href="../foundation/rp-icons.css" />
+  <style>
+    /* Page layout only (tokens). Pattern 16, Draggable rows (Tables group): Settings › Digital Stay Settings › an integration › Establishment
+       Settings. Each tile is in edit mode (rp-tile-edit): the rows move by their handle in the first column (rp-table-drag,
+       shared.js) or by Move up / Move down in the kebab of the last column (data-rp-sortable-move). Save keeps the new order and
+       values; Cancel goes back to the last saved version. The field cells are plain cells, not rp-table-cell-input: the product
+       draws no column lines in this edit table. */
+    .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--spacing-2); margin-bottom: var(--spacing-2); }
+    .page-tabs { margin-bottom: var(--spacing-2); }
+    .rp-table .cell-center { text-align: center; }
+    .head-help { display: inline-flex; align-items: center; gap: 2px; }
+    .type-field { width: 184px; }
+    .post-field { width: 176px; }
+    .qty-field { width: 56px; }
+    .alert-slot { margin-bottom: 0; }
+    .pref-group { width: 200px; }
+    .pref-field { display: flex; flex-direction: column; gap: var(--spacing-1); max-width: 540px; }
+    .pref-chips { display: flex; flex-wrap: wrap; gap: var(--spacing-0-5); }
+  </style>
+</head>
+<body>
+  <header class="rp-top-bar rp-top-bar-corporate">
+    <div class="rp-top-bar-left">
+      <img class="rp-top-bar-logo" src="../brand/establishment-logo.png" alt="" />
+      <span class="rp-top-bar-establishment-text"><strong>Coastal Hotels Group</strong></span>
+    </div>
+    <div class="rp-top-bar-right">
+      <button type="button" class="rp-icon-button" data-rp-top-bar="notifications" aria-label="Notifications" data-rp-tooltip="Notifications" data-rp-tooltip-placement="bottom"><span class="rp-badge rp-badge-error rp-badge-size-small"><span class="rp-icon rp-icon-alert"></span><span class="rp-badge-content">4</span></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="help" aria-label="Help" data-rp-tooltip="Help" data-rp-tooltip-placement="bottom"><span class="rp-icon rp-icon-question-mark"></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="apps" aria-label="App Launcher" data-rp-tooltip="App Launcher" data-rp-tooltip-placement="bottom"><span class="rp-icon rp-icon-size-32 rp-icon-shiji-menu"></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="account" aria-label="Account menu, Gregor Samsa" data-rp-user-name="Gregor Samsa" data-rp-user-email="gregor.samsa@coastalhotels.com"><span class="rp-avatar">GS</span></button>
+    </div>
+  </header>
+  <div class="rp-shell-body">
+    <nav class="rp-side-bar" aria-label="Main navigation">
+      <a class="rp-side-bar-item" href="#" data-rp-section="dashboard" aria-label="Dynamic Dashboard" data-rp-tooltip="Dynamic Dashboard" data-rp-tooltip-placement="right"><span class="rp-badge rp-badge-dot"><span class="rp-icon rp-icon-dashboard"></span><span class="rp-badge-content"></span></span></a>
+      <a class="rp-side-bar-item" href="#" data-rp-section="home" aria-label="My Page" data-rp-tooltip="My Page" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-home"></span></a>
+      <button type="button" class="rp-side-bar-item" data-rp-section="reviews" aria-label="Reviews" data-rp-tooltip="Reviews" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-reviews"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="surveys" aria-label="Surveys" data-rp-tooltip="Surveys" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-survey"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="semantic" aria-label="Semantic" data-rp-tooltip="Semantic" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-semantic"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="cases" aria-label="Cases" data-rp-tooltip="Cases" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-case"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="messaging" aria-label="Messaging" data-rp-tooltip="Messaging" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-messaging"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="guests" aria-label="Guests" data-rp-tooltip="Guests" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-guest"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="revenue" aria-label="Revenue Optimizer" data-rp-tooltip="Revenue Optimizer" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-revenue-optimizer"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="manage" aria-label="Manage" data-rp-tooltip="Manage" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-manage"></span></button>
+      <button type="button" class="rp-side-bar-item rp-side-bar-item-active" data-rp-section="settings" aria-label="Settings" data-rp-tooltip="Settings" data-rp-tooltip-placement="right" aria-controls="panel-settings" aria-expanded="false" data-rp-current><span class="rp-icon rp-icon-settings-outlined"></span></button>
+      <button type="button" class="rp-side-bar-item rp-side-bar-knowledge-hub" aria-label="Knowledge Hub" data-rp-tooltip="Knowledge Hub" data-rp-tooltip-placement="right" data-rp-snackbar="Opens the Knowledge Hub" data-rp-snackbar-variant="info"><span class="rp-side-bar-knowledge-hub-glyph"><span class="rp-icon rp-icon-learning"></span></span></button>
+    </nav>
+    <aside class="rp-side-bar-panel" id="panel-settings" aria-label="Settings pages">
+      <div class="rp-side-bar-panel-header">Settings</div>
+      <ul class="rp-side-bar-panel-list">
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html"><span>All Settings</span></a></li>
+        <li class="rp-side-bar-panel-divider" role="separator"></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#yourProfile"><span>Your Profile</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#accountAdministration"><span>Account Administration</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#organisation"><span>Organisation</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#surveys"><span>Surveys</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#caseManagement"><span>Case Management</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#liveFAQ"><span>Live FAQ</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#messaging"><span>Messaging</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#guests"><span>Guests</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#integrations"><span>Integrations</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#legalAndPrivacy"><span>Legal &amp; Privacy</span></a></li>
+      </ul>
+      <img class="rp-side-bar-panel-logo" src="../brand/reviewpro-reputation-logo.svg" alt="ReviewPro Reputation" />
+    </aside>
+    <main class="rp-content">
+      <div class="rp-content-wrapper rp-content-wrapper-constrained">
+        <nav class="rp-breadcrumbs" aria-label="Breadcrumb"><a class="rp-breadcrumb-link" href="01-settings-hub.html">Settings</a><span class="rp-breadcrumb-separator">/</span><a class="rp-breadcrumb-link" href="#">Digital Stay Settings</a><span class="rp-breadcrumb-separator">/</span><a class="rp-breadcrumb-link" href="#">DaylightPMS - Coastal Hotels Group</a><span class="rp-breadcrumb-separator">/</span><span class="rp-breadcrumb-text" aria-current="page">Establishment Settings</span></nav>
+        <div class="page-head">
+          <h1 class="rp-page-title" id="pageTitle">Grand Marina Resort &amp; Spa</h1>
+          <div class="rp-select" style="width: 280px" id="establishmentSelect" data-rp-placeholder="Select">
+            <span class="rp-field-label">Establishments</span>
+            <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Establishments"><span class="rp-select-value">Grand Marina Resort &amp; Spa</span></button>
+            <div class="rp-menu" role="listbox">
+              <button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">Grand Marina Resort &amp; Spa</button>
+              <button type="button" class="rp-menu-item" role="option" aria-selected="false">Azure Bay Hotel</button>
+              <button type="button" class="rp-menu-item" role="option" aria-selected="false">Seaside Palace</button>
+            </div>
+          </div>
+        </div>
+        <div class="rp-tabs page-tabs" role="tablist" aria-label="Establishment settings">
+          <button type="button" class="rp-tab" role="tab" aria-selected="false" aria-controls="tabFlow">Flow Settings</button>
+          <button type="button" class="rp-tab rp-tab-selected" role="tab" aria-selected="true" aria-controls="tabDaylight">Daylight</button>
+          <button type="button" class="rp-tab" role="tab" aria-selected="false" aria-controls="tabProducts">Integrated Products</button>
+        </div>
+        <div class="rp-tab-panel" id="tabFlow" role="tabpanel" hidden>
+          <section class="rp-tile">
+            <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-tile-title-label">Check-in Flow</h2><p class="rp-tile-title-secondary">Steps guests complete in the online check-in</p></div></div>
+            <div class="rp-tile-content kit-stack">
+              <div class="kit-label-value"><span class="kit-label-value-label">Arrival time</span><div>Required</div></div>
+              <div class="kit-label-value"><span class="kit-label-value-label">ID document</span><div>Optional</div></div>
+              <div class="kit-label-value"><span class="kit-label-value-label">Signature</span><div>Required</div></div>
+            </div>
+          </section>
+        </div>
+        <div class="rp-tab-panel kit-stack" id="tabDaylight" role="tabpanel">
+          <section class="rp-tile rp-tile-edit" data-settings-tile id="purchase" aria-labelledby="purchase-title">
+            <div class="rp-tile-title">
+              <div class="rp-tile-title-text"><h2 class="rp-tile-title-label" id="purchase-title">Purchase Elements</h2><p class="rp-tile-title-secondary">Purchase elements guests can buy in the online check-in</p></div>
+            </div>
+            <div class="rp-tile-content alert-slot" data-part="error" hidden>
+              <div class="rp-alert rp-alert-error" role="alert"><div class="rp-alert-content">Date anchor is missing. Choose a Post on date for every enabled element.</div></div>
+            </div>
+            <div class="rp-tile-table">
+              <table class="rp-table rp-table-density-compact" id="purchaseEdit" aria-label="Purchase elements">
+                <thead><tr><th class="rp-table-cell-control"><span class="rp-visually-hidden">Order</span></th><th class="rp-table-cell-control">Enabled</th><th>Name</th><th>Type</th><th>Post on</th><th><span class="head-help">Quantity<button type="button" class="rp-icon-button rp-icon-button-size-small" aria-label="About quantity" data-rp-tooltip="Units included in one purchase. Per person elements count one per guest."><span class="rp-icon rp-icon-info"></span></button></span></th><th class="cell-center"><span class="head-help">Single purchase<button type="button" class="rp-icon-button rp-icon-button-size-small" aria-label="About single purchase" data-rp-tooltip="The guest can buy this element only once per reservation"><span class="rp-icon rp-icon-info"></span></button></span></th><th class="rp-table-cell-actions"><span class="rp-visually-hidden">Actions</span></th></tr></thead>
+                <tbody>
+                    <tr data-id="flbf"><td class="rp-table-cell-control"><button type="button" class="rp-icon-button rp-table-drag" aria-label="Move Full Breakfast served as a buffet"><span class="rp-icon rp-icon-drag-handle"></span></button></td><td class="rp-table-cell-control"><button type="button" class="rp-switch rp-switch-size-small" role="switch" aria-checked="false" aria-label="Enable Full Breakfast served as a buffet"></button></td><td><span data-rp-drag-preview>Full Breakfast served as a buffet</span></td><td><div class="rp-select rp-select-size-small type-field rp-select-disabled" data-rp-placeholder=" " data-rp-tooltip="The type comes from Daylight PMS"><button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Type of Full Breakfast served as a buffet" disabled><span class="rp-select-value">Per person</span></button><div class="rp-menu" role="listbox"><button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">Per person</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">Per reservation</button></div></div></td><td><div class="rp-select rp-select-size-small post-field" data-rp-placeholder=" " data-part="post"><button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Post on for Full Breakfast served as a buffet"><span class="rp-select-value"></span></button><div class="rp-menu" role="listbox"><button type="button" class="rp-menu-item" role="option" aria-selected="false">Arrival</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">Departure</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">Every night</button></div></div></td><td><div class="rp-text-field rp-text-field-size-small qty-field rp-text-field-disabled" data-rp-tooltip="Per person elements count one per guest"><div class="rp-field-box"><input class="rp-field-input" type="text" inputmode="numeric" value="1" aria-label="Quantity of Full Breakfast served as a buffet" disabled /></div></div></td><td class="rp-table-cell-checkbox cell-center"><input type="checkbox" class="rp-checkbox" data-part="single" aria-label="Single purchase of Full Breakfast served as a buffet" /></td><td class="rp-table-cell-actions"><button type="button" class="rp-icon-button" data-rp-menu="moveMenu" aria-haspopup="menu" aria-label="More actions for Full Breakfast served as a buffet"><span class="rp-icon rp-icon-actions"></span></button></td></tr>
+                    <tr data-id="conbf"><td class="rp-table-cell-control"><button type="button" class="rp-icon-button rp-table-drag" aria-label="Move Continental Breakfast served as a buffet"><span class="rp-icon rp-icon-drag-handle"></span></button></td><td class="rp-table-cell-control"><button type="button" class="rp-switch rp-switch-size-small" role="switch" aria-checked="false" aria-label="Enable Continental Breakfast served as a buffet"></button></td><td><span data-rp-drag-preview>Continental Breakfast served as a buffet</span></td><td><div class="rp-select rp-select-size-small type-field rp-select-disabled" data-rp-placeholder=" " data-rp-tooltip="The type comes from Daylight PMS"><button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Type of Continental Breakfast served as a buffet" disabled><span class="rp-select-value">Per person</span></button><div class="rp-menu" role="listbox"><button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">Per person</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">Per reservation</button></div></div></td><td><div class="rp-select rp-select-size-small post-field" data-rp-placeholder=" " data-part="post"><button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Post on for Continental Breakfast served as a buffet"><span class="rp-select-value"></span></button><div class="rp-menu" role="listbox"><button type="button" class="rp-menu-item" role="option" aria-selected="false">Arrival</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">Departure</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">Every night</button></div></div></td><td><div class="rp-text-field rp-text-field-size-small qty-field rp-text-field-disabled" data-rp-tooltip="Per person elements count one per guest"><div class="rp-field-box"><input class="rp-field-input" type="text" inputmode="numeric" value="1" aria-label="Quantity of Continental Breakfast served as a buffet" disabled /></div></div></td><td class="rp-table-cell-checkbox cell-center"><input type="checkbox" class="rp-checkbox" data-part="single" aria-label="Single purchase of Continental Breakfast served as a buffet" /></td><td class="rp-table-cell-actions"><button type="button" class="rp-icon-button" data-rp-menu="moveMenu" aria-haspopup="menu" aria-label="More actions for Continental Breakfast served as a buffet"><span class="rp-icon rp-icon-actions"></span></button></td></tr>
+                    <tr data-id="cava"><td class="rp-table-cell-control"><button type="button" class="rp-icon-button rp-table-drag" aria-label="Move Bottle of Cava"><span class="rp-icon rp-icon-drag-handle"></span></button></td><td class="rp-table-cell-control"><button type="button" class="rp-switch rp-switch-size-small" role="switch" aria-checked="false" aria-label="Enable Bottle of Cava"></button></td><td><span data-rp-drag-preview>Bottle of Cava</span></td><td><div class="rp-select rp-select-size-small type-field rp-select-disabled" data-rp-placeholder=" " data-rp-tooltip="The type comes from Daylight PMS"><button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Type of Bottle of Cava" disabled><span class="rp-select-value">Per reservation</span></button><div class="rp-menu" role="listbox"><button type="button" class="rp-menu-item" role="option" aria-selected="false">Per person</button><button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">Per reservation</button></div></div></td><td><div class="rp-select rp-select-size-small post-field" data-rp-placeholder=" " data-part="post"><button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Post on for Bottle of Cava"><span class="rp-select-value"></span></button><div class="rp-menu" role="listbox"><button type="button" class="rp-menu-item" role="option" aria-selected="false">Arrival</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">Departure</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">Every night</button></div></div></td><td><div class="rp-text-field rp-text-field-size-small qty-field"><div class="rp-field-box"><input class="rp-field-input" type="text" inputmode="numeric" value="1" aria-label="Quantity of Bottle of Cava" /></div></div></td><td class="rp-table-cell-checkbox cell-center"><input type="checkbox" class="rp-checkbox" data-part="single" aria-label="Single purchase of Bottle of Cava" /></td><td class="rp-table-cell-actions"><button type="button" class="rp-icon-button" data-rp-menu="moveMenu" aria-haspopup="menu" aria-label="More actions for Bottle of Cava"><span class="rp-icon rp-icon-actions"></span></button></td></tr>
+                    <tr data-id="lco"><td class="rp-table-cell-control"><button type="button" class="rp-icon-button rp-table-drag" aria-label="Move Late Checkout"><span class="rp-icon rp-icon-drag-handle"></span></button></td><td class="rp-table-cell-control"><button type="button" class="rp-switch rp-switch-size-small" role="switch" aria-checked="false" aria-label="Enable Late Checkout"></button></td><td><span data-rp-drag-preview>Late Checkout</span></td><td><div class="rp-select rp-select-size-small type-field rp-select-disabled" data-rp-placeholder=" " data-rp-tooltip="The type comes from Daylight PMS"><button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Type of Late Checkout" disabled><span class="rp-select-value">Per reservation</span></button><div class="rp-menu" role="listbox"><button type="button" class="rp-menu-item" role="option" aria-selected="false">Per person</button><button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">Per reservation</button></div></div></td><td><div class="rp-select rp-select-size-small post-field" data-rp-placeholder=" " data-part="post"><button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Post on for Late Checkout"><span class="rp-select-value"></span></button><div class="rp-menu" role="listbox"><button type="button" class="rp-menu-item" role="option" aria-selected="false">Arrival</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">Departure</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">Every night</button></div></div></td><td><div class="rp-text-field rp-text-field-size-small qty-field"><div class="rp-field-box"><input class="rp-field-input" type="text" inputmode="numeric" value="1" aria-label="Quantity of Late Checkout" /></div></div></td><td class="rp-table-cell-checkbox cell-center"><input type="checkbox" class="rp-checkbox" data-part="single" aria-label="Single purchase of Late Checkout" /></td><td class="rp-table-cell-actions"><button type="button" class="rp-icon-button" data-rp-menu="moveMenu" aria-haspopup="menu" aria-label="More actions for Late Checkout"><span class="rp-icon rp-icon-actions"></span></button></td></tr>
+                    <tr data-id="dbb"><td class="rp-table-cell-control"><button type="button" class="rp-icon-button rp-table-drag" aria-label="Move Dinner bed and breakfast"><span class="rp-icon rp-icon-drag-handle"></span></button></td><td class="rp-table-cell-control"><button type="button" class="rp-switch rp-switch-size-small" role="switch" aria-checked="false" aria-label="Enable Dinner bed and breakfast"></button></td><td><span data-rp-drag-preview>Dinner bed and breakfast</span></td><td><div class="rp-select rp-select-size-small type-field rp-select-disabled" data-rp-placeholder=" " data-rp-tooltip="The type comes from Daylight PMS"><button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Type of Dinner bed and breakfast" disabled><span class="rp-select-value">Per person</span></button><div class="rp-menu" role="listbox"><button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">Per person</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">Per reservation</button></div></div></td><td><div class="rp-select rp-select-size-small post-field" data-rp-placeholder=" " data-part="post"><button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Post on for Dinner bed and breakfast"><span class="rp-select-value"></span></button><div class="rp-menu" role="listbox"><button type="button" class="rp-menu-item" role="option" aria-selected="false">Arrival</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">Departure</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">Every night</button></div></div></td><td><div class="rp-text-field rp-text-field-size-small qty-field rp-text-field-disabled" data-rp-tooltip="Per person elements count one per guest"><div class="rp-field-box"><input class="rp-field-input" type="text" inputmode="numeric" value="1" aria-label="Quantity of Dinner bed and breakfast" disabled /></div></div></td><td class="rp-table-cell-checkbox cell-center"><input type="checkbox" class="rp-checkbox" data-part="single" aria-label="Single purchase of Dinner bed and breakfast" /></td><td class="rp-table-cell-actions"><button type="button" class="rp-icon-button" data-rp-menu="moveMenu" aria-haspopup="menu" aria-label="More actions for Dinner bed and breakfast"><span class="rp-icon rp-icon-actions"></span></button></td></tr>
+                    <tr data-id="prk"><td class="rp-table-cell-control"><button type="button" class="rp-icon-button rp-table-drag" aria-label="Move Parking Space"><span class="rp-icon rp-icon-drag-handle"></span></button></td><td class="rp-table-cell-control"><button type="button" class="rp-switch rp-switch-size-small" role="switch" aria-checked="false" aria-label="Enable Parking Space"></button></td><td><span data-rp-drag-preview>Parking Space</span></td><td><div class="rp-select rp-select-size-small type-field rp-select-disabled" data-rp-placeholder=" " data-rp-tooltip="The type comes from Daylight PMS"><button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Type of Parking Space" disabled><span class="rp-select-value">Per reservation</span></button><div class="rp-menu" role="listbox"><button type="button" class="rp-menu-item" role="option" aria-selected="false">Per person</button><button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">Per reservation</button></div></div></td><td><div class="rp-select rp-select-size-small post-field" data-rp-placeholder=" " data-part="post"><button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Post on for Parking Space"><span class="rp-select-value"></span></button><div class="rp-menu" role="listbox"><button type="button" class="rp-menu-item" role="option" aria-selected="false">Arrival</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">Departure</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">Every night</button></div></div></td><td><div class="rp-text-field rp-text-field-size-small qty-field"><div class="rp-field-box"><input class="rp-field-input" type="text" inputmode="numeric" value="1" aria-label="Quantity of Parking Space" /></div></div></td><td class="rp-table-cell-checkbox cell-center"><input type="checkbox" class="rp-checkbox" data-part="single" aria-label="Single purchase of Parking Space" /></td><td class="rp-table-cell-actions"><button type="button" class="rp-icon-button" data-rp-menu="moveMenu" aria-haspopup="menu" aria-label="More actions for Parking Space"><span class="rp-icon rp-icon-actions"></span></button></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="rp-tile-actions">
+              <button type="button" class="rp-default-button rp-default-button-size-small" data-action="cancel">Cancel</button>
+              <span data-part="save-tip"><button type="button" class="rp-main-button rp-main-button-size-small" data-action="save">Save</button></span>
+            </div>
+          </section>
+          <section class="rp-tile rp-tile-edit" data-settings-tile id="prefs" aria-labelledby="prefs-title">
+            <div class="rp-tile-title">
+              <div class="rp-tile-title-text"><h2 class="rp-tile-title-label" id="prefs-title">Enabled Preferences</h2><p class="rp-tile-title-secondary">Preferences guests can choose in the online check-in</p></div>
+            </div>
+            <div class="rp-tile-table">
+              <table class="rp-table rp-table-density-compact" id="prefsEdit" aria-label="Preferences">
+                <thead><tr><th class="rp-table-cell-control"><span class="rp-visually-hidden">Order</span></th><th class="pref-group">Group</th><th class="rp-table-cell-primary">Preferences</th><th class="rp-table-cell-actions"><span class="rp-visually-hidden">Actions</span></th></tr></thead>
+                <tbody>
+                    <tr data-id="rooms"><td class="rp-table-cell-control"><button type="button" class="rp-icon-button rp-table-drag" aria-label="Move Room Features"><span class="rp-icon rp-icon-drag-handle"></span></button></td><td class="pref-group"><span data-rp-drag-preview>Room Features</span></td><td class="rp-table-cell-primary"><div class="pref-field" data-part="chips"><div class="rp-text-field rp-text-field-size-small rp-text-field-full-width"><div class="rp-field-box"><input class="rp-field-input" type="text" placeholder="High floor" aria-label="Add a preference to Room Features" /></div></div></div></td><td class="rp-table-cell-actions"><button type="button" class="rp-icon-button" data-rp-menu="moveMenu" aria-haspopup="menu" aria-label="More actions for Room Features"><span class="rp-icon rp-icon-actions"></span></button></td></tr>
+                    <tr data-id="interests"><td class="rp-table-cell-control"><button type="button" class="rp-icon-button rp-table-drag" aria-label="Move Interests"><span class="rp-icon rp-icon-drag-handle"></span></button></td><td class="pref-group"><span data-rp-drag-preview>Interests</span></td><td class="rp-table-cell-primary"><div class="pref-field" data-part="chips"><div class="rp-text-field rp-text-field-size-small rp-text-field-full-width"><div class="rp-field-box"><input class="rp-field-input" type="text" placeholder="Spa" aria-label="Add a preference to Interests" /></div></div></div></td><td class="rp-table-cell-actions"><button type="button" class="rp-icon-button" data-rp-menu="moveMenu" aria-haspopup="menu" aria-label="More actions for Interests"><span class="rp-icon rp-icon-actions"></span></button></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="rp-tile-actions">
+              <button type="button" class="rp-default-button rp-default-button-size-small" data-action="cancel">Cancel</button>
+              <span data-part="save-tip"><button type="button" class="rp-main-button rp-main-button-size-small" data-action="save">Save</button></span>
+            </div>
+          </section>
+        </div>
+        <div class="rp-tab-panel" id="tabProducts" role="tabpanel" hidden>
+          <section class="rp-tile">
+            <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-tile-title-label">Integrated Products</h2><p class="rp-tile-title-secondary">Products connected to the check-in of this establishment</p></div></div>
+            <div class="rp-tile-table">
+              <table class="rp-table" aria-label="Integrated products">
+                <thead><tr><th>Product</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td>Daylight PMS</td><td><span class="rp-chip rp-chip-size-small rp-chip-confirmation">Connected</span></td></tr>
+                  <tr><td>Payment gateway</td><td><span class="rp-chip rp-chip-size-small rp-chip-confirmation">Connected</span></td></tr>
+                  <tr><td>Digital key</td><td><span class="rp-chip rp-chip-size-small rp-chip-deactivated">Not connected</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="rp-menu" id="moveMenu" role="menu" aria-label="Row actions">
+    <button type="button" class="rp-menu-item" role="menuitem" data-rp-sortable-move="up"><span class="rp-icon rp-icon-arrow-up"></span> Move up</button>
+    <button type="button" class="rp-menu-item" role="menuitem" data-rp-sortable-move="down"><span class="rp-icon rp-icon-arrow-down"></span> Move down</button>
+  </div>
+  <script src="../foundation/shared.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    /* Page logic. shared.js moves the rows (rp-table-drag, the Move up / Move down menu) and runs the selects, switches, chips and
+       tooltips. This script keeps the last saved version of each tile: Save checks that every enabled purchase element has a Post on
+       date ("Date anchor is missing") and stores the new version; Cancel puts the saved version back. */
+    function $(root, sel) { return root.querySelector(sel); }
+    function $$(root, sel) { return Array.prototype.slice.call(root.querySelectorAll(sel)); }
+    function rowsOf(table) { return $$(table.tBodies[0], ':scope > tr'); }
+    function rowOf(table, id) { return $(table.tBodies[0], 'tr[data-id="' + id + '"]'); }
+    function on(sw) { return sw.getAttribute('aria-checked') === 'true'; }
+    function setSwitch(sw, v) { sw.classList.toggle('rp-switch-checked', v); sw.setAttribute('aria-checked', v); }
+    function selectValue(sel) { var i = $(sel, '.rp-menu-item-selected'); return i ? i.textContent.trim() : ''; }
+    function setSelect(sel, v) {
+      $$(sel, '.rp-menu-item').forEach(function (i) { var hit = i.textContent.trim() === v; i.classList.toggle('rp-menu-item-selected', hit); i.setAttribute('aria-selected', hit); });
+      $(sel, '.rp-select-value').textContent = v;
+    }
+    function sortLike(table, ids) { var body = table.tBodies[0]; ids.forEach(function (id) { var r = rowOf(table, id); if (r) body.appendChild(r); }); }
+    function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+
+    /* ── Purchase Elements ── */
+    var purchase = document.getElementById('purchase'), pEdit = document.getElementById('purchaseEdit');
+    function purchaseState() {
+      return rowsOf(pEdit).map(function (r) {
+        return { id: r.getAttribute('data-id'), on: on($(r, '.rp-switch')), post: selectValue($(r, '[data-part="post"]')),
+          qty: $(r, 'input[aria-label^="Quantity"]').value.trim(), single: $(r, 'input[data-part="single"]').checked };
+      });
+    }
+    function setPurchase(state) {
+      sortLike(pEdit, state.map(function (s) { return s.id; }));
+      state.forEach(function (s) {
+        var r = rowOf(pEdit, s.id);
+        setSwitch($(r, '.rp-switch'), s.on);
+        setSelect($(r, '[data-part="post"]'), s.post);
+        $(r, 'input[aria-label^="Quantity"]').value = s.qty;
+        $(r, 'input[data-part="single"]').checked = s.single;
+      });
+      checkPurchase();
+    }
+    function checkPurchase() {
+      var missing = rowsOf(pEdit).filter(function (r) {
+        var bad = on($(r, '.rp-switch')) && !selectValue($(r, '[data-part="post"]'));
+        $(r, '[data-part="post"]').classList.toggle('rp-select-error', bad);
+        return bad;
+      });
+      var save = $(purchase, '[data-action="save"]'), tip = $(purchase, '[data-part="save-tip"]');
+      $(purchase, '[data-part="error"]').hidden = !missing.length;
+      save.disabled = !!missing.length;
+      if (save.disabled) tip.setAttribute('data-rp-tooltip', 'Choose a Post on date for every enabled element'); else tip.removeAttribute('data-rp-tooltip');
+      return missing;
+    }
+    var savedPurchase = purchaseState();
+    /* switch on without a date, or a date chosen: check again */
+    pEdit.addEventListener('change', function (e) {
+      if (e.target.closest('.rp-switch, [data-part="post"]')) checkPurchase();
+    });
+
+    /* ── Enabled Preferences ── */
+    var prefs = document.getElementById('prefs'), fEdit = document.getElementById('prefsEdit');
+    function chip(text) {
+      var c = document.createElement('span'); c.className = 'rp-chip rp-chip-size-small rp-chip-info';
+      c.innerHTML = '<span></span><button type="button" class="rp-chip-delete"><span class="rp-icon rp-icon-close"></span></button>';
+      c.firstChild.textContent = text; c.lastChild.setAttribute('aria-label', 'Remove ' + text);
+      return c;
+    }
+    function chipsOf(cell) { return $$(cell, '.rp-chip > span:first-child').map(function (s) { return s.textContent; }); }
+    function chipBox(cell) { var b = $(cell, '.pref-chips'); if (!b) { b = document.createElement('div'); b.className = 'pref-chips'; cell.insertBefore(b, cell.firstChild); } return b; }
+    function fillChips(cell, list) {
+      var old = $(cell, '.pref-chips'); if (old) old.remove();
+      if (list.length) { var box = chipBox(cell); list.forEach(function (t) { box.appendChild(chip(t)); }); }
+    }
+    function prefsState() {
+      return rowsOf(fEdit).map(function (r) { var cell = $(r, '[data-part="chips"]'); return { id: r.getAttribute('data-id'), chips: chipsOf(cell), typed: $(cell, 'input').value.trim() }; });
+    }
+    function setPrefs(state) {
+      sortLike(fEdit, state.map(function (s) { return s.id; }));
+      state.forEach(function (s) { var cell = $(rowOf(fEdit, s.id), '[data-part="chips"]'); fillChips(cell, s.chips); $(cell, 'input').value = ''; });
+    }
+    var savedPrefs = prefsState();
+    fEdit.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' || !e.target.matches('input.rp-field-input') || !e.target.value.trim()) return;
+      e.preventDefault();
+      chipBox(e.target.closest('[data-part="chips"]')).appendChild(chip(e.target.value.trim()));
+      e.target.value = '';
+    });
+
+    /* ── Cancel / Save ── */
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-action]'), tile = b && b.closest('[data-settings-tile]');
+      if (!tile) return;
+      var isPurchase = tile === purchase, now = isPurchase ? purchaseState() : prefsState(), saved = isPurchase ? savedPurchase : savedPrefs;
+      if (b.getAttribute('data-action') === 'cancel') {
+        if (same(now, saved)) { window.rpSnackbar('No changes to discard', 'info'); return; }
+        if (isPurchase) setPurchase(saved); else setPrefs(saved);
+        window.rpSnackbar('Changes discarded', 'info');
+      } else if (isPurchase) {
+        var missing = checkPurchase();
+        if (missing.length) { $(missing[0], '[data-part="post"] .rp-select-trigger').focus(); return; }
+        savedPurchase = purchaseState();
+        window.rpSnackbar('Purchase elements updated');
+      } else {
+        rowsOf(fEdit).forEach(function (r) { var cell = $(r, '[data-part="chips"]'), input = $(cell, 'input'); if (input.value.trim()) { chipBox(cell).appendChild(chip(input.value.trim())); input.value = ''; } });
+        savedPrefs = prefsState();
+        window.rpSnackbar('Preferences updated');
+      }
+    });
+    document.getElementById('establishmentSelect').addEventListener('change', function () {
+      document.getElementById('pageTitle').textContent = selectValue(this);
+    });
+  })();
+  </script>
+</body>
+</html>

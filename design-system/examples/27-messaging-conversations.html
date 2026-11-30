@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conversations · Reviewpro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../foundation/shared.css" />
+  <link rel="stylesheet" href="../foundation/rp-icons.css" />
+  <style>
+    /* Page layout only (tokens). Pattern 27, Messaging › Conversations. The chat parts are kit-chat-* (shared.css, components/kit-chat.md).
+       The page is a grid under the breadcrumbs: folders + list (inbox), list + conversation, or mini list + conversation + side panel. */
+    .rp-content.chat-page { display: flex; flex-direction: column; height: calc(100vh - var(--top-bar-height)); padding: 0; background: var(--background-paper); --rp-surface: var(--background-paper); }
+    .chat-crumbs { padding: var(--spacing-1) var(--spacing-2); border-bottom: 1px solid var(--divider); }
+    .chat { position: relative; display: grid; flex: 1; grid-template-columns: 200px minmax(0, 1fr); min-height: 0; }
+    .chat-open { grid-template-columns: 340px minmax(0, 1fr); }
+    .chat-open.chat-side { grid-template-columns: 96px minmax(0, 1fr) 340px; }
+    .chat > * { min-width: 0; min-height: 0; }
+    .chat-left { display: flex; flex-direction: column; border-right: 1px solid var(--divider); }
+    .chat-left .kit-chat-folders { flex: 1; overflow-y: auto; }
+    .chat-left-foot { padding: var(--spacing-2); }
+    .chat-open .chat-left, .chat-folded .chat-left { display: none; }
+    .chat-folded:not(.chat-open) { grid-template-columns: minmax(0, 1fr); }
+    .chat-handle { position: absolute; top: 12px; left: 190px; z-index: 3; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: var(--radius-round); background: var(--blue-main); color: var(--text-inverse); cursor: pointer; }
+    .chat-handle .rp-icon { color: inherit; }
+    .chat-open .chat-handle, .chat-folded .chat-handle { left: 6px; top: 22px; }
+    .chat-list-col { display: flex; flex-direction: column; border-right: 1px solid var(--divider); }
+    .chat-list-head { display: flex; align-items: center; gap: var(--spacing-1); min-height: 56px; padding: var(--spacing-1) var(--spacing-2); border-bottom: 1px solid var(--divider); }
+    .chat-open .chat-list-head, .chat-folded .chat-list-head { padding-left: 32px; }
+    .chat-list-title { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+    .chat-list-title strong { overflow: hidden; font-weight: 400; white-space: nowrap; text-overflow: ellipsis; }
+    .chat-list-title span { color: var(--text-secondary); font-size: 12px; line-height: 18px; white-space: nowrap; }
+    .chat-open .chat-sort { width: 120px; }
+    .chat-list-tools { display: flex; flex: none; align-items: center; gap: var(--spacing-0-5); }
+    .chat-sort { width: 136px; }
+    .chat-search-row { display: flex; flex: 1; align-items: center; gap: var(--spacing-1); min-width: 0; } .chat-search-row .rp-search { flex: 1; }
+    .chat-filters { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: var(--spacing-1); min-width: 0; }
+    .chat-filters .rp-select { width: 150px; }
+    .chat-open .chat-filters-under { display: flex; flex-direction: column; gap: var(--spacing-1-5); padding: var(--spacing-1-5) var(--spacing-2); border-bottom: 1px solid var(--divider); }
+    .chat-open .chat-filters-under .rp-select { width: 100%; }
+    .chat-filters-under-actions { display: flex; justify-content: flex-end; gap: var(--spacing-1); }
+    .chat-list-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+    .chat-side .chat-list-head { display: none; }
+    .chat-side .chat-handle { display: none; }
+    .chat-empty { padding: var(--spacing-5) var(--spacing-2); }
+    .chat-conv { display: flex; flex-direction: column; }
+    .chat-conv-head { position: relative; z-index: 1; display: flex; align-items: center; gap: var(--spacing-1-5); min-height: 56px; padding: var(--spacing-1) var(--spacing-1) var(--spacing-1) var(--spacing-2); border-bottom: 1px solid var(--divider); }
+    .chat-conv-who { display: flex; flex: 1; align-items: center; gap: var(--spacing-1-5); min-width: 0; align-self: stretch; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+    .chat-conv-who::after { content: ""; position: absolute; inset: 0; } /* the whole bar opens Contact information; the actions sit above it */
+    .chat-conv-who:focus-visible { outline: none; } .chat-conv-head:has(.chat-conv-who:focus-visible) { outline: 2px solid var(--brand-rpp70); outline-offset: -2px; }
+    .chat-conv-head:has(.chat-conv-who:hover) { background: var(--neutral-05); }  /* hover: the whole bar */
+    .chat-conv-head:has(.chat-conv-who:active) { background: var(--neutral-10); } /* pressed */
+    .chat-conv-actions { position: relative; z-index: 1; }
+    .chat-conv-text { display: flex; flex-direction: column; min-width: 0; }
+    .chat-conv-text strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .chat-conv-text strong span { font-weight: 400; }
+    .chat-conv-text > span { color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+    .chat-conv-actions { display: flex; flex: none; align-items: center; gap: var(--spacing-1); }
+    .chat-conv-actions .rp-divider-vertical { height: 32px; margin: 0 var(--spacing-0-5); }
+    .chat-flagged .rp-icon { color: var(--red-main); }
+    .chat-conv .kit-chat-thread { flex: 1; }
+    .chat-conv-foot { display: flex; flex-direction: column; gap: 0; }
+    .chat-conv-foot > .rp-main-button { width: auto; margin: var(--spacing-1) var(--spacing-1-5) var(--spacing-1-5); }
+    .chat-conv-foot > .rp-alert { border-radius: 0; }
+    .chat-pick { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; gap: var(--spacing-1); color: var(--text-secondary); }
+    .chat-fields { display: flex; flex-direction: column; gap: var(--spacing-2); }
+    .chat-fields .rp-select, .chat-fields .rp-text-field, .chat-fields .rp-text-area { width: 100%; }
+    .chat-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-1); }
+    .chat-nick { display: flex; align-items: center; gap: var(--spacing-1-5); }
+    .chat-nick .kit-label-value { flex: 1; }
+    .chat-tags { display: flex; flex-wrap: wrap; gap: var(--spacing-0-5); margin: var(--spacing-1) 0; }
+    .chat-sec-title { margin: 0 0 var(--spacing-1); }
+    .chat-row-btn { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: var(--spacing-1) 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+    .chat-row-btn > span { display: inline-flex; align-items: center; gap: var(--spacing-1); }
+    .chat-panel-end { margin-top: auto; text-align: center; }
+    .chat-reply { display: block; width: 100%; padding: var(--spacing-1) var(--spacing-1); border: 0; border-radius: var(--radius-xs); background: none; color: inherit; font: inherit; font-size: 14px; line-height: 22px; text-align: left; cursor: pointer; }
+    .chat-reply:hover { background: var(--neutral-05); }
+    .chat-replies .rp-accordion-details { padding: 0 0 var(--spacing-1); }
+    .chat-tpl { display: flex; flex-direction: column; gap: var(--spacing-1-5); }
+    .chat-tpl .rp-form-control-label { align-items: flex-start; } .chat-tpl small { display: block; color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+  </style>
+</head>
+<body>
+  <header class="rp-top-bar">
+    <div class="rp-top-bar-left">
+      <img class="rp-top-bar-logo" src="../brand/establishment-logo.png" alt="" />
+      <button type="button" class="rp-top-bar-button rp-top-bar-establishment" data-rp-top-bar="establishment" aria-label="Select establishment">
+        <span class="rp-top-bar-establishment-text"><strong>Grand Marina Resort &amp; Spa</strong><span>Establishment view</span></span><span class="rp-icon rp-icon-size-32 rp-icon-down-big"></span>
+      </button>
+    </div>
+    <div class="rp-top-bar-right">
+      <button type="button" class="rp-icon-button" data-rp-top-bar="notifications" aria-label="Notifications" data-rp-tooltip="Notifications" data-rp-tooltip-placement="bottom"><span class="rp-badge rp-badge-error rp-badge-size-small"><span class="rp-icon rp-icon-alert"></span><span class="rp-badge-content">4</span></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="help" aria-label="Help" data-rp-tooltip="Help" data-rp-tooltip-placement="bottom"><span class="rp-icon rp-icon-question-mark"></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="apps" aria-label="App Launcher" data-rp-tooltip="App Launcher" data-rp-tooltip-placement="bottom"><span class="rp-icon rp-icon-size-32 rp-icon-shiji-menu"></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="account" aria-label="Account menu, Gregor Samsa" data-rp-user-name="Gregor Samsa" data-rp-user-email="gregor.samsa@coastalhotels.com"><span class="rp-avatar">GS</span></button>
+    </div>
+  </header>
+  <div class="rp-shell-body">
+    <nav class="rp-side-bar" aria-label="Main navigation">
+      <a class="rp-side-bar-item" href="#" data-rp-section="dashboard" aria-label="Dynamic Dashboard" data-rp-tooltip="Dynamic Dashboard" data-rp-tooltip-placement="right"><span class="rp-badge rp-badge-dot"><span class="rp-icon rp-icon-dashboard"></span><span class="rp-badge-content"></span></span></a>
+      <a class="rp-side-bar-item" href="#" data-rp-section="home" aria-label="My Page" data-rp-tooltip="My Page" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-home"></span></a>
+      <button type="button" class="rp-side-bar-item" data-rp-section="reviews" aria-label="Reviews" data-rp-tooltip="Reviews" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-reviews"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="surveys" aria-label="Surveys" data-rp-tooltip="Surveys" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-survey"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="semantic" aria-label="Semantic" data-rp-tooltip="Semantic" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-semantic"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="cases" aria-label="Cases" data-rp-tooltip="Cases" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-case"></span></button>
+      <button type="button" class="rp-side-bar-item rp-side-bar-item-active" data-rp-section="messaging" aria-label="Messaging" data-rp-tooltip="Messaging" data-rp-tooltip-placement="right" aria-controls="panel-messaging" aria-expanded="false" data-rp-current><span class="rp-icon rp-icon-messaging"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="guests" aria-label="Guests" data-rp-tooltip="Guests" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-guest"></span></button>
+      <a class="rp-side-bar-item" href="#" data-rp-section="analytics" aria-label="Analytics" data-rp-tooltip="Analytics" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-analytics"></span></a>
+      <button type="button" class="rp-side-bar-item" data-rp-section="manage" aria-label="Manage" data-rp-tooltip="Manage" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-manage"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="settings" aria-label="Settings" data-rp-tooltip="Settings" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-settings-outlined"></span></button>
+    </nav>
+    <aside class="rp-side-bar-panel" id="panel-messaging" aria-label="Messaging pages">
+      <div class="rp-side-bar-panel-header">Messaging</div>
+      <ul class="rp-side-bar-panel-list">
+        <li><a class="rp-side-bar-panel-item rp-side-bar-panel-item-active" href="#" aria-current="page"><span>Conversations</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="#"><span>Performance</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="#"><span>Chatbot Performance</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="#"><span>Chatbot Conversion</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="#"><span>Usage</span></a></li>
+      </ul>
+      <img class="rp-side-bar-panel-logo" src="../brand/reviewpro-reputation-logo.svg" alt="Reviewpro Reputation" />
+    </aside>
+    <main class="rp-content chat-page">
+      <h1 class="rp-visually-hidden">Conversations</h1>
+      <div class="chat-crumbs"><nav class="rp-breadcrumbs" aria-label="Breadcrumb"><a class="rp-breadcrumb-link" href="#">Messaging</a><span class="rp-breadcrumb-separator">/</span><a class="rp-breadcrumb-link" href="#">Conversations</a><span class="rp-breadcrumb-separator">/</span><span class="rp-breadcrumb-text" aria-current="page">Grand Marina Resort &amp; Spa</span></nav></div>
+      <div class="chat" id="chat">
+        <button type="button" class="chat-handle" id="handle"></button>
+        <section class="chat-left" aria-label="Folders">
+          <div class="kit-chat-folders" id="folders"></div>
+          <div class="chat-left-foot"><button type="button" class="rp-main-button rp-main-button-size-small rp-main-button-full-width" data-rp-open="newDialog"><span class="rp-icon rp-icon-send"></span>New message</button></div>
+        </section>
+        <section class="chat-list-col" aria-label="Conversation list">
+          <div class="chat-list-head" id="listHead"></div>
+          <div id="filtersUnder"></div>
+          <div class="chat-list-scroll" id="listScroll"></div>
+        </section>
+        <section class="chat-conv" id="conv" aria-label="Conversation" hidden></section>
+        <aside class="kit-chat-panel" id="panel" aria-label="Conversation details" hidden></aside>
+      </div>
+    </main>
+  </div>
+
+  <div class="rp-menu" id="convMenu" role="menu" aria-label="Conversation actions">
+    <button type="button" class="rp-menu-item" role="menuitem" data-act="panel" data-view="contact"><span class="rp-icon rp-icon-contact-info"></span> Contact information</button>
+    <button type="button" class="rp-menu-item" role="menuitem" data-act="select"><span class="rp-icon rp-icon-checkbox-on"></span> Select messages</button>
+    <button type="button" class="rp-menu-item" role="menuitem" data-act="flag" id="flagItem"><span class="rp-icon rp-icon-flag"></span> Flag conversation</button>
+  </div>
+
+  <div class="rp-dialog-overlay" id="newDialog">
+    <div class="rp-dialog rp-dialog-max-width-md" role="dialog" aria-modal="true" aria-labelledby="newDialog-title">
+      <div class="rp-dialog-title"><h2 class="rp-dialog-title-label" id="newDialog-title">New Message</h2><button type="button" class="rp-icon-button" data-rp-close aria-label="Close"><span class="rp-icon rp-icon-close"></span></button></div>
+      <div class="rp-dialog-content chat-fields" id="newForm">
+        <div class="rp-select rp-select-size-small rp-select-full-width" id="newChannel" data-rp-placeholder="Select"><span class="rp-field-label rp-field-label-required">Channel</span><button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Channel"><span class="rp-select-value">WhatsApp</span></button><div class="rp-menu" role="listbox"><button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">WhatsApp</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">SMS</button></div></div>
+        <div class="rp-text-field rp-text-field-size-small"><label class="rp-field-label rp-field-label-required" for="newPhone">Phone number</label><div class="rp-field-box"><input class="rp-field-input" id="newPhone" type="tel" placeholder="+34 600 000 000" /></div><span class="rp-field-helper">With the country code</span></div>
+        <div class="rp-select rp-select-size-small rp-select-full-width" id="newTemplate" data-rp-placeholder="Select"><span class="rp-field-label rp-field-label-required">Template</span><button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Template"><span class="rp-select-value rp-select-placeholder">Select</span></button><div class="rp-menu" role="listbox"><button type="button" class="rp-menu-item" role="option" aria-selected="false">Booking confirmation</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">Pre-arrival</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">Room ready</button></div></div>
+      </div>
+      <div class="rp-dialog-actions"><button type="button" class="rp-default-button rp-default-button-size-small" data-rp-close>Cancel</button><button type="button" class="rp-main-button rp-main-button-size-small" id="newSend">Send message</button></div>
+    </div>
+  </div>
+
+  <div class="rp-dialog-overlay" id="forwardDialog">
+    <div class="rp-dialog rp-dialog-max-width-xs" role="dialog" aria-modal="true" aria-labelledby="forwardDialog-title">
+      <div class="rp-dialog-title"><h2 class="rp-dialog-title-label" id="forwardDialog-title">Forward Conversation</h2><button type="button" class="rp-icon-button" data-rp-close aria-label="Close"><span class="rp-icon rp-icon-close"></span></button></div>
+      <div class="rp-dialog-content chat-fields">
+        <p class="rp-text-body2">The workgroup gets the conversation and you stop handling it.</p>
+        <div class="rp-select rp-select-size-small rp-select-full-width" id="forwardTo" data-rp-placeholder="Select"><span class="rp-field-label rp-field-label-required">Workgroup</span><button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Workgroup"><span class="rp-select-value rp-select-placeholder">Select</span></button><div class="rp-menu" role="listbox"><button type="button" class="rp-menu-item" role="option" aria-selected="false">Front Office</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">Housekeeping</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">Concierge</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">Spa</button></div></div>
+      </div>
+      <div class="rp-dialog-actions"><button type="button" class="rp-default-button rp-default-button-size-small" data-rp-close>Cancel</button><button type="button" class="rp-main-button rp-main-button-size-small" id="forwardSend">Forward</button></div>
+    </div>
+  </div>
+
+  <div class="rp-dialog-overlay" id="templateDialog">
+    <div class="rp-dialog rp-dialog-max-width-md" role="dialog" aria-modal="true" aria-labelledby="templateDialog-title">
+      <div class="rp-dialog-title"><h2 class="rp-dialog-title-label" id="templateDialog-title">WhatsApp Templates</h2><button type="button" class="rp-icon-button" data-rp-close aria-label="Close"><span class="rp-icon rp-icon-close"></span></button></div>
+      <div class="rp-dialog-content chat-tpl" role="radiogroup" aria-label="Templates">
+        <label class="rp-form-control-label"><input type="radio" class="rp-radio" name="tpl" value="Your room is ready. You can collect your key at reception." checked /> <span>Room ready<small>Your room is ready. You can collect your key at reception.</small></span></label>
+        <label class="rp-form-control-label"><input type="radio" class="rp-radio" name="tpl" value="We missed your message. Reply here and our team will help you." /> <span>Follow-up<small>We missed your message. Reply here and our team will help you.</small></span></label>
+        <label class="rp-form-control-label"><input type="radio" class="rp-radio" name="tpl" value="How would you rate your stay with us?" /> <span>Stay rating<small>How would you rate your stay with us?</small></span></label>
+      </div>
+      <div class="rp-dialog-actions"><button type="button" class="rp-default-button rp-default-button-size-small" data-rp-close>Cancel</button><button type="button" class="rp-main-button rp-main-button-size-small" id="templateSend">Send template</button></div>
+    </div>
+  </div>
+
+  <div class="rp-dialog-overlay" id="blockDialog">
+    <div class="rp-dialog rp-dialog-max-width-xs" role="dialog" aria-modal="true" aria-labelledby="blockDialog-title">
+      <div class="rp-dialog-title"><h2 class="rp-dialog-title-label" id="blockDialog-title">Block this contact?</h2><button type="button" class="rp-icon-button" data-rp-close aria-label="Close"><span class="rp-icon rp-icon-close"></span></button></div>
+      <div class="rp-dialog-content"><p>You stop getting messages from this contact. You can unblock them later.</p></div>
+      <div class="rp-dialog-actions"><button type="button" class="rp-default-button rp-default-button-size-small" data-rp-close>Cancel</button><button type="button" class="rp-main-button rp-main-button-size-small rp-main-button-danger" id="blockSend">Block contact</button></div>
+    </div>
+  </div>
+
+  <script src="../foundation/shared.js"></script>
+  <script>
+    /* Page logic. CONVS holds the conversations and their messages; STATE the open folder, list tools, the open conversation and side panel.
+       render() draws the folders, the list (wide, compact or mini) and the conversation; the side panel has four views. */
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+      function now() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+      function snack(m, v) { rpSnackbar(m, v || 'confirmation'); }
+      var CH = { whatsapp: ['WhatsApp', 'whatsapp-color'], telegram: ['Telegram', 'telegram-color'], messenger: ['Messenger', 'fb-messenger-color'], web: ['Web chat', 'web-messenger-color'], sms: ['SMS', 'sms'], viber: ['Viber', 'viber-color'] };
+      var SV = { FD: 'Front Desk', CO: 'Concierge', SP: 'Spa' };
+      var LANG = { English: 'EN', Italian: 'IT', German: 'DE', Spanish: 'ES' };
+      var WELCOME = { t: 'bot', label: 'Welcome message', text: 'Welcome to Grand Marina Resort & Spa. A member of our team will be with you shortly.' };
+      var WAITING = { t: 'bot', label: 'Waiting message', text: 'Thank you for your patience. Our team is busy and will reply as soon as possible.' };
+      function C(o) { o.messages = o.messages || []; o.notes = o.notes || []; o.tags = o.tags || []; return o; }
+      var CONVS = [
+        C({ id: 'c1', name: 'Mrs Samsa', ch: 'telegram', sv: 'FD', lang: 'English', w: '2 days ago', s: '2 d', unread: 3, files: 1, messages: [{ t: 'day', text: '22/11/2026' }, { t: 'in', text: 'Hello', time: '14:44' }, { t: 'audio', time: '14:45' }, Object.assign({ time: '14:45' }, WELCOME), Object.assign({ time: '14:46' }, WAITING), { t: 'in', text: 'Could we have breakfast in the room tomorrow?', time: '17:06' }] }),
+        C({ id: 'c2', name: '+34 611 204 871', ch: 'web', sv: 'CO', lang: 'English', w: '2 days ago', s: '2 d', unread: 1, messages: [{ t: 'day', text: '22/11/2026' }, { t: 'in', text: 'Is the spa open on Sunday?', time: '10:12' }, Object.assign({ time: '10:12' }, WAITING)] }),
+        C({ id: 'c3', name: 'The chief clerk', ch: 'telegram', sv: 'CO', lang: 'English', w: '2 days ago', s: '2 d', unread: 3, alert: true, escalated: 'Front Office', messages: [{ t: 'day', text: '22/11/2026' }, { t: 'in', text: 'I have been waiting for an answer since this morning.', time: '12:42' }, Object.assign({ time: '12:42' }, WELCOME), { t: 'in', text: 'Nobody has replied yet.', time: '12:43' }, Object.assign({ time: '12:44' }, WAITING), { t: 'event', text: 'This conversation was escalated to Front Office automatically at 12:46' }] }),
+        C({ id: 'c4', name: '+34 622 418 093', ch: 'web', sv: 'FD', lang: 'English', w: '2 days ago', s: '2 d', unread: 1, flagged: true, messages: [{ t: 'day', text: '22/11/2026' }, { t: 'in', text: 'The heating in room 214 does not work.', time: '13:36', flag: true }, Object.assign({ time: '13:36' }, WELCOME), Object.assign({ time: '13:36' }, WAITING)] }),
+        C({ id: 'c5', name: 'The middle lodger', ch: 'web', sv: 'FD', lang: 'English', w: '2 days ago', s: '2 d', unread: 3, alert: true, escalated: 'Front Office', messages: [{ t: 'day', text: '22/11/2026' }, { t: 'in', text: '“Where is our breakfast?”', time: '08:02' }, Object.assign({ time: '08:02' }, WAITING), { t: 'event', text: 'This conversation was escalated to Front Office automatically at 08:20' }] }),
+        C({ id: 'c6', name: '+39 347 551 0921', ch: 'web', sv: 'FD', lang: 'Italian', w: '2 days ago', s: '2 d', unread: 2, messages: [{ t: 'day', text: '22/11/2026' }, { t: 'in', text: 'Avete un parcheggio?', time: '09:40' }, { t: 'bot', label: 'Waiting message', text: 'I nostri agenti sono occupati. Ti risponderemo al più presto.', time: '09:40' }] }),
+        C({ id: 'c7', name: 'The charwoman', phone: '+34 677 713 727', ch: 'whatsapp', sv: 'SP', lang: 'English', w: 'a month ago', s: '1 mo', unread: 1, forwarded: 'Housekeeping', window: true, messages: [{ t: 'day', text: '01/10/2026' }, { t: 'event', text: 'Gregor Samsa assigned this conversation at 11:53' }, { t: 'out', text: 'Hello and welcome to our hotel.', time: '11:53', by: 'GS' }, { t: 'event', text: 'Gregor Samsa resolved this conversation at 11:54' }, { t: 'tpl', label: 'Autoreply', text: 'How would you rate your experience with our messaging service?', time: '11:54', rating: true }, { t: 'day', text: '15/10/2026' }, { t: 'out', text: 'Dear guest, your room is ready.', time: '12:08', by: 'GS' }, { t: 'in', text: 'Thank you, I will come down now.', time: '12:08' }, { t: 'event', text: 'Gregor Samsa forwarded this conversation to Housekeeping at 12:10' }] }),
+        C({ id: 'c8', name: 'The cook', ch: 'messenger', sv: 'FD', lang: 'English', w: '13 days ago', s: '13 d', mine: true, blocked: true, notes: [{ text: 'Asked for a late dinner on Friday.', by: 'Grete Samsa', at: '11/11/2026 11:40' }], messages: [{ t: 'day', text: '11/11/2026' }, { t: 'image', name: 'autumn-menu.jpg', time: '11:49' }, { t: 'image', name: 'IMG_2041.jpg', time: '11:49' }, Object.assign({ time: '11:50' }, WAITING)] }),
+        C({ id: 'c9', name: 'The doctor', ch: 'web', sv: 'FD', lang: 'English', w: '2 days ago', s: '2 d', mine: true, messages: [{ t: 'day', text: '22/11/2026' }, { t: 'in', text: 'Hello. Are you open at this time?', time: '11:47' }, { t: 'bot', label: 'Out of office message', text: 'Our team is out of the office. We will reply as soon as possible.', time: '11:47' }, { t: 'in', text: 'Thank you.', time: '11:47' }, { t: 'in', text: 'I need the hotel address.', time: '11:48' }, { t: 'event', text: 'Gregor Samsa assigned this conversation at 11:48' }, { t: 'event', text: 'Gregor Samsa resolved this conversation at 11:53' }, { t: 'event', text: 'Gregor Samsa assigned this conversation at 12:00' }, { t: 'in', text: 'Are you there now?', time: '12:15' }, Object.assign({ time: '12:15' }, WAITING), { t: 'in', text: 'Thank you.', time: '12:16' }] }),
+        C({ id: 'c10', name: 'The locksmith', phone: '+34 666 757 362', ch: 'sms', sv: 'FD', lang: 'English', w: '6 days ago', s: '6 d', mine: true, failed: true, messages: [{ t: 'day', text: '05/02/2026' }, { t: 'event', text: 'Gregor Samsa released this conversation at 09:14' }, { t: 'event', text: 'Gregor Samsa assigned this conversation at 09:14' }, { t: 'day', text: '18/11/2026' }, { t: 'in', text: 'Can you send me the photo of the lock?', time: '13:30' }, { t: 'image', name: 'lock-room-214.jpg', time: '13:35', out: true, failed: true }] }),
+        C({ id: 'c11', name: 'A cashier from a hat shop', phone: '+34 637 227 125', ch: 'sms', sv: 'FD', lang: 'Spanish', w: '2 years ago', s: '2 yr', outbound: true, failed: true, messages: [{ t: 'day', text: '12/02/2025' }, { t: 'event', text: 'Grete Samsa assigned this conversation at 10:48' }, { t: 'out', text: 'Your booking is confirmed.', time: '10:49', by: 'GR' }, { t: 'event', text: 'This contact was blocked at 10:50' }, { t: 'event', text: 'This contact was unblocked at 10:50' }, { t: 'day', text: '14/02/2025' }, { t: 'file', name: 'Spa-price-list.pdf', date: '14/02/2025', time: '11:30', by: 'GR' }, { t: 'event', text: 'This conversation was resolved automatically at 11:40' }, { t: 'day', text: '13/03/2025' }, { t: 'tpl', label: 'Autoreply', text: 'Thank you for your stay.', time: '10:01', failed: true }] }),
+        C({ id: 'c12', name: 'The eldest lodger', ch: 'whatsapp', sv: 'CO', lang: 'German', w: '10 months ago', s: '10 mo', chatbot: true, messages: [{ t: 'day', text: '02/02/2026' }, { t: 'in', text: 'Wann ist das Frühstück?', time: '07:10' }, { t: 'tpl', label: 'Chatbot', text: 'Breakfast is served from 07:00 to 10:30 in the Marina restaurant.', time: '07:10' }] }),
+        C({ id: 'c13', name: '+44 7700 900 123', ch: 'sms', sv: 'FD', lang: 'English', w: '3 years ago', s: '3 yr', outbound: true, failed: true, messages: [{ t: 'day', text: '10/06/2023' }, { t: 'tpl', label: 'Template', text: 'Your room is ready.', time: '12:00', failed: true }] }),
+        C({ id: 'c14', name: 'A chambermaid', ch: 'viber', sv: 'SP', lang: 'English', w: 'a month ago', s: '1 mo', assignee: 'AN', messages: [{ t: 'day', text: '20/10/2026' }, { t: 'in', text: 'Do you have a room with a view of the hospital?', time: '16:20' }, { t: 'out', text: 'Yes, rooms 301 to 305 face the street.', time: '16:25', by: 'AN' }] })
+      ];
+      CONVS.forEach(function (c, i) { c.order = i; c.initials = initials(c.name); });
+      function initials(n) { if (/^\+/.test(n)) return n.replace(/\D/g, '').slice(-3, -1); var w = n.replace(/^(The|A|Mr|Mrs)\s+/i, '').split(/\s+/); return (w[0][0] + (w[1] ? w[1][0] : (w[0][1] || ''))).toUpperCase(); }
+      function last(c) { for (var i = c.messages.length - 1; i >= 0; i--) { var m = c.messages[i]; if (m.text && m.t !== 'event' && m.t !== 'day') return m.text; if (m.t === 'image') return m.name; if (m.t === 'file') return m.name; if (m.t === 'audio') return 'Audio message'; } return ''; }
+      var FOLDERS = [['all', 'All Conversations'], ['chatbot', 'Chatbot'], ['escalated', 'Escalated'], ['unassigned', 'Unassigned'], ['mine', 'My Conversations'], ['forwarded', 'Forwarded'], ['outbound', 'Outbound']];
+      function inFolder(c, f) {
+        if (f === 'all') return true; if (f === 'chatbot') return !!c.chatbot; if (f === 'escalated') return !!c.escalated && !c.mine; if (f === 'forwarded') return !!c.forwarded;
+        if (f === 'outbound') return !!c.outbound; if (f === 'mine') return !!c.mine; if (f === 'unassigned') return !c.mine && !c.assignee && !c.chatbot && !c.outbound; return false;
+      }
+      var ST = { fold: false, folder: 'unassigned', open: null, panel: null, tool: null, q: '', sort: 'Newest', filters: {}, draft: {}, selecting: false, sel: {}, noteSort: 'Newest first', caseMore: false, nickEdit: false, qrq: '', file: null };
+      var chat = $('chat');
+      function cur() { return CONVS.filter(function (c) { return c.id === ST.open; })[0]; }
+      function visible() {
+        var q = ST.q.trim().toLowerCase(), f = ST.filters;
+        var list = CONVS.filter(function (c) {
+          if (!inFolder(c, ST.folder)) return false;
+          if (q && (c.name + ' ' + (c.phone || '') + ' ' + SV[c.sv] + ' ' + CH[c.ch][0] + ' ' + c.tags.join(' ')).toLowerCase().indexOf(q) < 0) return false;
+          if (f.Status && f.Status.length && f.Status.indexOf(c.mine || c.assignee ? 'Open' : 'New') < 0) return false;
+          if (f['Messaging service'] && f['Messaging service'].length && f['Messaging service'].indexOf(SV[c.sv]) < 0) return false;
+          if (f.Language && f.Language.length && f.Language.indexOf(c.lang) < 0) return false;
+          if (f.Channel && f.Channel.length && f.Channel.indexOf(CH[c.ch][0]) < 0) return false;
+          return true;
+        });
+        list.sort(function (a, b) { return ST.sort === 'Oldest' ? b.order - a.order : ST.sort === 'Unread first' ? ((b.unread || 0) - (a.unread || 0)) || a.order - b.order : a.order - b.order; });
+        return list;
+      }
+      /* ═══ folders ═══ */
+      function renderFolders() {
+        $('folders').innerHTML = FOLDERS.map(function (f) {
+          var n = CONVS.filter(function (c) { return inFolder(c, f[0]); }).length, on = ST.folder === f[0];
+          return '<button type="button" class="kit-chat-folder' + (on ? ' kit-chat-folder-selected' : '') + '" data-act="folder" data-f="' + f[0] + '"' + (on ? ' aria-current="true"' : '') + '><span>' + f[1] + '</span>' + (n && f[0] !== 'chatbot' && f[0] !== 'outbound' || on ? '<span class="kit-chat-folder-count">' + n + '</span>' : '') + '</button>';
+        }).join('');
+      }
+      /* ═══ list ═══ */
+      function sel(id, label, opts, vals, multiple) {
+        return '<div class="rp-select rp-select-size-small' + (multiple ? ' rp-select-multiple' : '') + '" data-tool="' + id + '" data-rp-placeholder="' + (multiple ? label : 'Select') + '">' + (multiple ? '' : '<span class="rp-field-label">' + label + '</span>') + '<button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="' + label + '"><span class="rp-select-value' + (vals.length ? '' : ' rp-select-placeholder') + '">' + esc(vals.length ? (vals.length > 2 ? vals.length + ' selected' : vals.join(', ')) : (multiple ? label : 'Select')) + '</span></button><div class="rp-menu" role="listbox"' + (multiple ? ' aria-multiselectable="true"' : '') + '>' +
+          opts.map(function (o) { var on = vals.indexOf(o) >= 0; return '<button type="button" class="rp-menu-item' + (on ? ' rp-menu-item-selected' : '') + '" role="option" aria-selected="' + on + '">' + (multiple ? '<span class="rp-checkbox-glyph"></span>' : '') + esc(o) + '</button>'; }).join('') + '</div></div>';
+      }
+      var FILTERS = [['Status', ['New', 'Open']], ['Messaging service', ['Front Desk', 'Concierge', 'Spa']], ['Language', ['English', 'Italian', 'German', 'Spanish']], ['Channel', ['WhatsApp', 'Telegram', 'Messenger', 'Web chat', 'SMS', 'Viber']]];
+      function filtersHTML() { return FILTERS.map(function (f) { return sel('f:' + f[0], f[0], f[1], ST.draft[f[0]] || [], true); }).join(''); }
+      function sortHTML() { return '<div class="chat-sort">' + sel('sort', 'Sort by', ['Newest', 'Oldest', 'Unread first'], [ST.sort], false) + '</div>'; }
+      function iconBtn(act, icon, label, extra) { return '<button type="button" class="rp-icon-button" data-act="' + act + '" aria-label="' + label + '" data-rp-tooltip="' + label + '"' + (extra || '') + '><span class="rp-icon rp-icon-' + icon + '"></span></button>'; }
+      function renderListHead() {
+        var n = visible().length, open = !!ST.open, folderName = FOLDERS.filter(function (f) { return f[0] === ST.folder; })[0][1], count = n + ' conversation' + (n === 1 ? '' : 's'), h = '';
+        var filterCount = Object.keys(ST.filters).reduce(function (p, k) { return p + ST.filters[k].length; }, 0);
+        var filterBtn = '<button type="button" class="rp-icon-button" data-act="tool" data-tool-name="filter" aria-label="Filters" data-rp-tooltip="Filters" aria-expanded="' + (ST.tool === 'filter') + '">' + (filterCount ? '<span class="rp-badge rp-badge-size-small"><span class="rp-icon rp-icon-filter"></span><span class="rp-badge-content">' + filterCount + '</span></span>' : '<span class="rp-icon rp-icon-filter"></span>') + '</button>';
+        if (ST.tool === 'search') {
+          h = '<div class="chat-search-row"><div class="rp-search rp-search-size-small"><div class="rp-field-box"><span class="rp-icon rp-icon-search"></span><input class="rp-field-input" type="search" id="searchInput" placeholder="Search by name, phone number, messaging service or tag" aria-label="Search conversations" value="' + esc(ST.q) + '" /></div></div>' + iconBtn('closeTool', 'close', 'Close the search') + (open ? '' : filterBtn) + '</div>' + (open ? '' : sortHTML());
+        } else if (ST.tool === 'filter' && !open) {
+          h = '<div class="chat-filters">' + filtersHTML() + iconBtn('clearFilters', 'close', 'Clear the filters') + iconBtn('applyFilters', 'check', 'Apply the filters') + '</div>' + sortHTML();
+        } else {
+          h = (open || ST.fold ? '<div class="chat-list-title"><strong>' + folderName + '</strong><span>' + count + '</span></div>' : '<div class="chat-list-title"><span>' + count + '</span></div>') + '<div class="chat-list-tools">' + iconBtn('tool', 'search', 'Search', ' data-tool-name="search"') + filterBtn + '</div>' + sortHTML();
+        }
+        $('listHead').innerHTML = h;
+        $('filtersUnder').className = ST.tool === 'filter' && open ? 'chat-filters-under' : '';
+        $('filtersUnder').innerHTML = ST.tool === 'filter' && open ? filtersHTML() + '<div class="chat-filters-under-actions"><button type="button" class="rp-default-button rp-default-button-size-small" data-act="clearFilters">Clear</button><button type="button" class="rp-main-button rp-main-button-size-small" data-act="applyFilters">Apply</button></div>' : '';
+      }
+      function itemHTML(c) {
+        var ch = CH[c.ch], prev = last(c), assign = '';
+        if (c.mine) assign = '<span class="rp-avatar rp-avatar-size-24" aria-label="Assigned to you" data-rp-tooltip="Assigned to you">GS</span>';
+        else if (c.assignee) assign = '<span class="rp-avatar rp-avatar-size-24" aria-label="Assigned to Anna" data-rp-tooltip="Assigned to Anna">' + c.assignee + '</span>';
+        else if (!c.chatbot) assign = '<button type="button" class="rp-icon-button rp-icon-button-primary rp-icon-button-squared" data-act="assign" data-id="' + c.id + '" aria-label="Assign ' + esc(c.name) + ' to me" data-rp-tooltip="Assign to me"><span class="rp-icon rp-icon-add-user"></span></button>';
+        return '<div class="kit-chat-item' + (ST.open === c.id ? ' kit-chat-item-selected' : '') + (c.unread ? ' kit-chat-item-unread' : '') + (c.failed ? ' kit-chat-item-failed' : '') + '">' +
+          '<span class="kit-chat-avatar' + (c.alert ? ' kit-chat-avatar-alert' : '') + '"><span class="rp-avatar rp-avatar-round rp-avatar-size-40">' + esc(c.initials) + '</span><span class="kit-chat-avatar-channel" aria-label="' + ch[0] + '"><span class="rp-icon rp-icon-' + ch[1] + '"></span></span></span>' +
+          '<span class="kit-chat-item-body"><span class="kit-chat-item-head"><button type="button" class="kit-chat-item-open kit-chat-item-name" data-act="open" data-id="' + c.id + '"' + (ST.open === c.id ? ' aria-current="true"' : '') + '>' + esc(c.name) + '</button><span class="kit-chat-item-hub">· ' + SV[c.sv] + '</span></span><span class="kit-chat-item-preview">' + esc(prev) + '</span></span>' +
+          '<span class="kit-chat-item-meta">' + (c.flagged ? '<span class="rp-icon rp-icon-size-20 rp-icon-flag-marked kit-chat-item-flag" role="img" aria-label="Flagged"></span>' : '') + '<span class="kit-chat-item-time">' + (ST.open ? c.s : c.w) + '</span>' +
+          '<span class="rp-chip rp-chip-size-small rp-chip-deactivated">' + (ST.open ? LANG[c.lang] : c.lang) + '</span>' + '<span class="kit-chat-item-status"><span class="rp-chip rp-chip-size-small rp-chip-info">' + (c.mine || c.assignee ? 'Open' : 'New') + '</span></span>' +
+          '<span class="kit-chat-item-service" data-rp-tooltip="' + SV[c.sv] + '">' + c.sv + '</span>' + assign + (c.failed ? '<span class="rp-icon rp-icon-size-20 rp-icon-error kit-chat-item-error" role="img" aria-label="Not delivered"></span>' : '<span class="kit-chat-item-count" aria-label="' + (c.unread ? c.unread + ' unread' : '') + '">' + (c.unread || '') + '</span>') + '</span></div>';
+      }
+      function renderList() {
+        var list = visible(), sc = $('listScroll');
+        var mode = ST.panel && ST.open ? ' kit-chat-list-mini' : ST.open ? ' kit-chat-list-compact' : '';
+        sc.innerHTML = list.length ? '<div class="kit-chat-list' + mode + '">' + list.map(itemHTML).join('') + '</div>' :
+          '<div class="rp-placeholder rp-placeholder-show chat-empty"><span class="rp-icon rp-icon-size-80 rp-icon-empty-inbox"></span><div class="rp-placeholder-content"><span class="rp-placeholder-title">No conversations found</span><span>Try another name or phone number, or clear the filters</span></div><button type="button" class="rp-default-button rp-default-button-size-small" data-act="clearAll">Clear filters</button></div>';
+      }
+      /* ═══ conversation ═══ */
+      function bubble(m, c, i) {
+        var sel = ST.selecting && m.t !== 'day' && m.t !== 'event' ? '<input type="checkbox" class="rp-checkbox kit-chat-message-select" data-i="' + i + '" aria-label="Select this message"' + (ST.sel[i] ? ' checked' : '') + ' />' : '';
+        var meta = function (t, out, failed) { return '<span class="kit-chat-bubble-meta">' + (failed ? 'Not delivered ' : '') + t + (out ? (failed ? ' <span class="rp-icon rp-icon-error" role="img" aria-label="Not delivered"></span>' : ' <span class="rp-icon rp-icon-double-check" role="img" aria-label="Delivered"></span>') : '') + '</span>'; };
+        var mc = 'kit-chat-message' + (ST.selecting ? ' kit-chat-message-selecting' : '');
+        if (m.t === 'day') return '<div class="kit-chat-day">' + m.text + '</div>';
+        if (m.t === 'event') return '<div class="kit-chat-event">' + esc(m.text) + '</div>';
+        if (m.t === 'in') return '<div class="' + mc + '">' + sel + '<div class="kit-chat-bubble">' + (m.flag ? '' : '') + esc(m.text) + '<span class="kit-chat-bubble-meta">' + (m.flag ? '<span class="rp-icon rp-icon-flag-marked kit-chat-item-flag" role="img" aria-label="Flagged"></span>' : '') + m.time + '</span></div></div>';
+        if (m.t === 'audio') return '<div class="' + mc + '">' + sel + '<div class="kit-chat-bubble"><span class="kit-chat-audio"><button type="button" class="rp-icon-button rp-icon-button-size-small" data-act="play" aria-label="Play the audio message"><span class="rp-icon rp-icon-play"></span></button><span data-ref="atime">0:00</span><span class="kit-chat-audio-track"><span data-ref="aknob"></span></span><span>0:05</span><span class="rp-icon rp-icon-size-20 rp-icon-volume" style="color: var(--orange-main)" aria-hidden="true"></span></span><span class="kit-chat-bubble-meta">' + m.time + '</span></div></div>';
+        if (m.t === 'image') { var out = m.out; return '<div class="' + mc + (out ? ' kit-chat-message-outgoing' : '') + '">' + sel + '<div class="kit-chat-bubble' + (out ? (m.failed ? ' kit-chat-bubble-failed' : ' kit-chat-bubble-staff') : '') + '"><span class="kit-chat-media" role="img" aria-label="Image ' + esc(m.name) + '"><span class="rp-icon rp-icon-size-48 rp-icon-image"></span>' + esc(m.name) + '</span>' + meta(m.time, out, m.failed) + '</div>' + (out ? '<span class="kit-chat-message-sender" aria-label="Sent by Gregor Samsa">GS</span>' : '') + '</div>'; }
+        if (m.t === 'bot' || m.t === 'tpl') return '<div class="' + mc + ' kit-chat-message-outgoing">' + sel + '<div class="kit-chat-bubble ' + (m.failed ? 'kit-chat-bubble-failed' : m.t === 'bot' ? 'kit-chat-bubble-bot' : 'kit-chat-bubble-template') + '"><span class="kit-chat-bubble-label">' + m.label + '</span>' + esc(m.text) + (m.rating ? '<ol class="kit-chat-rating">' + ['Terrible', 'Bad', 'OK', 'Good', 'Great'].map(function (r, k) { return '<li><b>' + (k + 1) + '</b>' + r + '</li>'; }).join('') + '</ol>' : '') + meta(m.time, true, m.failed) + '</div><span class="kit-chat-message-sender" aria-label="Sent automatically"><span class="rp-icon rp-icon-chatbot"></span></span></div>';
+        if (m.t === 'out') return '<div class="' + mc + ' kit-chat-message-outgoing">' + sel + '<div class="kit-chat-bubble kit-chat-bubble-staff">' + esc(m.text) + meta(m.time, true) + '</div><span class="kit-chat-message-sender" aria-label="Sent by ' + (m.by === 'GS' ? 'Gregor Samsa' : m.by === 'GR' ? 'Grete Samsa' : 'Anna') + '">' + m.by + '</span></div>';
+        if (m.t === 'file') return '<div class="' + mc + ' kit-chat-message-outgoing">' + sel + '<div class="kit-chat-bubble kit-chat-bubble-staff"><span class="kit-chat-file"><span class="rp-icon rp-icon-pdf"></span><span><a class="rp-link" href="#" data-act="stub" data-msg="Downloads ' + esc(m.name) + '">' + esc(m.name) + '</a><small>' + m.date + '</small></span></span>' + meta(m.time, true) + '</div><span class="kit-chat-message-sender" aria-label="Sent by Grete Samsa">' + m.by + '</span></div>';
+        return '';
+      }
+      function renderConv() {
+        var c = cur(), el = $('conv');
+        if (!c) { el.hidden = true; return; }
+        el.hidden = false; var ch = CH[c.ch], h = '';
+        h += '<div class="chat-conv-head"><button type="button" class="chat-conv-who" data-act="contact" aria-expanded="' + (ST.panel === 'contact') + '" aria-label="' + esc(c.name) + ', ' + c.lang + '. Contact information" data-rp-tooltip="Contact information" data-rp-tooltip-placement="bottom"><span class="kit-chat-avatar' + (c.alert ? ' kit-chat-avatar-alert' : '') + '"><span class="rp-avatar rp-avatar-round rp-avatar-size-40">' + esc(c.initials) + '</span><span class="kit-chat-avatar-channel" aria-label="' + ch[0] + '"><span class="rp-icon rp-icon-' + ch[1] + '"></span></span></span>' +
+          '<span class="chat-conv-text"><strong>' + esc(c.name) + (c.phone ? ' <span>(' + c.phone + ')</span>' : '') + '</strong><span>' + c.lang + '</span></span></button><h2 class="rp-visually-hidden">Conversation with ' + esc(c.name) + '</h2><div class="chat-conv-actions">';
+        if (c.mine) h += '<button type="button" class="rp-default-button rp-default-button-size-small" data-act="release"><span class="rp-icon rp-icon-release"></span>Release</button>';
+        h += '<button type="button" class="rp-main-button rp-main-button-size-small" data-act="resolve"><span class="rp-icon rp-icon-completed"></span>Resolve</button>';
+        if (c.mine) h += '<button type="button" class="rp-default-button rp-default-button-size-small" data-rp-open="forwardDialog"><span class="rp-icon rp-icon-forward"></span>Forward</button>';
+        h += '<hr class="rp-divider rp-divider-vertical" />' + '<button type="button" class="rp-icon-button" data-act="panel" data-view="notes" aria-label="Notes' + (c.notes.length ? ', ' + c.notes.length : '') + '" data-rp-tooltip="Notes">' + (c.notes.length ? '<span class="rp-badge rp-badge-size-small"><span class="rp-icon rp-icon-notes"></span><span class="rp-badge-content">' + c.notes.length + '</span></span>' : '<span class="rp-icon rp-icon-notes"></span>') + '</button>' +
+          iconBtn('panel', 'case', 'Create case', ' data-view="case"') +
+          (c.flagged ? '<button type="button" class="rp-icon-button chat-flagged" data-act="flag" aria-label="Remove the flag" data-rp-tooltip="Remove the flag"><span class="rp-icon rp-icon-flag-marked"></span></button>' : '') +
+          '<button type="button" class="rp-icon-button" data-rp-menu="convMenu" aria-haspopup="menu" aria-expanded="false" aria-label="More actions"><span class="rp-icon rp-icon-actions"></span></button></div></div>';
+        h += '<div class="kit-chat-thread" id="thread" tabindex="0" aria-label="Messages">' + c.messages.map(function (m, i) { return bubble(m, c, i); }).join('') + '</div><div class="chat-conv-foot">';
+        if (ST.selecting) {
+          var n = Object.keys(ST.sel).filter(function (k) { return ST.sel[k]; }).length;
+          h += '<div class="kit-chat-selection-bar"><button type="button" class="rp-icon-button" data-act="endSelect" aria-label="Stop selecting" data-rp-tooltip="Stop selecting"><span class="rp-icon rp-icon-close"></span></button><span class="rp-text-body2 rp-text-secondary" aria-live="polite">' + (n === 1 ? '1 message selected' : n + ' messages selected') + '</span><div>' + iconBtn('copySel', 'copy', 'Copy the messages') + iconBtn('shareSel', 'share', 'Share the messages') + '</div></div>';
+        } else {
+          if (c.escalated) h += '<div class="rp-alert rp-alert-compact rp-alert-info" role="status"><span class="rp-icon rp-icon-check"></span><div class="rp-alert-content">This conversation was escalated to ' + c.escalated + '</div></div>';
+          if (c.forwarded) h += '<div class="rp-alert rp-alert-compact rp-alert-info" role="status"><span class="rp-icon rp-icon-check"></span><div class="rp-alert-content">This conversation was forwarded to ' + c.forwarded + '</div></div>';
+          if (c.window) h += '<div class="rp-alert rp-alert-compact" role="status"><span class="rp-icon rp-icon-info"></span><div class="rp-alert-content">Until the guest replies, you can only send them approved WhatsApp templates. Additional fees apply: see the WhatsApp pricing policy.</div></div><button type="button" class="rp-main-button rp-main-button-size-small rp-main-button-full-width" data-rp-open="templateDialog"><span class="rp-icon rp-icon-template"></span>Use WhatsApp templates</button>';
+          else if (c.blocked) h += '<div class="rp-alert rp-alert-compact rp-alert-info" role="status"><span class="rp-icon rp-icon-info"></span><div class="rp-alert-content">Messenger only lets you write again after the guest sends a new message</div></div>';
+          else if (c.mine) h += '<div class="kit-chat-composer"><label class="rp-visually-hidden" for="composer">Message</label><textarea class="kit-chat-composer-input" id="composer" placeholder="Write your message"></textarea><div class="kit-chat-composer-actions"><div class="kit-chat-composer-tools">' + iconBtn('attach', 'attach', 'Attach a file') + iconBtn('stub', 'emoji7', 'Add an emoji', ' data-msg="The emoji picker is not part of this pattern"') + iconBtn('panel', 'quick-replies', 'Quick replies', ' data-view="quick"') + '</div><button type="button" class="rp-main-button rp-main-button-size-small" data-act="send">Send</button></div></div>';
+          else if (!c.chatbot && !c.assignee) h += '<button type="button" class="rp-main-button rp-main-button-size-small rp-main-button-full-width" data-act="assignOpen"><span class="rp-icon rp-icon-add-user"></span>Assign to me</button>';
+        }
+        h += '</div>';
+        el.innerHTML = h;
+        var th = $('thread'); th.scrollTop = th.scrollHeight;
+        $('flagItem').innerHTML = '<span class="rp-icon rp-icon-flag"></span> ' + (c.flagged ? 'Remove the flag' : 'Flag conversation');
+      }
+      /* ═══ side panel ═══ */
+      function panelHead(title, back, extra) {
+        return '<div class="kit-chat-panel-head">' + (back ? iconBtn('panel', 'arrow-left', 'Back to the contact information', ' data-view="contact"') : '') + '<h2 class="kit-chat-panel-title" id="panelTitle">' + title + '</h2>' + (extra || '') + iconBtn('closePanel', 'close', 'Close the panel') + '</div>';
+      }
+      var TAGS = ['VIP', 'Returning guest', 'Late check-out', 'Complaint', 'Spa'];
+      var REPLIES = [['Arrival', ['Check-in starts at 15:00. You can leave your luggage at reception before then.', 'Free parking is available for hotel guests.']], ['Breakfast', ['Breakfast is served from 07:00 to 10:30 in the Marina restaurant.', 'Room service breakfast costs 18 EUR per person.']], ['Spa', ['The spa is open every day from 09:00 to 21:00.', 'You can book a treatment at the spa reception or by replying here.']], ['Departure', ['Check-out is at 12:00. Late check-out depends on availability.', 'We can order a taxi to the airport for you.']]];
+      function renderPanel() {
+        var p = $('panel'), c = cur(), v = ST.panel;
+        if (!v || !c) { p.hidden = true; p.innerHTML = ''; return; }
+        p.hidden = false; var h = '';
+        if (v === 'contact') {
+          h = panelHead('Contact Information') + '<div class="kit-chat-panel-body"><div class="kit-chat-panel-section chat-fields">' +
+            (ST.nickEdit ? '<div class="rp-text-field rp-text-field-size-small"><label class="rp-field-label" for="nickInput">Nickname</label><div class="rp-field-box"><input class="rp-field-input" id="nickInput" type="text" value="' + esc(c.name) + '" /></div></div><div class="chat-filters-under-actions"><button type="button" class="rp-default-button rp-default-button-size-small" data-act="nickCancel">Cancel</button><button type="button" class="rp-main-button rp-main-button-size-small" data-act="nickSave">Save</button></div>'
+              : '<div class="chat-nick"><span class="rp-avatar rp-avatar-round rp-avatar-size-24">' + esc(c.initials) + '</span><div class="kit-label-value"><span class="kit-label-value-label">Nickname</span><span>' + esc(c.name) + '</span></div>' + iconBtn('nickEdit', 'edit', 'Edit the nickname') + '</div>') +
+            '<div class="chat-pair"><div class="kit-label-value"><span class="kit-label-value-label">Language</span><span>' + c.lang + '</span></div><div class="kit-label-value"><span class="kit-label-value-label">Channel</span><span>' + CH[c.ch][0] + '</span></div></div>' + (c.phone ? '<div class="kit-label-value"><span class="kit-label-value-label">Phone number</span><span>' + c.phone + '</span></div>' : '') + '</div>' +
+            '<div class="kit-chat-panel-section"><h3 class="rp-text-subtitle2 chat-sec-title">Tags</h3><div class="chat-tags">' + (c.tags.length ? c.tags.map(function (t) { return '<span class="rp-chip rp-chip-size-small rp-chip-info">' + esc(t) + '</span>'; }).join('') : '<span class="rp-chip rp-chip-size-small rp-chip-deactivated">No tags</span>') + '</div>' +
+            '<div class="rp-select rp-select-size-small rp-select-full-width rp-select-multiple" id="tagSelect" data-rp-placeholder="Select"><span class="rp-field-label">Add tags</span><button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Add tags"><span class="rp-select-value' + (c.tags.length ? '' : ' rp-select-placeholder') + '">' + (c.tags.length ? esc(c.tags.length > 2 ? c.tags.length + ' selected' : c.tags.join(', ')) : 'Select') + '</span></button><div class="rp-menu" role="listbox" aria-multiselectable="true">' + TAGS.map(function (t) { var on = c.tags.indexOf(t) >= 0; return '<button type="button" class="rp-menu-item' + (on ? ' rp-menu-item-selected' : '') + '" role="option" aria-selected="' + on + '"><span class="rp-checkbox-glyph"></span>' + t + '</button>'; }).join('') + '</div></div></div>' +
+            '<div class="kit-chat-panel-section"><button type="button" class="chat-row-btn" data-act="panel" data-view="files"><span class="rp-text-subtitle2">Files <span class="kit-chat-item-count">' + (c.files || 0) + '</span></span><span class="rp-icon rp-icon-right"></span></button></div>' +
+            '<button type="button" class="rp-ghost-button" data-act="panel" data-view="notes"><span class="rp-icon rp-icon-notes"></span>Notes (' + c.notes.length + ')</button>' +
+            '<div class="chat-panel-end"><button type="button" class="rp-ghost-button rp-ghost-button-danger" data-rp-open="blockDialog"><span class="rp-icon rp-icon-block"></span>' + (c.blockedContact ? 'Unblock contact' : 'Block contact') + '</button></div></div>';
+        } else if (v === 'files') {
+          h = panelHead('Files', true) + '<div class="kit-chat-panel-body">' + (c.files ? '<span class="kit-chat-file"><span class="rp-icon rp-icon-pdf"></span><span><a class="rp-link" href="#" data-act="stub" data-msg="Downloads Breakfast-menu.pdf">Breakfast-menu.pdf</a><small>22/11/2026</small></span></span>' : '<div class="rp-placeholder rp-placeholder-show"><span class="rp-icon rp-icon-size-80 rp-icon-no-data-file"></span><div class="rp-placeholder-content"><span class="rp-placeholder-title">No files yet</span><span>Files sent in this conversation appear here</span></div></div>') + '</div>';
+        } else if (v === 'notes') {
+          var notes = c.notes.slice(); if (ST.noteSort === 'Oldest first') notes.reverse();
+          h = panelHead('Notes', true, '<button type="button" class="rp-ghost-button" data-act="noteSort"><span class="rp-icon rp-icon-' + (ST.noteSort === 'Newest first' ? 'arrow-down' : 'arrow-up') + '"></span>' + ST.noteSort + '</button>') +
+            '<div class="kit-chat-panel-body">' + (notes.length ? notes.map(function (n) { return '<div class="kit-chat-note">' + esc(n.text) + '<small>' + esc(n.by) + ' · ' + n.at + '</small></div>'; }).join('') : '<div class="rp-placeholder rp-placeholder-show"><span class="rp-icon rp-icon-size-80 rp-icon-no-notes"></span><div class="rp-placeholder-content"><span class="rp-placeholder-title">No notes yet</span><span>Add a note for your team below</span></div></div>') + '</div>' +
+            '<div class="kit-chat-panel-foot" style="flex-direction: column"><div class="rp-text-area rp-text-area-full-width" data-rp-max="300"><label class="rp-field-label" for="noteInput">Note</label><div class="rp-field-box"><textarea class="rp-field-input" id="noteInput" rows="4" maxlength="300" placeholder="Write a note"></textarea></div><span class="rp-field-helper rp-text-area-counter"><span>Data protection laws: don\'t write personal data or card details here</span><span class="rp-text-area-count">0/300</span></span></div>' +
+            '<div class="chat-filters-under-actions"><button type="button" class="rp-default-button rp-default-button-size-small" data-act="noteCancel">Cancel</button><span data-rp-tooltip="Write a note first" id="noteAddWrap"><button type="button" class="rp-main-button rp-main-button-size-small" data-act="noteAdd" id="noteAdd" disabled><span class="rp-icon rp-icon-add"></span>Add note</button></span></div></div>';
+        } else if (v === 'case') {
+          var article = /^(The|A)\s/i.test(c.name), parts = article ? [c.name] : c.name.split(' ');
+          h = panelHead('Create Case', true) + '<div class="kit-chat-panel-body chat-fields" id="caseForm">' +
+            '<div class="rp-form-group" role="radiogroup" aria-label="Case type"><label class="rp-form-control-label"><input type="radio" class="rp-radio" name="caseType" checked /> Reviewpro Reputation case</label><label class="rp-form-control-label"><input type="radio" class="rp-radio" name="caseType" /> External case type</label></div>' +
+            '<div class="rp-select rp-select-size-small rp-select-full-width" id="quickCase" data-rp-placeholder="Select"><span class="rp-field-label">Quick case</span><button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Quick case"><span class="rp-select-value rp-select-placeholder">Select</span></button><div class="rp-menu" role="listbox"><button type="button" class="rp-menu-item" role="option" aria-selected="false">Room maintenance</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">Housekeeping request</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">Billing question</button></div></div>' +
+            '<h3 class="rp-text-subtitle2 chat-sec-title">Guest information</h3>' +
+            '<div class="rp-text-field rp-text-field-size-small"><label class="rp-field-label" for="caseFirst">First name</label><div class="rp-field-box"><input class="rp-field-input" id="caseFirst" type="text" value="' + esc(/^\+/.test(c.name) ? '' : parts[0]) + '" /></div></div>' +
+            '<div class="rp-text-field rp-text-field-size-small"><label class="rp-field-label" for="caseLast">Last name</label><div class="rp-field-box"><input class="rp-field-input" id="caseLast" type="text" value="' + esc(parts.slice(1).join(' ')) + '" /></div></div>' +
+            '<div class="rp-text-field rp-text-field-size-small"><label class="rp-field-label" for="caseRoom">Room number</label><div class="rp-field-box"><span class="rp-icon rp-icon-key"></span><input class="rp-field-input" id="caseRoom" type="text" placeholder="214" /></div></div>' +
+            '<div><button type="button" class="rp-ghost-button" data-act="caseMore" aria-expanded="' + ST.caseMore + '"><span class="rp-icon rp-icon-' + (ST.caseMore ? 'minus' : 'add') + '"></span>' + (ST.caseMore ? 'Less guest information' : 'More guest information') + '</button></div>' +
+            (ST.caseMore ? '<div class="rp-text-field rp-text-field-size-small"><label class="rp-field-label" for="caseEmail">Email</label><div class="rp-field-box"><input class="rp-field-input" id="caseEmail" type="email" placeholder="name@hotel.com" /></div></div><div class="rp-text-field rp-text-field-size-small"><label class="rp-field-label" for="casePhone">Phone number</label><div class="rp-field-box"><input class="rp-field-input" id="casePhone" type="tel" value="' + esc(c.phone || (/^\+/.test(c.name) ? c.name : '')) + '" placeholder="+34 600 000 000" /></div></div>' : '') +
+            '<div class="rp-text-field rp-text-field-size-small"><label class="rp-field-label rp-field-label-required" for="caseSubject">Subject</label><div class="rp-field-box"><input class="rp-field-input" id="caseSubject" type="text" placeholder="Breakfast in the room" /></div></div>' +
+            '<div class="rp-text-area rp-text-area-full-width"><label class="rp-field-label" for="caseDesc">Description</label><div class="rp-field-box"><textarea class="rp-field-input" id="caseDesc" rows="3" placeholder="What the guest needs"></textarea></div></div>' +
+            '<div><button type="button" class="rp-default-button rp-default-button-size-small" data-act="caseAttach"><span class="rp-icon rp-icon-attach"></span>' + (ST.file ? esc(ST.file) : 'Attach file') + '</button></div>' +
+            '<div class="rp-select rp-select-size-small rp-select-full-width rp-select-multiple" data-rp-placeholder="Select"><span class="rp-field-label">Case tags</span><button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Case tags"><span class="rp-select-value rp-select-placeholder">Select</span></button><div class="rp-menu" role="listbox" aria-multiselectable="true">' + ['Cleanliness', 'F&B', 'Room', 'Service'].map(function (t) { return '<button type="button" class="rp-menu-item" role="option" aria-selected="false"><span class="rp-checkbox-glyph"></span>' + esc(t) + '</button>'; }).join('') + '</div></div>' +
+            '<div class="rp-form-group" role="radiogroup" aria-label="Assign to"><span class="rp-text-caption rp-text-secondary">Assign to</span><label class="rp-form-control-label"><input type="radio" class="rp-radio" name="caseTo" checked /> Workgroup</label><label class="rp-form-control-label"><input type="radio" class="rp-radio" name="caseTo" /> User</label></div>' +
+            '<div class="rp-select rp-select-size-small rp-select-full-width" data-rp-placeholder="Select"><span class="rp-field-label">Workgroup</span><button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Workgroup"><span class="rp-select-value">Front Office</span></button><div class="rp-menu" role="listbox"><button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">Front Office</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">Housekeeping</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">Maintenance</button></div></div>' +
+            '</div><div class="kit-chat-panel-foot"><button type="button" class="rp-main-button rp-main-button-size-small" data-act="caseCreate">Create case</button></div>';
+        } else if (v === 'quick') {
+          var q = ST.qrq.trim().toLowerCase();
+          h = panelHead('Quick Replies', false) + '<div class="kit-chat-panel-body"><div class="rp-search rp-search-size-small rp-search-full-width"><div class="rp-field-box"><span class="rp-icon rp-icon-search"></span><input class="rp-field-input" type="search" id="qrSearch" placeholder="Search by keyword" aria-label="Search quick replies" value="' + esc(ST.qrq) + '" /></div></div><div class="chat-replies" id="qrList">' + repliesHTML(q) + '</div></div>';
+        }
+        p.innerHTML = h;
+      }
+      function repliesHTML(q) {
+        var html = REPLIES.map(function (g, i) {
+          var items = g[1].filter(function (r) { return !q || (g[0] + ' ' + r).toLowerCase().indexOf(q) >= 0; }); if (!items.length) return '';
+          return '<div class="rp-accordion rp-accordion-secondary rp-accordion-show-dividers' + (q || i === 0 ? ' rp-accordion-expanded' : '') + '"><button type="button" class="rp-accordion-summary" aria-expanded="' + !!(q || i === 0) + '" aria-controls="qr' + i + '"><span class="rp-accordion-title">' + g[0] + '</span></button><div class="rp-accordion-details" id="qr' + i + '">' + items.map(function (r) { return '<button type="button" class="chat-reply" data-act="reply" data-text="' + esc(r) + '">' + esc(r) + '</button>'; }).join('') + '</div></div>';
+        }).join('');
+        return html || '<div class="rp-placeholder rp-placeholder-show"><span class="rp-icon rp-icon-size-80 rp-icon-not-found"></span><div class="rp-placeholder-content"><span class="rp-placeholder-title">No quick replies found</span><span>Try another keyword</span></div></div>';
+      }
+      function render() {
+        chat.classList.toggle('chat-open', !!ST.open); chat.classList.toggle('chat-folded', ST.fold); chat.classList.toggle('chat-side', !!(ST.open && ST.panel));
+        var hidden = ST.open || ST.fold, h = $('handle'), lbl = hidden ? 'Show the folders' : 'Hide the folders';
+        h.setAttribute('aria-label', lbl); h.setAttribute('data-rp-tooltip', lbl); h.setAttribute('data-rp-tooltip-placement', 'right'); h.innerHTML = '<span class="rp-icon rp-icon-size-12 rp-icon-' + (hidden ? 'right' : 'left') + '"></span>'; h.setAttribute('aria-expanded', String(!hidden));
+        h.hidden = !ST.open && false;
+        renderFolders(); renderListHead(); renderList(); renderConv(); renderPanel();
+      }
+      function event(c, t) { c.messages.push({ t: 'event', text: t }); }
+      function moveTop(c) { var min = Math.min.apply(null, CONVS.map(function (x) { return x.order; })); c.order = min - 1; c.w = 'Just now'; c.s = 'now'; }
+      function assign(c) { c.mine = true; c.unread = 0; c.escalated = null; event(c, 'Gregor Samsa assigned this conversation at ' + now()); snack('Conversation assigned to you'); }
+      /* ═══ events ═══ */
+      document.addEventListener('click', function (e) {
+        var t = e.target.closest('[data-act]'); if (!t) return;
+        var a = t.getAttribute('data-act'), c = cur();
+        if (a === 'folder') { ST.folder = t.getAttribute('data-f'); ST.open = null; ST.panel = null; ST.selecting = false; render(); }
+        else if (a === 'open') { var id = t.getAttribute('data-id'), x = CONVS.filter(function (k) { return k.id === id; })[0]; x.unread = 0; ST.open = id; ST.selecting = false; ST.sel = {}; ST.nickEdit = false; if (ST.panel && ST.panel !== 'contact') ST.panel = 'contact'; if (ST.tool === 'filter') ST.tool = null; render(); var o = document.querySelector('.kit-chat-item-open[data-id="' + id + '"]'); if (o) o.focus(); }
+        else if (a === 'assign') { var y = CONVS.filter(function (k) { return k.id === t.getAttribute('data-id'); })[0]; assign(y); render(); }
+        else if (a === 'assignOpen') { assign(c); render(); var cp = $('composer'); if (cp) cp.focus(); }
+        else if (a === 'release') { c.mine = false; event(c, 'Gregor Samsa released this conversation at ' + now()); snack('Conversation released'); render(); }
+        else if (a === 'resolve') { event(c, 'Gregor Samsa resolved this conversation at ' + now()); c.mine = false; c.unread = 0; snack('Conversation resolved'); ST.panel = null; render(); }
+        else if (a === 'tool') { ST.tool = ST.tool === t.getAttribute('data-tool-name') ? null : t.getAttribute('data-tool-name'); ST.draft = JSON.parse(JSON.stringify(ST.filters)); renderListHead(); var si = $('searchInput'); if (si) si.focus(); }
+        else if (a === 'closeTool') { ST.tool = null; ST.q = ''; renderListHead(); renderList(); }
+        else if (a === 'applyFilters') { ST.filters = JSON.parse(JSON.stringify(ST.draft)); ST.tool = null; render(); }
+        else if (a === 'clearFilters') { ST.filters = {}; ST.draft = {}; ST.tool = null; render(); }
+        else if (a === 'clearAll') { ST.filters = {}; ST.draft = {}; ST.q = ''; ST.tool = null; render(); }
+        else if (a === 'panel') { ST.panel = t.getAttribute('data-view'); ST.nickEdit = false; render(); var pc = document.querySelector('#panel [data-act="closePanel"]'); if (pc) pc.focus(); }
+        else if (a === 'closePanel') { ST.panel = null; render(); }
+        else if (a === 'contact') { ST.panel = ST.panel === 'contact' ? null : 'contact'; ST.nickEdit = false; render(); }
+        else if (a === 'flag') { c.flagged = !c.flagged; snack(c.flagged ? 'Conversation flagged' : 'Flag removed'); render(); }
+        else if (a === 'select') { ST.selecting = true; ST.sel = {}; renderConv(); }
+        else if (a === 'endSelect') { ST.selecting = false; ST.sel = {}; renderConv(); }
+        else if (a === 'copySel' || a === 'shareSel') { var n = Object.keys(ST.sel).filter(function (k) { return ST.sel[k]; }).length; if (!n) { snack('Select at least 1 message', 'info'); return; } snack(a === 'copySel' ? (n === 1 ? '1 message copied' : n + ' messages copied') : (n === 1 ? 'Link to 1 message copied' : 'Link to ' + n + ' messages copied')); ST.selecting = false; ST.sel = {}; renderConv(); }
+        else if (a === 'send') { var cp2 = $('composer'), v = cp2.value.trim(); if (!v) { snack('Write a message first', 'info'); cp2.focus(); return; } c.messages.push({ t: 'out', text: v, time: now(), by: 'GS' }); moveTop(c); render(); var cp3 = $('composer'); if (cp3) cp3.focus(); }
+        else if (a === 'attach') { c.messages.push({ t: 'file', name: 'Breakfast-menu.pdf', date: '24/11/2026', time: now(), by: 'GS' }); c.files = (c.files || 0) + 1; moveTop(c); snack('File sent'); render(); }
+        else if (a === 'reply') { var cp4 = $('composer'); if (!cp4) { snack('Assign the conversation to yourself to reply', 'info'); return; } cp4.value = (cp4.value ? cp4.value + ' ' : '') + t.getAttribute('data-text'); cp4.focus(); }
+        else if (a === 'play') { playAudio(t); }
+        else if (a === 'stub') { e.preventDefault(); snack(t.getAttribute('data-msg'), 'info'); }
+        else if (a === 'nickEdit') { ST.nickEdit = true; renderPanel(); $('nickInput').focus(); }
+        else if (a === 'nickCancel') { ST.nickEdit = false; renderPanel(); }
+        else if (a === 'nickSave') { var nv = $('nickInput').value.trim(); if (!nv) { snack('Nickname is required', 'error'); return; } c.name = nv; c.initials = initials(nv); ST.nickEdit = false; snack('Nickname updated'); render(); }
+        else if (a === 'noteSort') { ST.noteSort = ST.noteSort === 'Newest first' ? 'Oldest first' : 'Newest first'; renderPanel(); }
+        else if (a === 'noteCancel') { $('noteInput').value = ''; noteState(); }
+        else if (a === 'noteAdd') { var nt = $('noteInput').value.trim(); if (!nt) return; c.notes.unshift({ text: nt, by: 'Gregor Samsa', at: '24/11/2026 ' + now() }); snack('Note added'); renderConv(); renderPanel(); }
+        else if (a === 'caseMore') { ST.caseMore = !ST.caseMore; keepCase(function () { renderPanel(); }); }
+        else if (a === 'caseAttach') { ST.file = 'Room-214-photo.jpg'; keepCase(function () { renderPanel(); }); snack('File attached'); }
+        else if (a === 'caseCreate') { if (!rpValidate($('caseForm'))) return; event(c, 'Gregor Samsa created case 4821 at ' + now()); ST.panel = null; ST.file = null; ST.caseMore = false; snack('Case created'); render(); }
+      });
+      function keepCase(fn) { var vals = {}; document.querySelectorAll('#caseForm input[id], #caseForm textarea[id]').forEach(function (i) { vals[i.id] = i.value; }); fn(); Object.keys(vals).forEach(function (k) { var i = $(k); if (i) i.value = vals[k]; }); }
+      function noteState() { var i = $('noteInput'), b = $('noteAdd'); if (!i) return; b.disabled = !i.value.trim(); $('noteAddWrap').setAttribute('data-rp-tooltip', b.disabled ? 'Write a note first' : 'Add the note'); var cnt = document.querySelector('#panel .rp-text-area-count'); if (cnt) cnt.textContent = i.value.length + '/300'; }
+      var audioTimer = null;
+      function playAudio(btn) {
+        var bub = btn.closest('.kit-chat-audio'), knob = bub.querySelector('[data-ref="aknob"]'), tm = bub.querySelector('[data-ref="atime"]'), ic = btn.querySelector('.rp-icon');
+        if (audioTimer) { clearInterval(audioTimer); audioTimer = null; ic.className = 'rp-icon rp-icon-play'; btn.setAttribute('aria-label', 'Play the audio message'); return; }
+        var s = 0; ic.className = 'rp-icon rp-icon-pause'; btn.setAttribute('aria-label', 'Pause the audio message');
+        audioTimer = setInterval(function () { s += 0.25; knob.style.left = Math.min(100, s / 5 * 100) + '%'; tm.textContent = '0:0' + Math.floor(s); if (s >= 5) { clearInterval(audioTimer); audioTimer = null; ic.className = 'rp-icon rp-icon-play'; btn.setAttribute('aria-label', 'Play the audio message'); knob.style.left = '0'; tm.textContent = '0:00'; } }, 250);
+      }
+      document.addEventListener('input', function (e) {
+        var t = e.target;
+        if (t.id === 'searchInput') { ST.q = t.value; renderList(); var n = visible().length, ti = document.querySelector('.chat-list-title span'); if (ti) ti.textContent = n + ' conversation' + (n === 1 ? '' : 's'); }
+        else if (t.id === 'qrSearch') { ST.qrq = t.value; $('qrList').innerHTML = repliesHTML(t.value.trim().toLowerCase()); }
+        else if (t.id === 'noteInput') noteState();
+      });
+      document.addEventListener('change', function (e) {
+        var t = e.target, s = t.closest && t.closest('.rp-select');
+        if (t.classList && t.classList.contains('kit-chat-message-select')) { ST.sel[t.getAttribute('data-i')] = t.checked; var n = Object.keys(ST.sel).filter(function (k) { return ST.sel[k]; }).length, l = document.querySelector('.kit-chat-selection-bar [aria-live]'); if (l) l.textContent = n === 1 ? '1 message selected' : n + ' messages selected'; return; }
+        if (!s) return;
+        var tool = s.getAttribute('data-tool');
+        if (tool === 'sort') { ST.sort = rpSelectValues(s)[0]; renderList(); }
+        else if (tool && tool.indexOf('f:') === 0) ST.draft[tool.slice(2)] = rpSelectValues(s);
+        else if (s.id === 'tagSelect') { var c = cur(); c.tags = rpSelectValues(s); var box = document.querySelector('#panel .chat-tags'); box.innerHTML = c.tags.length ? c.tags.map(function (x) { return '<span class="rp-chip rp-chip-size-small rp-chip-info">' + esc(x) + '</span>'; }).join('') : '<span class="rp-chip rp-chip-size-small rp-chip-deactivated">No tags</span>'; }
+        else if (s.id === 'quickCase') { var subj = $('caseSubject'); if (subj && !subj.value) subj.value = rpSelectValues(s)[0]; }
+      });
+      $('handle').addEventListener('click', function () { if (ST.open) { ST.open = null; ST.panel = null; ST.selecting = false; ST.fold = false; } else ST.fold = !ST.fold; render(); });
+      $('forwardSend').addEventListener('click', function () {
+        var to = rpSelectValues($('forwardTo'))[0], c = cur(); if (!to) { rpValidate($('forwardTo').closest('.rp-dialog')); snack('Select a workgroup', 'error'); return; }
+        c.forwarded = to; c.mine = false; event(c, 'Gregor Samsa forwarded this conversation to ' + to + ' at ' + now()); rpClose('forwardDialog'); snack('Conversation forwarded to ' + to); render();
+      });
+      $('templateSend').addEventListener('click', function () {
+        var c = cur(), r = document.querySelector('input[name="tpl"]:checked'); c.messages.push({ t: 'tpl', label: 'Template', text: r.value, time: now() }); moveTop(c); rpClose('templateDialog'); snack('Template sent'); render();
+      });
+      $('blockSend').addEventListener('click', function () { var c = cur(); c.blockedContact = !c.blockedContact; event(c, 'This contact was ' + (c.blockedContact ? 'blocked' : 'unblocked') + ' at ' + now()); rpClose('blockDialog'); snack(c.blockedContact ? 'Contact blocked' : 'Contact unblocked'); render(); });
+      $('newSend').addEventListener('click', function () {
+        var ph = $('newPhone').value.trim(), tpl = rpSelectValues($('newTemplate'))[0], chn = rpSelectValues($('newChannel'))[0];
+        if (!rpValidate($('newForm'))) return; if (!tpl) { snack('Select a template', 'error'); return; }
+        var c = C({ id: 'n' + Date.now(), name: ph, ch: chn === 'SMS' ? 'sms' : 'whatsapp', sv: 'FD', lang: 'English', w: 'Just now', s: 'now', outbound: true, mine: true, window: chn !== 'SMS', messages: [{ t: 'day', text: '24/11/2026' }, { t: 'tpl', label: 'Template', text: tpl, time: now() }] });
+        c.initials = initials(ph); CONVS.unshift(c); moveTop(c); rpClose('newDialog'); snack('Message sent'); ST.folder = 'outbound'; ST.open = c.id; render();
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>

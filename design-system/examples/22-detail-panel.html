@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Topic Results · Reviewpro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../foundation/shared.css" />
+  <link rel="stylesheet" href="../foundation/rp-icons.css" />
+  <style>
+    /* Page layout only (tokens). Pattern 22, Detail side panel: Semantic › Topic Results. A click on a topic's row (the whole
+       row, rp-table-row-clickable, as in the product) opens a persistent drawer (rp-drawer-overlay-persistent): the page moves
+       aside and stays usable, the topic's rows show as selected. In group view the panel lists the establishments first; a click
+       on one's row opens its detail (back arrow, breadcrumb). */
+    /* the two donuts stay side by side down to 768px (the kit's kit-grid would stack them under 980px) */
+    .summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-2); }
+    @media (max-width: 767.98px) { .summary-grid { grid-template-columns: minmax(0, 1fr); } }
+    .summary-item { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-1); text-align: center; }
+    .summary-donut { width: 150px; height: 150px; }
+    .summary-legend { justify-content: center; }
+    .summary-donut + .kit-legend { margin-top: var(--spacing-1); } /* 16px under the donut, with the 8px gap */
+    /* two separate tables side by side; one column under 1200px. The tables never scroll sideways: the names are cut
+       (full name in a tooltip, set by the page script) and the pagination wraps in a narrow table */
+    .topic-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--spacing-2); }
+    /* one column when the page, not counting the detail panel, is narrower than 768px. The page script reads the room the
+       tables get (the inside of the tile) and sets topic-pair-stacked, so it also switches when the Semantic menu or the detail
+       panel take space: 686px = a 768px page minus the rail (48px), the page padding (32px) and the tile border (2px). Not a
+       container query: a container would trap the open menus of the tile under the next tile. */
+    .topic-pair.topic-pair-stacked { grid-template-columns: minmax(0, 1fr); }
+    @media (max-width: 767.98px) { .topic-pair { grid-template-columns: minmax(0, 1fr); } }
+    .topic-table { table-layout: fixed; width: 100%; }
+    .topic-table th:nth-child(2) { width: 112px; }
+    .topic-table th:nth-child(3) { width: 72px; }
+    .topic-table td.topic-n { font-weight: 700; }
+    .topic-name { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .topic-table .rp-table-expand { max-width: 100%; }
+    .topic-table .rp-table-expand > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #topicPanel th .rp-icon-change { width: 16px; height: 16px; vertical-align: -3px; }
+    .topic-panel-head { align-items: flex-start; }
+    .topic-panel-heading { display: flex; flex: 1; flex-direction: column; gap: var(--spacing-0-5); min-width: 0; }
+    .topic-panel-path { display: flex; align-items: center; gap: var(--spacing-0-5); min-width: 0; margin-left: -8px; color: var(--text-secondary); }
+    .topic-panel-crumb { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .topic-panel-crumb strong { color: var(--text-primary); }
+    .topic-panel-title { font-weight: 700; }
+    .topic-panel-title:focus { outline: none; } /* focused by the script so the topic is read first; not a control */
+    .topic-panel-category { color: var(--text-secondary); font-weight: 400; }
+    .topic-panel-actions { display: flex; flex: none; gap: var(--spacing-0-5); }
+    .topic-panel-section { padding: var(--spacing-2) 0; }
+    .topic-panel-section + .rp-divider { margin: 0 -16px; }
+    .topic-panel-section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--spacing-1) var(--spacing-2); min-height: 40px; margin-bottom: var(--spacing-1); }
+    .topic-panel-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: var(--spacing-2); margin-top: var(--spacing-1); }
+    .topic-kpi-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--spacing-1); }
+    .topic-kpi-row .rp-icon { width: 16px; height: 16px; vertical-align: -3px; }
+    .topic-chart { display: block; width: 100%; height: auto; }
+    .topic-mentions { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+    .topic-mention { display: grid; grid-template-columns: 24px minmax(0, 1fr) 24px; gap: var(--spacing-1); padding: var(--spacing-1) 0; }
+    .topic-mention + .topic-mention { border-top: 1px solid var(--divider); }
+    .topic-mention > .rp-icon { width: 24px; height: 24px; }
+    .topic-mention p { margin: 0; }
+    .topic-sentiment-positive { color: var(--text-success); }
+    .topic-sentiment-negative { color: var(--text-error); }
+  </style>
+</head>
+<body>
+  <header class="rp-top-bar">
+    <div class="rp-top-bar-left">
+      <img class="rp-top-bar-logo" src="../brand/establishment-logo.png" alt="" />
+      <button type="button" class="rp-top-bar-button rp-top-bar-establishment" data-rp-top-bar="establishment" aria-label="Select establishment">
+        <span class="rp-top-bar-establishment-text"><strong>Grand Marina Resort &amp; Spa</strong><span>Establishment view</span></span><span class="rp-icon rp-icon-size-32 rp-icon-down-big"></span>
+      </button>
+      <button type="button" class="rp-top-bar-button rp-top-bar-date-range" data-rp-top-bar="date" aria-label="Date range">
+        <span class="rp-icon rp-icon-size-32 rp-icon-calendar"></span>
+        <span class="rp-top-bar-date-text"><strong>1 Jan 2026 - 31 Mar 2026</strong><span>vs. 1 Oct 2025 - 31 Dec 2025</span></span><span class="rp-icon rp-icon-size-32 rp-icon-down-big"></span>
+      </button>
+    </div>
+    <div class="rp-top-bar-right">
+      <button type="button" class="rp-icon-button" data-rp-top-bar="notifications" aria-label="Notifications" data-rp-tooltip="Notifications" data-rp-tooltip-placement="bottom"><span class="rp-badge rp-badge-error rp-badge-size-small"><span class="rp-icon rp-icon-alert"></span><span class="rp-badge-content">4</span></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="help" aria-label="Help" data-rp-tooltip="Help" data-rp-tooltip-placement="bottom"><span class="rp-icon rp-icon-question-mark"></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="apps" aria-label="App Launcher" data-rp-tooltip="App Launcher" data-rp-tooltip-placement="bottom"><span class="rp-icon rp-icon-size-32 rp-icon-shiji-menu"></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="account" aria-label="Account menu, Gregor Samsa" data-rp-user-name="Gregor Samsa" data-rp-user-email="gregor.samsa@coastalhotels.com"><span class="rp-avatar">GS</span></button>
+    </div>
+  </header>
+  <div class="rp-shell-body">
+    <nav class="rp-side-bar" aria-label="Main navigation">
+      <a class="rp-side-bar-item" href="#" data-rp-section="dashboard" aria-label="Dynamic Dashboard" data-rp-tooltip="Dynamic Dashboard" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-dashboard"></span></a>
+      <a class="rp-side-bar-item" href="#" data-rp-section="home" aria-label="My Page" data-rp-tooltip="My Page" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-home"></span></a>
+      <button type="button" class="rp-side-bar-item" data-rp-section="reviews" aria-label="Reviews" data-rp-tooltip="Reviews" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-reviews"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="surveys" aria-label="Surveys" data-rp-tooltip="Surveys" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-survey"></span></button>
+      <button type="button" class="rp-side-bar-item rp-side-bar-item-active" data-rp-section="semantic" aria-label="Semantic" data-rp-tooltip="Semantic" data-rp-tooltip-placement="right" aria-controls="panel-semantic" aria-expanded="false" data-rp-current><span class="rp-icon rp-icon-semantic"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="cases" aria-label="Cases" data-rp-tooltip="Cases" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-case"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="messaging" aria-label="Messaging" data-rp-tooltip="Messaging" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-messaging"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="guests" aria-label="Guests" data-rp-tooltip="Guests" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-guest"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="revenue" aria-label="Revenue Optimizer" data-rp-tooltip="Revenue Optimizer" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-revenue-optimizer"></span></button>
+      <a class="rp-side-bar-item" href="#" data-rp-section="analytics" aria-label="Analytics" data-rp-tooltip="Analytics" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-analytics"></span></a>
+      <button type="button" class="rp-side-bar-item" data-rp-section="manage" aria-label="Manage" data-rp-tooltip="Manage" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-manage"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="settings" aria-label="Settings" data-rp-tooltip="Settings" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-settings-outlined"></span></button>
+      <button type="button" class="rp-side-bar-item rp-side-bar-knowledge-hub" aria-label="Knowledge Hub" data-rp-tooltip="Knowledge Hub" data-rp-tooltip-placement="right" data-rp-snackbar="Opens the Knowledge Hub" data-rp-snackbar-variant="info"><span class="rp-side-bar-knowledge-hub-glyph"><span class="rp-icon rp-icon-learning"></span></span></button>
+    </nav>
+    <aside class="rp-side-bar-panel" id="panel-semantic" aria-label="Semantic pages">
+      <div class="rp-side-bar-panel-header">Semantic</div>
+      <ul class="rp-side-bar-panel-list">
+        <li><a class="rp-side-bar-panel-item" href="#"><span>Dashboard</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="#"><span>Results</span></a></li>
+        <li><a class="rp-side-bar-panel-item rp-side-bar-panel-item-active" href="#" aria-current="page"><span>Topic Results</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="#"><span>Mentions</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="#"><span>Competition</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="#"><span>Brand Competition</span></a></li>
+      </ul>
+      <img class="rp-side-bar-panel-logo" src="../brand/reviewpro-reputation-logo.svg" alt="Reviewpro Reputation" />
+    </aside>
+    <main class="rp-content">
+      <div class="rp-disclaimer rp-disclaimer-compact" role="note"><span class="rp-icon rp-icon-ai"></span>An AI model calculates the Semantic Analysis results. They can differ from the Review Index results.</div>
+      <div class="rp-content-wrapper rp-content-wrapper-constrained">
+        <div class="rp-page-header">
+          <h1 class="rp-page-header-title">Topic Results</h1>
+          <div class="rp-page-header-actions">
+            <button type="button" class="rp-ghost-button rp-ghost-button-inherit" data-rp-snackbar="Report scheduled"><span class="rp-icon rp-icon-report-schedule"></span><span>Schedule report</span></button>
+            <button type="button" class="rp-ghost-button" data-rp-snackbar="Report downloaded"><span class="rp-icon rp-icon-download"></span><span>Download report</span></button>
+          </div>
+        </div>
+        <hr class="rp-divider rp-page-header-divider" />
+        <div class="kit-toolbar">
+          <div class="kit-toolbar-group">
+            <div class="rp-select rp-select-size-small" style="width: 200px" id="viewSelect" data-rp-placeholder="Select">
+              <span class="rp-field-label">View</span>
+              <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="View"><span class="rp-select-value">All mentions</span></button>
+              <div class="rp-menu" role="listbox">
+                <button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true" data-view="all">All mentions</button>
+                <button type="button" class="rp-menu-item" role="option" aria-selected="false" data-view="rev">Reviews</button>
+                <button type="button" class="rp-menu-item" role="option" aria-selected="false" data-view="sur">Surveys</button>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="rp-icon-button" aria-label="Filters" data-rp-tooltip="Filters" data-rp-snackbar="Opens the filters" data-rp-snackbar-variant="info"><span class="rp-icon rp-icon-funnel"></span></button>
+        </div>
+        <div class="kit-stack">
+          <section class="rp-tile" aria-labelledby="summaryTitle">
+            <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-tile-title-label" id="summaryTitle">Summary</h2></div></div>
+            <div class="rp-tile-content"><div class="summary-grid">
+                <div class="summary-item">
+                  <span class="rp-text-secondary">Total topics</span>
+                  <svg class="summary-donut" viewBox="0 0 140 140" role="img" aria-label="Total topics: 4,145" data-part="topics">
+                    <circle cx="70" cy="70" r="60" style="fill: none; stroke: var(--neutral-10); stroke-width: 7" />
+                    <circle cx="70" cy="70" r="60" pathLength="100" stroke-dasharray="75.5 100" transform="rotate(-90 70 70)" data-part="a" style="fill: none; stroke: var(--green-main); stroke-width: 7" />
+                    <circle cx="70" cy="70" r="60" pathLength="100" stroke-dasharray="24.5 100" stroke-dashoffset="-75.5" transform="rotate(-90 70 70)" data-part="b" style="fill: none; stroke: var(--red-main); stroke-width: 7" />
+                    <text x="70" y="76" text-anchor="middle" data-part="total" style="fill: var(--text-primary); font-size: 30px">4,145</text>
+                    <text x="70" y="99" text-anchor="middle" data-part="change" style="fill: var(--text-secondary); font-size: 12px">+242</text>
+                  </svg>
+                  <div class="kit-legend summary-legend"><span class="kit-legend-item"><span class="kit-legend-mark" style="background: var(--green-main)"></span><span data-part="pos">Positive 3,128</span></span><span class="kit-legend-item"><span class="kit-legend-mark" style="background: var(--red-main)"></span><span data-part="neg">Negative 1,017</span></span></div>
+                </div>
+                <div class="summary-item">
+                  <span class="rp-text-secondary">Reviews and surveys</span>
+                  <svg class="summary-donut" viewBox="0 0 140 140" role="img" aria-label="Reviews and surveys: 1,202" data-part="docs">
+                    <circle cx="70" cy="70" r="60" style="fill: none; stroke: var(--neutral-10); stroke-width: 7" />
+                    <circle cx="70" cy="70" r="60" pathLength="100" stroke-dasharray="65.6 100" transform="rotate(-90 70 70)" data-part="a" style="fill: none; stroke: var(--blue-main); stroke-width: 7" />
+                    <circle cx="70" cy="70" r="60" pathLength="100" stroke-dasharray="34.4 100" stroke-dashoffset="-65.6" transform="rotate(-90 70 70)" data-part="b" style="fill: none; stroke: var(--blue-80); stroke-width: 7" />
+                    <text x="70" y="76" text-anchor="middle" data-part="total" style="fill: var(--text-primary); font-size: 30px">1,202</text>
+                    <text x="70" y="99" text-anchor="middle" data-part="change" style="fill: var(--text-secondary); font-size: 12px">+70</text>
+                  </svg>
+                  <div class="kit-legend summary-legend"><span class="kit-legend-item"><span class="kit-legend-mark" style="background: var(--blue-main)"></span><span data-part="rev">Reviews 788</span></span><span class="kit-legend-item"><span class="kit-legend-mark" style="background: var(--blue-80)"></span><span data-part="sur">Surveys 414</span></span></div>
+                </div>
+            </div></div>
+          </section>
+          <section class="rp-tile" data-topic-tile aria-labelledby="topTitle">
+            <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-tile-title-label" id="topTitle">Top Topics</h2></div></div>
+            <div class="topic-pair">
+              <div class="rp-tile-table">
+                <table class="rp-table rp-table-density-compact topic-table" id="topPos" aria-label="Positive topics">
+                  <thead><tr><th>Positive topics</th><th class="rp-table-numeric rp-table-sorted" aria-sort="descending" data-rp-sort-first="descending"><button type="button" class="rp-table-sort rp-table-sort-active" data-rp-sorted="descending">Mentions<span class="rp-icon rp-icon-arrow-down"></span></button></th><th class="rp-table-numeric" data-rp-sort-first="descending"><button type="button" class="rp-table-sort" aria-label="Change in mentions" data-rp-tooltip="Change in mentions"><span class="rp-icon rp-icon-change"></span><span class="rp-icon rp-icon-sort-by"></span></button></th></tr></thead>
+                  <tbody>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t1"><td><span class="topic-name">Friendly and helpful staff</span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">836</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+36</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t5"><td><span class="topic-name">Enjoyable overall experience</span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">364</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+28</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t23"><td><span class="topic-name">Good location</span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">260</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+21</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t25"><td><span class="topic-name">Good room</span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">133</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+9</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t14"><td><span class="topic-name">Tasteful interior design</span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">121</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+8</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t15"><td><span class="topic-name">Beautiful views</span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">118</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+7</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t19"><td><span class="topic-name">Relaxing spa</span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">115</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+7</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t16"><td><span class="topic-name">Charming terrace</span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">112</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+6</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t20"><td><span class="topic-name">Good massage</span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">104</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+5</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t21"><td><span class="topic-name">Clean pool area</span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">98</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+4</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t28"><td><span class="topic-name">High food quality</span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">97</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+6</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t17"><td><span class="topic-name">Elegant lobby</span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">96</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+5</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t22"><td><span class="topic-name">Quiet sauna</span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">96</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+3</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t26"><td><span class="topic-name">Comfortable bed</span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">88</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+5</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t29"><td><span class="topic-name">Tasty breakfast</span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">85</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+4</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t18"><td><span class="topic-name">Cosy lounge</span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">62</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+3</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t2"><td><span class="topic-name">Attentive service</span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">54</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+4</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t24"><td><span class="topic-name">Close to the beach</span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">47</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+3</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t27"><td><span class="topic-name">Spacious bathroom</span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">41</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+2</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t6"><td><span class="topic-name">Good overall comfort</span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">38</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+3</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t3"><td><span class="topic-name">Professional reception team</span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">31</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+2</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t7"><td><span class="topic-name">Would return</span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">24</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+2</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t4"><td><span class="topic-name">Multilingual staff</span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">23</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+1</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t8"><td><span class="topic-name">Strict no-smoking policy</span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">23</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">-1</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t9"><td><span class="topic-name">Exceeded expectations</span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">22</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+2</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t10"><td><span class="topic-name">Peaceful atmosphere</span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">14</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+1</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t11"><td><span class="topic-name">Great value for money</span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">12</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+1</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t12"><td><span class="topic-name">Easy check-in</span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">9</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">0</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t13"><td><span class="topic-name">Family friendly</span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">5</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+1</span></td></tr>
+                  </tbody>
+                </table>
+                <div class="rp-table-pagination" data-rp-table="topPos"><div class="rp-table-pagination-rows"><span>Rows per page</span><div class="rp-select rp-select-inline" data-rp-placeholder="Select"><button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Rows per page"><span class="rp-select-value">5</span></button><div class="rp-menu" role="listbox"><button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">5</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">10</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">25</button></div></div></div><span class="rp-table-pagination-range">1-5 of 29</span><div class="rp-table-pagination-actions"><button type="button" class="rp-icon-button" data-rp-page="prev" aria-label="Previous page"><span class="rp-icon rp-icon-left"></span></button><button type="button" class="rp-icon-button" data-rp-page="next" aria-label="Next page"><span class="rp-icon rp-icon-right"></span></button></div></div>
+              </div>
+              <div class="rp-tile-table">
+                <table class="rp-table rp-table-density-compact topic-table" id="topNeg" aria-label="Negative topics">
+                  <thead><tr><th>Negative topics</th><th class="rp-table-numeric rp-table-sorted" aria-sort="descending" data-rp-sort-first="descending"><button type="button" class="rp-table-sort rp-table-sort-active" data-rp-sorted="descending">Mentions<span class="rp-icon rp-icon-arrow-down"></span></button></th><th class="rp-table-numeric" data-rp-sort-first="descending"><button type="button" class="rp-table-sort" aria-label="Change in mentions" data-rp-tooltip="Change in mentions"><span class="rp-icon rp-icon-change"></span><span class="rp-icon rp-icon-sort-by"></span></button></th></tr></thead>
+                  <tbody>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t30"><td><span class="topic-name">Noisy room</span></td><td class="rp-table-numeric rp-table-negative topic-n" data-part="n">129</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+9</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t38"><td><span class="topic-name">Limited breakfast variety</span></td><td class="rp-table-numeric rp-table-negative topic-n" data-part="n">125</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+12</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t33"><td><span class="topic-name">Missing pool</span></td><td class="rp-table-numeric rp-table-negative topic-n" data-part="n">123</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+11</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t31"><td><span class="topic-name">Outdated room</span></td><td class="rp-table-numeric rp-table-negative topic-n" data-part="n">122</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+7</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t34"><td><span class="topic-name">Poor gym facilities</span></td><td class="rp-table-numeric rp-table-negative topic-n" data-part="n">121</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+6</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t36"><td><span class="topic-name">Weak air conditioning</span></td><td class="rp-table-numeric rp-table-negative topic-n" data-part="n">74</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+5</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t40"><td><span class="topic-name">Crowded pool</span></td><td class="rp-table-numeric rp-table-negative topic-n" data-part="n">70</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+4</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t37"><td><span class="topic-name">Uncomfortable pillows</span></td><td class="rp-table-numeric rp-table-negative topic-n" data-part="n">66</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+2</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t41"><td><span class="topic-name">Few sunbeds</span></td><td class="rp-table-numeric rp-table-negative topic-n" data-part="n">57</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+3</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t32"><td><span class="topic-name">Small room size</span></td><td class="rp-table-numeric rp-table-negative topic-n" data-part="n">56</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+3</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t42"><td><span class="topic-name">Dusty corners</span></td><td class="rp-table-numeric rp-table-negative topic-n" data-part="n">38</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+2</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t43"><td><span class="topic-name">Stained towels</span></td><td class="rp-table-numeric rp-table-negative topic-n" data-part="n">23</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">-1</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t35"><td><span class="topic-name">Slow wifi</span></td><td class="rp-table-numeric rp-table-negative topic-n" data-part="n">11</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+1</span></td></tr>
+                    <tr class="rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-topic="t39"><td><span class="topic-name">Cold coffee</span></td><td class="rp-table-numeric rp-table-negative topic-n" data-part="n">2</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">0</span></td></tr>
+                  </tbody>
+                </table>
+                <div class="rp-table-pagination" data-rp-table="topNeg"><div class="rp-table-pagination-rows"><span>Rows per page</span><div class="rp-select rp-select-inline" data-rp-placeholder="Select"><button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Rows per page"><span class="rp-select-value">5</span></button><div class="rp-menu" role="listbox"><button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">5</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">10</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">25</button></div></div></div><span class="rp-table-pagination-range">1-5 of 14</span><div class="rp-table-pagination-actions"><button type="button" class="rp-icon-button" data-rp-page="prev" aria-label="Previous page"><span class="rp-icon rp-icon-left"></span></button><button type="button" class="rp-icon-button" data-rp-page="next" aria-label="Next page"><span class="rp-icon rp-icon-right"></span></button></div></div>
+              </div>
+            </div>
+          </section>
+          <section class="rp-tile" data-topic-tile aria-labelledby="catTitle">
+            <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-tile-title-label" id="catTitle">Top Topics by Category</h2></div></div>
+            <div class="topic-pair">
+              <div class="rp-tile-table">
+                <table class="rp-table rp-table-density-compact topic-table" id="catPos" aria-label="Positive topics by category">
+                  <thead><tr><th>Positive topics</th><th class="rp-table-numeric rp-table-sorted" aria-sort="descending" data-rp-sort-first="descending"><button type="button" class="rp-table-sort rp-table-sort-active" data-rp-sorted="descending">Mentions<span class="rp-icon rp-icon-arrow-down"></span></button></th><th class="rp-table-numeric" data-rp-sort-first="descending"><button type="button" class="rp-table-sort" aria-label="Change in mentions" data-rp-tooltip="Change in mentions"><span class="rp-icon rp-icon-change"></span><span class="rp-icon rp-icon-sort-by"></span></button></th></tr></thead>
+                  <tbody>
+                    <tr class="rp-table-row-clickable" data-rp-row="c-staff" data-cat="staff"><td><button type="button" class="rp-table-expand" aria-expanded="false"><span class="rp-icon rp-icon-right"></span><span>Staff</span></button></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">944</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+43</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-staff" data-topic="t1"><td><span class="rp-table-indent"><span class="topic-name">Friendly and helpful staff</span></span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">836</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+36</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-staff" data-topic="t2"><td><span class="rp-table-indent"><span class="topic-name">Attentive service</span></span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">54</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+4</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-staff" data-topic="t3"><td><span class="rp-table-indent"><span class="topic-name">Professional reception team</span></span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">31</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+2</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-staff" data-topic="t4"><td><span class="rp-table-indent"><span class="topic-name">Multilingual staff</span></span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">23</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+1</span></td></tr>
+                    <tr class="rp-table-row-clickable" data-rp-row="c-stay" data-cat="stay"><td><button type="button" class="rp-table-expand" aria-expanded="true"><span class="rp-icon rp-icon-right"></span><span>Stay Experience</span></button></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">511</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+37</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-stay" data-topic="t5"><td><span class="rp-table-indent"><span class="topic-name">Enjoyable overall experience</span></span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">364</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+28</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-stay" data-topic="t6"><td><span class="rp-table-indent"><span class="topic-name">Good overall comfort</span></span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">38</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+3</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-stay" data-topic="t7"><td><span class="rp-table-indent"><span class="topic-name">Would return</span></span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">24</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+2</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-stay" data-topic="t8"><td><span class="rp-table-indent"><span class="topic-name">Strict no-smoking policy</span></span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">23</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">-1</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-stay" data-topic="t9"><td><span class="rp-table-indent"><span class="topic-name">Exceeded expectations</span></span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">22</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+2</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-stay" data-topic="t10"><td><span class="rp-table-indent"><span class="topic-name">Peaceful atmosphere</span></span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">14</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+1</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-stay" data-topic="t11"><td><span class="rp-table-indent"><span class="topic-name">Great value for money</span></span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">12</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+1</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-stay" data-topic="t12"><td><span class="rp-table-indent"><span class="topic-name">Easy check-in</span></span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">9</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">0</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-stay" data-topic="t13"><td><span class="rp-table-indent"><span class="topic-name">Family friendly</span></span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">5</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+1</span></td></tr>
+                    <tr class="rp-table-row-pagination" data-rp-parent="c-stay"><td colspan="3"><div class="rp-table-pagination" data-rp-children-of="c-stay"><div class="rp-table-pagination-rows"><span>Rows per page</span><div class="rp-select rp-select-inline" data-rp-placeholder="Select"><button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Rows per page"><span class="rp-select-value">5</span></button><div class="rp-menu" role="listbox"><button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">5</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">10</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">25</button></div></div></div><span class="rp-table-pagination-range">1-5 of 9</span><div class="rp-table-pagination-actions"><button type="button" class="rp-icon-button" data-rp-page="prev" aria-label="Previous page"><span class="rp-icon rp-icon-left"></span></button><button type="button" class="rp-icon-button" data-rp-page="next" aria-label="Next page"><span class="rp-icon rp-icon-right"></span></button></div></div></td></tr>
+                    <tr class="rp-table-row-clickable" data-rp-row="c-decor" data-cat="decor"><td><button type="button" class="rp-table-expand" aria-expanded="false"><span class="rp-icon rp-icon-right"></span><span>Ambience and Decor</span></button></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">509</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+29</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-decor" data-topic="t14"><td><span class="rp-table-indent"><span class="topic-name">Tasteful interior design</span></span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">121</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+8</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-decor" data-topic="t15"><td><span class="rp-table-indent"><span class="topic-name">Beautiful views</span></span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">118</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+7</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-decor" data-topic="t16"><td><span class="rp-table-indent"><span class="topic-name">Charming terrace</span></span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">112</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+6</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-decor" data-topic="t17"><td><span class="rp-table-indent"><span class="topic-name">Elegant lobby</span></span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">96</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+5</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-decor" data-topic="t18"><td><span class="rp-table-indent"><span class="topic-name">Cosy lounge</span></span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">62</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+3</span></td></tr>
+                    <tr class="rp-table-row-clickable" data-rp-row="c-spa" data-cat="spa"><td><button type="button" class="rp-table-expand" aria-expanded="false"><span class="rp-icon rp-icon-right"></span><span>Spa</span></button></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">413</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+19</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-spa" data-topic="t19"><td><span class="rp-table-indent"><span class="topic-name">Relaxing spa</span></span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">115</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+7</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-spa" data-topic="t20"><td><span class="rp-table-indent"><span class="topic-name">Good massage</span></span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">104</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+5</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-spa" data-topic="t21"><td><span class="rp-table-indent"><span class="topic-name">Clean pool area</span></span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">98</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+4</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-spa" data-topic="t22"><td><span class="rp-table-indent"><span class="topic-name">Quiet sauna</span></span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">96</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+3</span></td></tr>
+                    <tr class="rp-table-row-clickable" data-rp-row="c-location" data-cat="location"><td><button type="button" class="rp-table-expand" aria-expanded="false"><span class="rp-icon rp-icon-right"></span><span>Location</span></button></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">307</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+24</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-location" data-topic="t23"><td><span class="rp-table-indent"><span class="topic-name">Good location</span></span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">260</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+21</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-location" data-topic="t24"><td><span class="rp-table-indent"><span class="topic-name">Close to the beach</span></span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">47</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+3</span></td></tr>
+                    <tr class="rp-table-row-clickable" data-rp-row="c-room-pos" data-cat="room-pos"><td><button type="button" class="rp-table-expand" aria-expanded="false"><span class="rp-icon rp-icon-right"></span><span>Room</span></button></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">262</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+16</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-room-pos" data-topic="t25"><td><span class="rp-table-indent"><span class="topic-name">Good room</span></span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">133</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+9</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-room-pos" data-topic="t26"><td><span class="rp-table-indent"><span class="topic-name">Comfortable bed</span></span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">88</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+5</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-room-pos" data-topic="t27"><td><span class="rp-table-indent"><span class="topic-name">Spacious bathroom</span></span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">41</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+2</span></td></tr>
+                    <tr class="rp-table-row-clickable" data-rp-row="c-food" data-cat="food"><td><button type="button" class="rp-table-expand" aria-expanded="false"><span class="rp-icon rp-icon-right"></span><span>Food and Dining</span></button></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">182</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+10</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-food" data-topic="t28"><td><span class="rp-table-indent"><span class="topic-name">High food quality</span></span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">97</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+6</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-food" data-topic="t29"><td><span class="rp-table-indent"><span class="topic-name">Tasty breakfast</span></span></td><td class="rp-table-numeric rp-table-positive topic-n" data-part="n">85</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+4</span></td></tr>
+                  </tbody>
+                </table>
+                <div class="rp-table-pagination" data-rp-table="catPos"><div class="rp-table-pagination-rows"><span>Rows per page</span><div class="rp-select rp-select-inline" data-rp-placeholder="Select"><button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Rows per page"><span class="rp-select-value">5</span></button><div class="rp-menu" role="listbox"><button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">5</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">10</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">25</button></div></div></div><span class="rp-table-pagination-range">1-5 of 7</span><div class="rp-table-pagination-actions"><button type="button" class="rp-icon-button" data-rp-page="prev" aria-label="Previous page"><span class="rp-icon rp-icon-left"></span></button><button type="button" class="rp-icon-button" data-rp-page="next" aria-label="Next page"><span class="rp-icon rp-icon-right"></span></button></div></div>
+              </div>
+              <div class="rp-tile-table">
+                <table class="rp-table rp-table-density-compact topic-table" id="catNeg" aria-label="Negative topics by category">
+                  <thead><tr><th>Negative topics</th><th class="rp-table-numeric rp-table-sorted" aria-sort="descending" data-rp-sort-first="descending"><button type="button" class="rp-table-sort rp-table-sort-active" data-rp-sorted="descending">Mentions<span class="rp-icon rp-icon-arrow-down"></span></button></th><th class="rp-table-numeric" data-rp-sort-first="descending"><button type="button" class="rp-table-sort" aria-label="Change in mentions" data-rp-tooltip="Change in mentions"><span class="rp-icon rp-icon-change"></span><span class="rp-icon rp-icon-sort-by"></span></button></th></tr></thead>
+                  <tbody>
+                    <tr class="rp-table-row-clickable" data-rp-row="c-room-neg" data-cat="room-neg"><td><button type="button" class="rp-table-expand" aria-expanded="false"><span class="rp-icon rp-icon-right"></span><span>Room</span></button></td><td class="rp-table-numeric rp-table-negative topic-n" data-part="n">307</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+19</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-room-neg" data-topic="t30"><td><span class="rp-table-indent"><span class="topic-name">Noisy room</span></span></td><td class="rp-table-numeric rp-table-negative topic-n" data-part="n">129</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+9</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-room-neg" data-topic="t31"><td><span class="rp-table-indent"><span class="topic-name">Outdated room</span></span></td><td class="rp-table-numeric rp-table-negative topic-n" data-part="n">122</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+7</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-room-neg" data-topic="t32"><td><span class="rp-table-indent"><span class="topic-name">Small room size</span></span></td><td class="rp-table-numeric rp-table-negative topic-n" data-part="n">56</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+3</span></td></tr>
+                    <tr class="rp-table-row-clickable" data-rp-row="c-facilities" data-cat="facilities"><td><button type="button" class="rp-table-expand" aria-expanded="false"><span class="rp-icon rp-icon-right"></span><span>Facilities</span></button></td><td class="rp-table-numeric rp-table-negative topic-n" data-part="n">255</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+18</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-facilities" data-topic="t33"><td><span class="rp-table-indent"><span class="topic-name">Missing pool</span></span></td><td class="rp-table-numeric rp-table-negative topic-n" data-part="n">123</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+11</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-facilities" data-topic="t34"><td><span class="rp-table-indent"><span class="topic-name">Poor gym facilities</span></span></td><td class="rp-table-numeric rp-table-negative topic-n" data-part="n">121</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+6</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-facilities" data-topic="t35"><td><span class="rp-table-indent"><span class="topic-name">Slow wifi</span></span></td><td class="rp-table-numeric rp-table-negative topic-n" data-part="n">11</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+1</span></td></tr>
+                    <tr class="rp-table-row-clickable" data-rp-row="c-features" data-cat="features"><td><button type="button" class="rp-table-expand" aria-expanded="false"><span class="rp-icon rp-icon-right"></span><span>Room Features</span></button></td><td class="rp-table-numeric rp-table-negative topic-n" data-part="n">140</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+7</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-features" data-topic="t36"><td><span class="rp-table-indent"><span class="topic-name">Weak air conditioning</span></span></td><td class="rp-table-numeric rp-table-negative topic-n" data-part="n">74</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+5</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-features" data-topic="t37"><td><span class="rp-table-indent"><span class="topic-name">Uncomfortable pillows</span></span></td><td class="rp-table-numeric rp-table-negative topic-n" data-part="n">66</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+2</span></td></tr>
+                    <tr class="rp-table-row-clickable" data-rp-row="c-breakfast" data-cat="breakfast"><td><button type="button" class="rp-table-expand" aria-expanded="false"><span class="rp-icon rp-icon-right"></span><span>Breakfast</span></button></td><td class="rp-table-numeric rp-table-negative topic-n" data-part="n">127</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+12</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-breakfast" data-topic="t38"><td><span class="rp-table-indent"><span class="topic-name">Limited breakfast variety</span></span></td><td class="rp-table-numeric rp-table-negative topic-n" data-part="n">125</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+12</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-breakfast" data-topic="t39"><td><span class="rp-table-indent"><span class="topic-name">Cold coffee</span></span></td><td class="rp-table-numeric rp-table-negative topic-n" data-part="n">2</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">0</span></td></tr>
+                    <tr class="rp-table-row-clickable" data-rp-row="c-pool" data-cat="pool"><td><button type="button" class="rp-table-expand" aria-expanded="false"><span class="rp-icon rp-icon-right"></span><span>Pool and Beach</span></button></td><td class="rp-table-numeric rp-table-negative topic-n" data-part="n">127</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+7</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-pool" data-topic="t40"><td><span class="rp-table-indent"><span class="topic-name">Crowded pool</span></span></td><td class="rp-table-numeric rp-table-negative topic-n" data-part="n">70</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+4</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-pool" data-topic="t41"><td><span class="rp-table-indent"><span class="topic-name">Few sunbeds</span></span></td><td class="rp-table-numeric rp-table-negative topic-n" data-part="n">57</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+3</span></td></tr>
+                    <tr class="rp-table-row-clickable" data-rp-row="c-clean" data-cat="clean"><td><button type="button" class="rp-table-expand" aria-expanded="false"><span class="rp-icon rp-icon-right"></span><span>Cleanliness</span></button></td><td class="rp-table-numeric rp-table-negative topic-n" data-part="n">61</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+1</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-clean" data-topic="t42"><td><span class="rp-table-indent"><span class="topic-name">Dusty corners</span></span></td><td class="rp-table-numeric rp-table-negative topic-n" data-part="n">38</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">+2</span></td></tr>
+                    <tr class="rp-table-row-secondary rp-table-row-clickable" tabindex="0" aria-controls="topicPanel" data-rp-parent="c-clean" data-topic="t43"><td><span class="rp-table-indent"><span class="topic-name">Stained towels</span></span></td><td class="rp-table-numeric rp-table-negative topic-n" data-part="n">23</td><td class="rp-table-numeric" data-part="d"><span class="rp-table-delta">-1</span></td></tr>
+                  </tbody>
+                </table>
+                <div class="rp-table-pagination" data-rp-table="catNeg"><div class="rp-table-pagination-rows"><span>Rows per page</span><div class="rp-select rp-select-inline" data-rp-placeholder="Select"><button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Rows per page"><span class="rp-select-value">5</span></button><div class="rp-menu" role="listbox"><button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">5</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">10</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">25</button></div></div></div><span class="rp-table-pagination-range">1-5 of 6</span><div class="rp-table-pagination-actions"><button type="button" class="rp-icon-button" data-rp-page="prev" aria-label="Previous page"><span class="rp-icon rp-icon-left"></span></button><button type="button" class="rp-icon-button" data-rp-page="next" aria-label="Next page"><span class="rp-icon rp-icon-right"></span></button></div></div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="rp-drawer-overlay rp-drawer-overlay-persistent" id="topicPanel">
+    <aside class="rp-drawer rp-drawer-anchor-right" role="region" aria-labelledby="topicPanelTitle">
+      <div class="rp-drawer-title topic-panel-head">
+        <div class="topic-panel-heading">
+          <div class="topic-panel-path" data-part="path" hidden><button type="button" class="rp-icon-button rp-icon-button-size-small" data-action="back" aria-label="Back to the group"><span class="rp-icon rp-icon-arrow-left"></span></button><span class="rp-text-caption topic-panel-crumb" data-part="crumb"></span></div>
+          <h2 class="rp-drawer-title-label topic-panel-title" id="topicPanelTitle" tabindex="-1"><span data-part="topic"></span><span class="topic-panel-category" data-part="category"></span></h2>
+          <p class="rp-text-caption rp-text-secondary" data-part="about"></p>
+        </div>
+        <div class="topic-panel-actions">
+          <button type="button" class="rp-icon-button" aria-label="Download topic report" data-rp-tooltip="Download" data-rp-snackbar="Topic report downloaded"><span class="rp-icon rp-icon-download"></span></button>
+          <button type="button" class="rp-icon-button" data-rp-close aria-label="Close"><span class="rp-icon rp-icon-close"></span></button>
+        </div>
+      </div>
+      <div class="rp-drawer-content" data-part="body"></div>
+    </aside>
+  </div>
+  <script src="../foundation/shared.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    /* Page logic. shared.js runs the tables (sort, pages, rows that expand), the selects, the top bar and the drawer. This
+       script fills the numbers of the establishment or group chosen in the top bar (rp-establishment-change) and of the View,
+       and writes the panel of a topic: mentions over time, the evolution chart, recent mentions; in group view the panel
+       lists the establishments first and one opens its detail. The data is a sample: nothing is loaded. */
+    var DATA = {"topics":[{"id":"t1","n":"Friendly and helpful staff","c":"staff","s":1,"p":"The staff| were friendly and helpful from check-in to checkout","e":{"gm":[836,515,36,22],"ab":[654,403,28,17],"sp":[477,294,21,13],"hv":[472,291,20,12],"ce":[249,153,11,7],"cc":[567,349,24,15],"ot":[282,174,12,7]}},{"id":"t2","n":"Attentive service","c":"staff","s":1,"p":"The service| at dinner was attentive and quick","e":{"gm":[54,36,4,3],"ab":[50,33,4,3],"sp":[50,33,4,3],"hv":[23,15,2,1],"ce":[21,14,2,1],"cc":[35,23,3,2],"ot":[18,12,1,1]}},{"id":"t3","n":"Professional reception team","c":"staff","s":1,"p":"The reception team| sorted our late arrival in minutes","e":{"gm":[31,21,2,1],"ab":[29,19,2,1],"sp":[16,11,1,1],"hv":[17,11,1,1],"ce":[11,7,1,1],"cc":[24,16,2,1],"ot":[16,11,1,1]}},{"id":"t4","n":"Multilingual staff","c":"staff","s":1,"p":"The staff| spoke German and Italian with us","e":{"gm":[23,16,1,1],"ab":[23,16,1,1],"sp":[17,12,1,1],"hv":[13,9,1,1],"ce":[12,8,1,1],"cc":[12,8,1,1],"ot":[9,6,0,0]}},{"id":"t5","n":"Enjoyable overall experience","c":"stay","s":1,"p":"We| really enjoyed every day of our stay","e":{"gm":[364,277,28,21],"ab":[240,183,18,14],"sp":[279,212,21,16],"hv":[157,120,12,9],"ce":[142,108,11,8],"cc":[149,113,11,8],"ot":[112,85,9,7]}},{"id":"t6","n":"Good overall comfort","c":"stay","s":1,"p":"Everything| was comfortable, from the beds to the lounge","e":{"gm":[38,28,3,2],"ab":[35,26,3,2],"sp":[22,16,2,1],"hv":[19,14,2,1],"ce":[20,15,2,1],"cc":[29,21,2,1],"ot":[9,7,1,1]}},{"id":"t7","n":"Would return","c":"stay","s":1,"p":"We| will come back next summer","e":{"gm":[24,18,2,1],"ab":[21,16,2,1],"sp":[13,10,1,1],"hv":[17,13,1,1],"ce":[10,7,1,1],"cc":[12,9,1,1],"ot":[10,7,1,1]}},{"id":"t8","n":"Strict no-smoking policy","c":"stay","s":1,"p":"The no-smoking policy| kept the terraces pleasant","e":{"gm":[23,13,-1,-1],"ab":[20,11,-1,-1],"sp":[22,12,-1,-1],"hv":[10,6,0,0],"ce":[9,5,0,0],"cc":[18,10,-1,-1],"ot":[10,6,0,0]}},{"id":"t9","n":"Exceeded expectations","c":"stay","s":1,"p":"The stay| was even better than we expected","e":{"gm":[22,15,2,1],"ab":[22,15,2,1],"sp":[16,11,1,1],"hv":[14,10,1,1],"ce":[12,8,1,1],"cc":[12,8,1,1],"ot":[8,6,1,1]}},{"id":"t10","n":"Peaceful atmosphere","c":"stay","s":1,"p":"The atmosphere| was calm, even in high season","e":{"gm":[14,10,1,1],"ab":[12,9,1,1],"sp":[9,7,1,1],"hv":[6,4,0,0],"ce":[5,4,0,0],"cc":[5,4,0,0],"ot":[7,5,0,0]}},{"id":"t11","n":"Great value for money","c":"stay","s":1,"p":"The price| was fair for what we got","e":{"gm":[12,9,1,1],"ab":[10,8,1,1],"sp":[8,6,1,1],"hv":[8,6,1,1],"ce":[7,5,1,1],"cc":[8,6,1,1],"ot":[4,3,0,0]}},{"id":"t12","n":"Easy check-in","c":"stay","s":1,"p":"Check-in| took less than five minutes","e":{"gm":[9,6,0,0],"ab":[9,6,0,0],"sp":[7,5,0,0],"hv":[7,5,0,0],"ce":[6,4,0,0],"cc":[7,5,0,0],"ot":[4,3,0,0]}},{"id":"t13","n":"Family friendly","c":"stay","s":1,"p":"The children| loved the kids club","e":{"gm":[5,3,1,1],"ab":[3,2,1,1],"sp":[4,2,1,1],"hv":[2,1,0,0],"ce":[2,1,0,0],"cc":[4,2,1,1],"ot":[2,1,0,0]}},{"id":"t14","n":"Tasteful interior design","c":"decor","s":1,"p":"The interior design| is tasteful and calm","e":{"gm":[121,91,8,6],"ab":[61,46,4,3],"sp":[79,59,5,4],"hv":[89,67,6,5],"ce":[59,44,4,3],"cc":[59,44,4,3],"ot":[29,22,2,2]}},{"id":"t15","n":"Beautiful views","c":"decor","s":1,"p":"The views| from our balcony were stunning","e":{"gm":[118,88,7,5],"ab":[124,92,7,5],"sp":[109,81,6,4],"hv":[57,42,3,2],"ce":[61,45,4,3],"cc":[47,35,3,2],"ot":[51,38,3,2]}},{"id":"t16","n":"Charming terrace","c":"decor","s":1,"p":"The terrace| is the best place for a drink at sunset","e":{"gm":[112,86,6,5],"ab":[69,53,4,3],"sp":[108,83,6,5],"hv":[81,62,4,3],"ce":[51,39,3,2],"cc":[89,68,5,4],"ot":[27,21,1,1]}},{"id":"t17","n":"Elegant lobby","c":"decor","s":1,"p":"The lobby| looks elegant and welcoming","e":{"gm":[96,55,5,3],"ab":[72,41,4,2],"sp":[54,31,3,2],"hv":[45,26,2,1],"ce":[40,23,2,1],"cc":[73,42,4,2],"ot":[23,13,1,1]}},{"id":"t18","n":"Cosy lounge","c":"decor","s":1,"p":"The lounge| was cosy on a rainy evening","e":{"gm":[62,37,3,2],"ab":[34,20,2,1],"sp":[27,16,1,1],"hv":[48,29,2,1],"ce":[34,20,2,1],"cc":[29,17,1,1],"ot":[29,17,1,1]}},{"id":"t19","n":"Relaxing spa","c":"spa","s":1,"p":"The spa| was the most relaxing part of the trip","e":{"gm":[115,78,7,5],"ab":[96,65,6,4],"sp":[72,49,4,3],"hv":[87,59,5,3],"ce":[71,48,4,3],"cc":[90,61,5,3],"ot":[40,27,2,1]}},{"id":"t20","n":"Good massage","c":"spa","s":1,"p":"The massage| was excellent","e":{"gm":[104,66,5,3],"ab":[98,62,5,3],"sp":[58,37,3,2],"hv":[58,37,3,2],"ce":[67,42,3,2],"cc":[61,39,3,2],"ot":[37,23,2,1]}},{"id":"t21","n":"Clean pool area","c":"spa","s":1,"p":"The pool area| was spotless every day","e":{"gm":[98,66,4,3],"ab":[55,37,2,1],"sp":[52,35,2,1],"hv":[79,53,3,2],"ce":[37,25,1,1],"cc":[71,48,3,2],"ot":[40,27,2,1]}},{"id":"t22","n":"Quiet sauna","c":"spa","s":1,"p":"The sauna| was quiet and never crowded","e":{"gm":[96,61,3,2],"ab":[64,41,2,1],"sp":[51,33,2,1],"hv":[62,40,2,1],"ce":[34,22,1,1],"cc":[58,37,2,1],"ot":[51,33,2,1]}},{"id":"t23","n":"Good location","c":"location","s":1,"p":"The location| is perfect for walking to the old town","e":{"gm":[260,149,21,12],"ab":[259,148,21,12],"sp":[219,126,18,10],"hv":[140,80,11,6],"ce":[115,66,9,5],"cc":[173,99,14,8],"ot":[113,65,9,5]}},{"id":"t24","n":"Close to the beach","c":"location","s":1,"p":"The beach| is two minutes from the door","e":{"gm":[47,26,3,2],"ab":[44,24,3,2],"sp":[38,21,2,1],"hv":[26,14,2,1],"ce":[17,9,1,1],"cc":[23,13,1,1],"ot":[24,13,2,1]}},{"id":"t25","n":"Good room","c":"room-pos","s":1,"p":"Our room| was spacious and bright","e":{"gm":[133,77,9,5],"ab":[137,80,9,5],"sp":[116,68,8,5],"hv":[62,36,4,2],"ce":[75,44,5,3],"cc":[57,33,4,2],"ot":[67,39,5,3]}},{"id":"t26","n":"Comfortable bed","c":"room-pos","s":1,"p":"The bed| was so comfortable","e":{"gm":[88,69,5,4],"ab":[60,47,3,2],"sp":[54,42,3,2],"hv":[57,45,3,2],"ce":[55,43,3,2],"cc":[69,54,4,3],"ot":[42,33,2,2]}},{"id":"t27","n":"Spacious bathroom","c":"room-pos","s":1,"p":"The bathroom| was large, with a great shower","e":{"gm":[41,29,2,1],"ab":[24,17,1,1],"sp":[22,15,1,1],"hv":[25,18,1,1],"ce":[17,12,1,1],"cc":[22,15,1,1],"ot":[18,13,1,1]}},{"id":"t28","n":"High food quality","c":"food","s":1,"p":"The food| was excellent in both restaurants","e":{"gm":[97,70,6,4],"ab":[49,35,3,2],"sp":[47,34,3,2],"hv":[73,53,5,4],"ce":[31,22,2,1],"cc":[53,38,3,2],"ot":[41,30,3,2]}},{"id":"t29","n":"Tasty breakfast","c":"food","s":1,"p":"Breakfast| had fresh fruit and great pastries","e":{"gm":[85,47,4,2],"ab":[76,42,4,2],"sp":[83,46,4,2],"hv":[47,26,2,1],"ce":[26,14,1,1],"cc":[53,29,2,1],"ot":[25,14,1,1]}},{"id":"t30","n":"Noisy room","c":"room-neg","s":-1,"p":"Our room| was noisy at night because of the street","e":{"gm":[129,92,9,6],"ab":[135,96,9,6],"sp":[57,41,4,3],"hv":[69,49,5,4],"ce":[44,31,3,2],"cc":[54,38,4,3],"ot":[31,22,2,1]}},{"id":"t31","n":"Outdated room","c":"room-neg","s":-1,"p":"The room| looks dated and needs a refresh","e":{"gm":[122,79,7,5],"ab":[98,64,6,4],"sp":[80,52,5,3],"hv":[68,44,4,3],"ce":[79,51,5,3],"cc":[92,60,5,3],"ot":[39,25,2,1]}},{"id":"t32","n":"Small room size","c":"room-neg","s":-1,"p":"The room| was too small for two people","e":{"gm":[56,44,3,2],"ab":[37,29,2,2],"sp":[24,19,1,1],"hv":[20,16,1,1],"ce":[28,22,1,1],"cc":[26,20,1,1],"ot":[21,16,1,1]}},{"id":"t33","n":"Missing pool","c":"facilities","s":-1,"p":"The hotel| has no pool, which we did not expect","e":{"gm":[123,72,11,6],"ab":[124,72,11,6],"sp":[107,62,10,6],"hv":[89,52,8,5],"ce":[38,22,3,2],"cc":[110,64,10,6],"ot":[35,20,3,2]}},{"id":"t34","n":"Poor gym facilities","c":"facilities","s":-1,"p":"The gym| has only two machines","e":{"gm":[121,79,6,4],"ab":[67,44,3,2],"sp":[60,39,3,2],"hv":[83,54,4,3],"ce":[71,46,4,3],"cc":[51,33,3,2],"ot":[62,40,3,2]}},{"id":"t35","n":"Slow wifi","c":"facilities","s":-1,"p":"The wifi| was too slow for video calls","e":{"gm":[11,7,1,1],"ab":[12,8,1,1],"sp":[8,5,1,1],"hv":[8,5,1,1],"ce":[4,3,0,0],"cc":[7,5,1,1],"ot":[3,2,0,0]}},{"id":"t36","n":"Weak air conditioning","c":"features","s":-1,"p":"The air conditioning| could not cool the room","e":{"gm":[74,46,5,3],"ab":[76,47,5,3],"sp":[69,43,5,3],"hv":[32,20,2,1],"ce":[39,24,3,2],"cc":[65,41,4,2],"ot":[23,14,2,1]}},{"id":"t37","n":"Uncomfortable pillows","c":"features","s":-1,"p":"The pillows| were too flat","e":{"gm":[66,45,2,1],"ab":[42,29,1,1],"sp":[59,40,2,1],"hv":[31,21,1,1],"ce":[36,24,1,1],"cc":[42,29,1,1],"ot":[18,12,1,1]}},{"id":"t38","n":"Limited breakfast variety","c":"breakfast","s":-1,"p":"Breakfast| was the same every day","e":{"gm":[125,70,12,7],"ab":[76,43,7,4],"sp":[115,65,11,6],"hv":[101,57,10,6],"ce":[74,42,7,4],"cc":[109,61,10,6],"ot":[32,18,3,2]}},{"id":"t39","n":"Cold coffee","c":"breakfast","s":-1,"p":"The coffee| at breakfast was cold","e":{"gm":[2,1,0,0],"ab":[2,1,0,0],"sp":[1,1,0,0],"hv":[1,1,0,0],"ce":[1,1,0,0],"cc":[1,1,0,0],"ot":[1,1,0,0]}},{"id":"t40","n":"Crowded pool","c":"pool","s":-1,"p":"The pool| was crowded by 10 am","e":{"gm":[70,41,4,2],"ab":[64,37,4,2],"sp":[59,34,3,2],"hv":[54,31,3,2],"ce":[43,25,2,1],"cc":[45,26,3,2],"ot":[27,16,2,1]}},{"id":"t41","n":"Few sunbeds","c":"pool","s":-1,"p":"The sunbeds| were all taken by 9 am","e":{"gm":[57,37,3,2],"ab":[48,31,3,2],"sp":[24,15,1,1],"hv":[21,13,1,1],"ce":[32,21,2,1],"cc":[24,15,1,1],"ot":[14,9,1,1]}},{"id":"t42","n":"Dusty corners","c":"clean","s":-1,"p":"The corners of the room| were dusty","e":{"gm":[38,27,2,1],"ab":[37,26,2,1],"sp":[26,18,1,1],"hv":[29,21,2,1],"ce":[20,14,1,1],"cc":[31,22,2,1],"ot":[15,11,1,1]}},{"id":"t43","n":"Stained towels","c":"clean","s":-1,"p":"The towels| had stains","e":{"gm":[23,16,-1,-1],"ab":[16,11,-1,-1],"sp":[10,7,0,0],"hv":[10,7,0,0],"ce":[14,10,-1,-1],"cc":[17,12,-1,-1],"ot":[9,6,0,0]}}],"cats":[{"id":"staff","n":"Staff","s":1,"t":["t1","t2","t3","t4"]},{"id":"stay","n":"Stay Experience","s":1,"t":["t5","t6","t7","t8","t9","t10","t11","t12","t13"]},{"id":"decor","n":"Ambience and Decor","s":1,"t":["t14","t15","t16","t17","t18"]},{"id":"spa","n":"Spa","s":1,"t":["t19","t20","t21","t22"]},{"id":"location","n":"Location","s":1,"t":["t23","t24"]},{"id":"room-pos","n":"Room","s":1,"t":["t25","t26","t27"]},{"id":"food","n":"Food and Dining","s":1,"t":["t28","t29"]},{"id":"room-neg","n":"Room","s":-1,"t":["t30","t31","t32"]},{"id":"facilities","n":"Facilities","s":-1,"t":["t33","t34","t35"]},{"id":"features","n":"Room Features","s":-1,"t":["t36","t37"]},{"id":"breakfast","n":"Breakfast","s":-1,"t":["t38","t39"]},{"id":"pool","n":"Pool and Beach","s":-1,"t":["t40","t41"]},{"id":"clean","n":"Cleanliness","s":-1,"t":["t42","t43"]}],"est":[["gm","Grand Marina Resort & Spa"],["ab","Azure Bay Hotel"],["sp","Seaside Palace"],["hv","Harbor View Suites"],["ce","Cliff Edge Resort"],["cc","Coral Coast Hotel"],["ot","Old Town Suites"]],"groups":{"Coastal Hotels Group":["gm","ab","sp","hv","ce"],"Mediterranean Collection":["sp","cc","ot"],"City Breaks":["ot","hv"]}};
+    var DAYS = 90, START = Date.UTC(2026, 0, 1), MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var SOURCES = [['Google', 'google-color'], ['Booking.com', 'booking-color'], ['Survey', 'survey'], ['Expedia', 'expedia-color'], ['Hotels.com', 'hotels-com-color']];
+    var CONTEXT = ['We stayed four nights in March.', 'Booked for a long weekend.', 'Our second visit this year.', 'Travelling with our two children.', 'A short business trip.'];
+    var DATES = ['31 Mar 2026', '29 Mar 2026', '27 Mar 2026', '24 Mar 2026', '20 Mar 2026'];
+    var AFTER = ['', ' We arrived on a Friday.', ' We booked through the website.', ' We were there for a wedding.', ' It was our first time in the city.'];
+    var byId = {}, estName = {}, estKey = {};
+    DATA.topics.forEach(function (t) { byId[t.id] = t; });
+    DATA.est.forEach(function (e) { estName[e[0]] = e[1]; estKey[e[1]] = e[0]; });
+    var catById = {}; DATA.cats.forEach(function (c) { catById[c.id] = c; });
+    var scope = { kind: 'establishment', name: 'Grand Marina Resort & Spa', keys: ['gm'] }, view = 'all', panel = null;
+
+    function $(root, sel) { return root.querySelector(sel); }
+    function $$(root, sel) { return Array.prototype.slice.call(root.querySelectorAll(sel)); }
+    function fmt(n) { return n.toLocaleString('en-US'); }
+    function sign(n) { return (n > 0 ? '+' : '') + fmt(n); }
+    function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+    function round(x) { return Math.floor(x + 0.5); }
+    /* mentions and change of a topic for some establishments and the View: [all, reviews, change, change in reviews] */
+    function val(t, keys) {
+      var m = 0, d = 0;
+      keys.forEach(function (k) { var e = t.e[k]; m += view === 'all' ? e[0] : view === 'rev' ? e[1] : e[0] - e[1]; d += view === 'all' ? e[2] : view === 'rev' ? e[3] : e[2] - e[3]; });
+      return [m, d];
+    }
+    function catVal(c, keys) { return c.t.reduce(function (a, id) { var v = val(byId[id], keys); return [a[0] + v[0], a[1] + v[1]]; }, [0, 0]); }
+    function docs(n) { return round(n * 0.62); }
+
+    /* ── page numbers ── */
+    function setCells(row, v) {
+      var n = $(row, '[data-part="n"]'), d = $(row, '[data-part="d"] .rp-table-delta');
+      n.textContent = fmt(v[0]); d.textContent = sign(v[1]);
+    }
+    function resetSort(table) {
+      $$(table, 'thead th').forEach(function (h) { h.classList.remove('rp-table-sorted'); h.removeAttribute('aria-sort'); });
+      $$(table, 'thead .rp-table-sort').forEach(function (b) {
+        b.removeAttribute('data-rp-sorted'); b.classList.remove('rp-table-sort-active');
+        var ic = b.querySelectorAll('.rp-icon'); ic = ic[ic.length - 1]; ic.classList.remove('rp-icon-arrow-up', 'rp-icon-arrow-down'); ic.classList.add('rp-icon-sort-by');
+      });
+      var th = table.tHead.rows[0].cells[1], b = $(th, '.rp-table-sort'), ic = b.querySelectorAll('.rp-icon');
+      th.classList.add('rp-table-sorted'); th.setAttribute('aria-sort', 'descending'); b.setAttribute('data-rp-sorted', 'descending'); b.classList.add('rp-table-sort-active');
+      ic = ic[ic.length - 1]; ic.classList.remove('rp-icon-sort-by'); ic.classList.add('rp-icon-arrow-down');
+    }
+    function byMentions(a, b) { return b._v[0] - a._v[0] || a._i - b._i; }
+    function fill() {
+      ['topPos', 'topNeg'].forEach(function (id) {
+        var t = document.getElementById(id), body = t.tBodies[0], rows = $$(body, ':scope > tr');
+        rows.forEach(function (r, i) { r._v = val(byId[r.getAttribute('data-topic')], scope.keys); r._i = i; setCells(r, r._v); delete r._rpOrder; });
+        rows.sort(byMentions).forEach(function (r) { body.appendChild(r); });
+        t._rpPage = 0; resetSort(t); window.rpRefreshTable(t);
+      });
+      ['catPos', 'catNeg'].forEach(function (id) {
+        var t = document.getElementById(id), body = t.tBodies[0];
+        var parents = $$(body, ':scope > tr[data-cat]');
+        parents.forEach(function (p, i) { p._v = catVal(catById[p.getAttribute('data-cat')], scope.keys); p._i = i; setCells(p, p._v); });
+        parents.sort(byMentions).forEach(function (p) {
+          var key = p.getAttribute('data-rp-row'), kids = $$(body, ':scope > tr[data-topic][data-rp-parent="' + key + '"]'), pg = $(body, ':scope > tr.rp-table-row-pagination[data-rp-parent="' + key + '"]');
+          kids.forEach(function (r, i) { r._v = val(byId[r.getAttribute('data-topic')], scope.keys); r._i = i; setCells(r, r._v); delete r._rpOrder; });
+          delete p._rpOrder; p._rpKidPage = 0;
+          body.appendChild(p); kids.sort(byMentions).forEach(function (r) { body.appendChild(r); }); if (pg) body.appendChild(pg);
+        });
+        t._rpPage = 0; resetSort(t); window.rpRefreshTable(t);
+      });
+      var pos = 0, neg = 0, dt = 0, rev = 0;
+      DATA.topics.forEach(function (t) {
+        var v = val(t, scope.keys); if (t.s > 0) pos += v[0]; else neg += v[0]; dt += v[1];
+        scope.keys.forEach(function (k) { rev += view === 'sur' ? 0 : t.e[k][1]; });
+      });
+      var all = round((pos + neg) * 0.29), r = view === 'sur' ? 0 : view === 'rev' ? all : round(rev * 0.29);
+      donut('topics', pos, neg, dt, 'Total topics');
+      donut('docs', r, all - r, round(dt * 0.29), 'Reviews and surveys');
+      $(document, '[data-part="pos"]').textContent = 'Positive ' + fmt(pos); $(document, '[data-part="neg"]').textContent = 'Negative ' + fmt(neg);
+      $(document, '[data-part="rev"]').textContent = 'Reviews ' + fmt(r); $(document, '[data-part="sur"]').textContent = 'Surveys ' + fmt(all - r);
+    }
+    function donut(part, a, b, change, label) {
+      var svg = $(document, 'svg[data-part="' + part + '"]'), pa = a + b ? 100 * a / (a + b) : 0;
+      $(svg, '[data-part="a"]').setAttribute('stroke-dasharray', pa.toFixed(1) + ' 100');
+      var sb = $(svg, '[data-part="b"]'); sb.setAttribute('stroke-dasharray', (100 - pa).toFixed(1) + ' 100'); sb.setAttribute('stroke-dashoffset', '-' + pa.toFixed(1));
+      $(svg, '[data-part="total"]').textContent = fmt(a + b); $(svg, '[data-part="change"]').textContent = sign(change);
+      svg.setAttribute('aria-label', label + ': ' + fmt(a + b));
+    }
+
+    /* ── chart: a sample series that adds up to the mentions (same topic and place, same series) ── */
+    function seed(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+    function rng(s) { var a = seed(s); return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+    function daily(total, key) {
+      var r = rng(key), w = [], sum = 0, out = [], rest = total;
+      for (var i = 0; i < DAYS; i++) { var x = Math.pow(r(), 3) * 3 + (r() < 0.04 ? 6 : 0) + 0.2; w.push(x); sum += x; }
+      var parts = w.map(function (x, i) { var v = total * x / sum; out[i] = Math.floor(v); rest -= out[i]; return [v - out[i], i]; });
+      parts.sort(function (a, b) { return b[0] - a[0]; }).slice(0, rest).forEach(function (p) { out[p[1]]++; });
+      return out;
+    }
+    function grouped(days, by) {
+      if (by === 'Daily') return days.map(function (v, i) { var d = new Date(START + i * 864e5); return { v: v, d: d }; });
+      var out = [];
+      days.forEach(function (v, i) {
+        var d = new Date(START + i * 864e5), k = by === 'Weekly' ? Math.floor(i / 7) : d.getUTCMonth();
+        if (!out[k]) out[k] = { v: 0, d: d }; out[k].v += v;
+      });
+      return out.filter(Boolean);
+    }
+    function nice(max) { if (max <= 4) return 4; var p = Math.pow(10, Math.floor(Math.log10(max))), f = max / p; return ([1, 2, 4, 6, 8, 10].filter(function (x) { return x >= f; })[0]) * p; } /* even steps: the middle line is a whole number */
+    function chart(t, place, total, by) {
+      var pts = grouped(daily(total, t.id + place + view), by), W = body.clientWidth ? Math.max(240, body.clientWidth - 32) : 440, H = 170, L = 36, B = 22, T = 8, max = nice(Math.max.apply(null, pts.map(function (p) { return p.v; })) || 1);
+      var x = function (i) { return L + (W - L - 4) * (pts.length === 1 ? 0.5 : i / (pts.length - 1)); }, y = function (v) { return T + (H - T - B) * (1 - v / max); };
+      var line = pts.map(function (p, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p.v).toFixed(1); }).join(' ');
+      var area = line + ' L' + x(pts.length - 1).toFixed(1) + ' ' + y(0) + ' L' + x(0).toFixed(1) + ' ' + y(0) + ' Z';
+      var color = t.s > 0 ? 'green' : 'red', grid = '', labels = '', seen = {};
+      [0, max / 2, max].forEach(function (v) { grid += '<line x1="' + L + '" x2="' + W + '" y1="' + y(v) + '" y2="' + y(v) + '" style="stroke: var(--neutral-10)" /><text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end" style="fill: var(--text-secondary); font-size: 11px">' + fmt(Math.round(v)) + '</text>'; });
+      pts.forEach(function (p, i) { var m = p.d.getUTCMonth(); if (!seen[m]) { seen[m] = 1; labels += '<text x="' + x(i).toFixed(1) + '" y="' + (H - 4) + '" text-anchor="' + (i ? 'middle' : 'start') + '" style="fill: var(--text-secondary); font-size: 11px">' + MONTHS[m] + '</text>'; } });
+      var dots = pts.length <= 13 ? pts.map(function (p, i) { return '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(p.v).toFixed(1) + '" r="3" style="fill: var(--' + color + '-main)" />'; }).join('') : '';
+      return '<svg class="topic-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(t.n) + ': ' + fmt(total) + ' mentions from 1 Jan 2026 to 31 Mar 2026, ' + by.toLowerCase() + '">' + grid +
+        '<path d="' + area + '" style="fill: var(--' + color + '-10)" /><path d="' + line + '" style="fill: none; stroke: var(--' + color + '-main); stroke-width: 1.5" />' + dots + labels + '</svg>';
+    }
+
+    /* ── panel ── */
+    var overlay = document.getElementById('topicPanel'), box = $(overlay, '.rp-drawer'), body = $(box, '[data-part="body"]');
+    function kpi(label, v) {
+      var cls = v[1] > 0 ? 'kit-kpi-delta-up' : v[1] < 0 ? 'kit-kpi-delta-down' : 'rp-text-secondary', ic = v[1] > 0 ? '<span class="rp-icon rp-icon-trend-positive"></span>' : v[1] < 0 ? '<span class="rp-icon rp-icon-trend-negative"></span>' : '';
+      return '<div class="kit-kpi"><span class="kit-kpi-label rp-text-caption">' + label + '</span><span class="topic-kpi-row"><span class="kit-kpi-value">' + fmt(v[0]) + '</span><span class="' + cls + '">' + sign(v[1]) + ' ' + ic + '</span></span></div>';
+    }
+    function section(title, extra, inner) {
+      return '<section class="topic-panel-section"><div class="topic-panel-section-head"><h3 class="rp-text-subtitle2">' + title + '</h3>' + (extra || '') + '</div>' + inner + '</section><hr class="rp-divider" />';
+    }
+    function grouping(by) {
+      var opt = function (o) { return '<button type="button" class="rp-menu-item' + (o === by ? ' rp-menu-item-selected' : '') + '" role="option" aria-selected="' + (o === by) + '">' + o + '</button>'; };
+      return '<div class="rp-select rp-select-size-small" style="width: 140px" data-part="grouping" data-rp-placeholder="Select"><span class="rp-field-label">Grouping</span><button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Grouping"><span class="rp-select-value">' + by + '</span></button><div class="rp-menu" role="listbox">' + ['Daily', 'Weekly', 'Monthly'].map(opt).join('') + '</div></div>';
+    }
+    function mentions(t, key) {
+      var list = SOURCES.filter(function (s) { return view === 'all' || (view === 'sur') === (s[0] === 'Survey'); }), r = rng(t.id + key), parts = t.p.split('|'), cls = t.s > 0 ? 'positive' : 'negative';
+      var n = Math.min(5, val(t, [key])[0]), out = '', a = Math.floor(r() * 5), b = Math.floor(r() * 5), c = Math.floor(r() * 5);
+      for (var i = 0; i < n; i++) {
+        var s = list[(a + i) % list.length], ctx = CONTEXT[(b + i) % CONTEXT.length], after = AFTER[(c + i * 2) % AFTER.length];
+        out += '<li class="topic-mention"><span class="rp-icon rp-icon-' + s[1] + '" role="img" aria-label="' + s[0] + '"></span><div><p class="rp-text-body2">' + ctx + ' <span class="rp-table-mention rp-table-mention-' + cls + '"><strong>' + esc(parts[0]) + '</strong>' + esc(parts[1]) + '</span>.' + after + '</p>' +
+          '<p class="rp-text-caption rp-text-secondary">' + s[0] + (scope.kind === 'group' ? ' · ' + esc(estName[key]) : '') + ' · ' + DATES[i] + '</p></div>' +
+          '<span class="rp-icon rp-icon-' + cls + ' topic-sentiment-' + cls + '" role="img" aria-label="' + (t.s > 0 ? 'Positive' : 'Negative') + '" data-rp-tooltip="' + (t.s > 0 ? 'Positive' : 'Negative') + '"></span></li>';
+      }
+      return out ? '<ul class="topic-mentions">' + out + '</ul>' : '<p class="rp-text-body2 rp-text-secondary">No mentions in the selected dates</p>';
+    }
+    function establishments(t) {
+      var rows = scope.keys.map(function (k) { return [k, val(t, [k])]; }).sort(function (a, b) { return b[1][0] - a[1][0]; });
+      return '<div class="rp-tile-table"><table class="rp-table rp-table-density-compact topic-table" aria-label="Mentions by establishment"><thead><tr><th>Establishment</th><th class="rp-table-numeric">Mentions</th><th class="rp-table-numeric"><span class="rp-icon rp-icon-change" role="img" aria-label="Change in mentions" data-rp-tooltip="Change in mentions"></span></th></tr></thead><tbody>' +
+        rows.map(function (r) { return '<tr class="rp-table-row-clickable" tabindex="0" data-est="' + r[0] + '"><td><span class="topic-name">' + esc(estName[r[0]]) + '</span></td><td class="rp-table-numeric ' + (t.s > 0 ? 'rp-table-positive' : 'rp-table-negative') + ' topic-n">' + fmt(r[1][0]) + '</td><td class="rp-table-numeric"><span class="rp-table-delta">' + sign(r[1][1]) + '</span></td></tr>'; }).join('') + '</tbody></table></div>';
+    }
+    function render(focus) {
+      var t = byId[panel.topic], cat = catById[t.c], inGroup = scope.kind === 'group', key = panel.est, keys = key ? [key] : scope.keys, v = val(t, keys);
+      $(box, '[data-part="topic"]').textContent = t.n;
+      $(box, '[data-part="topic"]').className = t.s > 0 ? 'rp-text-success' : 'rp-text-error';
+      $(box, '[data-part="category"]').textContent = ' · ' + cat.n;
+      var path = $(box, '[data-part="path"]');
+      path.hidden = !(inGroup && key);
+      if (inGroup && key) {
+        $(path, '[data-part="crumb"]').innerHTML = esc(scope.name) + ' / <strong>' + esc(estName[key]) + '</strong>';
+        $(path, '[data-action="back"]').setAttribute('aria-label', 'Back to ' + scope.name);
+      }
+      $(box, '[data-part="about"]').textContent = inGroup && !key ? 'An overview of the establishments of the group that mention this topic in the selected dates' : 'An overview of the reviews and surveys that mention this topic in the selected establishment and dates';
+      var dv = [docs(v[0]), docs(v[1])];
+      var html = section('Topic Mentions over Time', '', '<div class="topic-panel-kpis">' + kpi('Total topic mentions', v) + kpi('Reviews and surveys', dv) + '</div>') +
+        section('Topic Evolution', grouping(panel.by), '<div data-part="chart">' + chart(t, keys.join(''), v[0], panel.by) + '</div>');
+      if (inGroup && !key) html += section('Mentions by Establishment', '', establishments(t));
+      else html += section('Recent Topic Mentions', '<a class="rp-link" href="#" data-rp-snackbar="Opens Mentions for this topic" data-rp-snackbar-variant="info"><span class="rp-icon rp-icon-link"></span> View all mentions</a>', mentions(t, key || keys[0]));
+      body.innerHTML = html.replace(/<hr class="rp-divider" \/>$/, '');
+      body.scrollTop = 0;
+      if (focus) { var f = $(box, focus); if (f) f.focus(); }
+    }
+    /* a cut name shows in full in a tooltip (rules.md 9): checked when the pointer or the focus reaches it, before shared.js
+       shows tooltips (capture phase), so it follows every size of the page and the panel */
+    /* the one-column rule (see the page style): the room inside each tile of two tables */
+    function stack() {
+      $$(document, '[data-topic-tile]').forEach(function (t) { $(t, '.topic-pair').classList.toggle('topic-pair-stacked', t.clientWidth < 686); });
+    }
+    stack();
+    if (window.ResizeObserver) { var ro = new ResizeObserver(stack); $$(document, '[data-topic-tile]').forEach(function (t) { ro.observe(t); }); }
+    function isCut(t) { return t.scrollWidth > t.clientWidth + 1; }
+    function markCut(b, name) {
+      if (name && isCut(name)) b.setAttribute('data-rp-tooltip', name.textContent.trim()); else b.removeAttribute('data-rp-tooltip');
+    }
+    document.addEventListener('mouseover', function (e) {
+      var b = e.target.closest && e.target.closest('.topic-table .topic-name, .topic-table .rp-table-expand');
+      if (b) markCut(b, b.matches('.rp-table-expand') ? b.lastElementChild : b);
+    }, true);
+    /* a focused row says its cut name in a tooltip too; it goes when the focus leaves */
+    document.addEventListener('focusin', function (e) {
+      var r = e.target.matches && e.target.matches('.topic-table tr.rp-table-row-clickable') ? e.target : null;
+      if (r) markCut(r, $(r, '.topic-name'));
+      var x = e.target.closest && e.target.closest('.topic-table .rp-table-expand');
+      if (x) markCut(x, x.lastElementChild);
+    }, true);
+    document.addEventListener('focusout', function (e) { if (e.target.matches && e.target.matches('tr[data-rp-tooltip]')) e.target.removeAttribute('data-rp-tooltip'); });
+    function select(id) {
+      $$(document, 'tr.rp-table-row-selected').forEach(function (r) { r.classList.remove('rp-table-row-selected'); });
+      if (id) $$(document, 'tr[data-topic="' + id + '"]').forEach(function (r) { r.classList.add('rp-table-row-selected'); });
+    }
+    document.addEventListener('click', function (e) {
+      var open = e.target.closest('.topic-table tr[data-topic]');
+      if (open && !e.target.closest('button, a, input, .rp-select')) {
+        panel = { topic: open.getAttribute('data-topic'), est: null, by: panel ? panel.by : 'Daily' };
+        select(panel.topic);
+        window.rpOpen('topicPanel', open);
+        render();
+        setTimeout(function () { $(box, '#topicPanelTitle').focus(); }, 20); /* the title, so the topic is read first */
+        return;
+      }
+      var est = e.target.closest('#topicPanel tr[data-est]');
+      if (est) { panel.from = est.getAttribute('data-est'); panel.est = panel.from; render('[data-action="back"]'); return; }
+      if (e.target.closest('#topicPanel [data-action="back"]')) { panel.est = null; render(panel.from ? 'tr[data-est="' + panel.from + '"]' : null); }
+    });
+    box.addEventListener('change', function (e) {
+      var g = e.target.closest('[data-part="grouping"]');
+      if (!g) return;
+      panel.by = $(g, '.rp-menu-item-selected').textContent.trim();
+      redraw();
+    });
+    function redraw() {
+      if (!panel || !overlay.classList.contains('open')) return;
+      var t = byId[panel.topic], keys = panel.est ? [panel.est] : scope.keys, c = $(box, '[data-part="chart"]');
+      if (c) c.innerHTML = chart(t, keys.join(''), val(t, keys)[0], panel.by);
+    }
+    if (window.ResizeObserver) { var lastW = 0; new ResizeObserver(function () { if (box.clientWidth !== lastW) { lastW = box.clientWidth; redraw(); } }).observe(box); }
+    /* closing the panel (X, Escape) clears the selected rows */
+    new MutationObserver(function () { if (!overlay.classList.contains('open')) select(null); }).observe(overlay, { attributes: true, attributeFilter: ['class'] });
+
+    /* ── the top bar and the View ── */
+    document.addEventListener('rp-establishment-change', function (e) {
+      var d = e.detail || {};
+      if (d.kind === 'group') scope = { kind: 'group', name: d.name, keys: DATA.groups[d.name] || DATA.groups['Coastal Hotels Group'] };
+      else scope = { kind: 'establishment', name: d.name, keys: [estKey[d.name] || 'gm'] };
+      window.rpClose('topicPanel');
+      fill();
+    });
+    document.getElementById('viewSelect').addEventListener('change', function () {
+      var it = $(this, '.rp-menu-item-selected');
+      view = it ? it.getAttribute('data-view') : 'all';
+      fill();
+      if (panel && overlay.classList.contains('open')) render();
+    });
+  })();
+  </script>
+</body>
+</html>

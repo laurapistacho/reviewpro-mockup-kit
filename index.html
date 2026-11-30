@@ -46,7 +46,7 @@
     .pattern-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--spacing-2); margin-top: var(--spacing-3); }
     .pattern-card { display: flex; align-items: center; gap: var(--spacing-1-5); padding: var(--spacing-2); border: 1px solid var(--neutral-10); border-radius: var(--radius-xs); background: var(--background-paper); box-shadow: var(--shadow-s); color: var(--text-primary); cursor: pointer; }
     .pattern-card:hover { border-color: var(--blue-40); }
-    .pattern-num { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 24px; border-radius: 12px; background: var(--blue-05); color: var(--text-active); font-size: 12px; font-weight: 700; }
+    .pattern-num { display: inline-flex; flex: none; align-items: center; justify-content: center; min-width: 36px; height: 24px; padding: 0 8px; box-sizing: border-box; border-radius: 12px; background: var(--blue-05); color: var(--text-active); font-size: 12px; font-weight: 700; }
     .pattern-name { font-weight: 600; }
     .ds-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-2); padding: var(--spacing-1-5) var(--spacing-2); border-bottom: 1px solid var(--divider); background: var(--background-paper); }
     .ds-bar-title { font-weight: 700; }
@@ -195,7 +195,7 @@
       <li><button type="button" class="rp-side-bar-panel-item" data-site-panel="examples">Examples</button></li>
       <li><button type="button" class="rp-side-bar-panel-item" data-site-panel="versions">Versions</button></li>
     </ul>
-    <p class="site-nav-footer">Reviewpro UI App · HTML mockups<br>Version 5.0 · 26 Nov 2026<br><a class="rp-link" href="download/kiro-mockup-designer.zip" download>Download the kit</a> · <a class="rp-link" href="#versions" data-site-go="versions">What changed</a><br><a class="rp-link" href="https://www.figma.com/design/ubE7R2jeqiwS8BZ4a5vwHw" target="_blank" rel="noopener">Figma UI App file</a></p>
+    <p class="site-nav-footer">Reviewpro UI App · HTML mockups<br>Version 6.0 · 30 Nov 2026<br><a class="rp-link" href="download/kiro-mockup-designer.zip" download>Download the kit</a> · <a class="rp-link" href="#versions" data-site-go="versions">What changed</a><br><a class="rp-link" href="https://www.figma.com/design/ubE7R2jeqiwS8BZ4a5vwHw" target="_blank" rel="noopener">Figma UI App file</a></p>
   </nav>
 
   <main class="site-main">
@@ -265,7 +265,7 @@
           </section>
         </div>
         <h2 class="rp-text-h6">How It Works</h2>
-        <p>Download the kit, open the folder in Kiro and describe what you want to prototype. Kiro picks the closest of 17 page patterns, reads the component docs it needs, and builds pages from real components: tiles, tables, fields, menus, dialogs and drawers that already click, filter, sort, paginate and validate. A checker catches invented components, missing assets and dead buttons before you see the result.</p>
+        <p>Download the kit, open the folder in Kiro and describe what you want to prototype. Kiro picks the closest of 31 page patterns, reads the component docs it needs, and builds pages from real components: tiles, tables, fields, menus, dialogs and drawers that already click, filter, sort, paginate and validate. A checker catches invented components, missing assets and dead buttons before you see the result.</p>
         <p>The copy follows the kit's writing rules and the <a class="rp-link" href="design-system/foundation/ux-glossary.md">UX glossary</a>: one verb for each action and one word for each thing, from the button to the dialog to the snackbar. People and filler text come from Kafka's <em>The Metamorphosis</em> (Gregor Samsa is the signed-in user), never lorem ipsum.</p>
         <p>Developers read a mockup as React: <code>design-system/HANDOFF.md</code> maps every class to its component and prop.</p>
         <h2 class="rp-text-h6">When to Use It</h2>
@@ -342,53 +342,71 @@
         <a class="pattern-card" onclick="openPattern('00-blank-page.html', 'Blank Page'); return false;" href="design-system/examples/00-blank-page.html">
           <span class="pattern-num">00</span><span class="pattern-name">Blank Page</span>
         </a>
-        <a class="pattern-card" onclick="openPattern('01-settings-list.html', 'Settings List'); return false;" href="design-system/examples/01-settings-list.html">
-          <span class="pattern-num">01</span><span class="pattern-name">Settings List</span>
+        <a class="pattern-card" onclick="openPattern('01-settings-hub.html', 'Settings Hub'); return false;" href="design-system/examples/01-settings-hub.html">
+          <span class="pattern-num">01</span><span class="pattern-name">Settings Hub</span>
         </a>
-        <a class="pattern-card" onclick="openPattern('02-settings-hub.html', 'Settings Hub'); return false;" href="design-system/examples/02-settings-hub.html">
-          <span class="pattern-num">02</span><span class="pattern-name">Settings Hub</span>
+        <a class="pattern-card" onclick="openPattern('02-dashboard.html', 'Dashboard'); return false;" href="design-system/examples/02-dashboard.html">
+          <span class="pattern-num">02</span><span class="pattern-name">Dashboard</span>
         </a>
-        <a class="pattern-card" onclick="openPattern('03-dashboard.html', 'Dashboard'); return false;" href="design-system/examples/03-dashboard.html">
-          <span class="pattern-num">03</span><span class="pattern-name">Dashboard</span>
+        <a class="pattern-card" onclick="openPattern('03-toggle-button.html', 'Toggle Button'); return false;" href="design-system/examples/03-toggle-button.html">
+          <span class="pattern-num">03</span><span class="pattern-name">Toggle Button</span>
         </a>
-        <a class="pattern-card" onclick="openPattern('04-results-table.html', 'Results Table'); return false;" href="design-system/examples/04-results-table.html">
-          <span class="pattern-num">04</span><span class="pattern-name">Results Table</span>
+        <a class="pattern-card" onclick="openPattern('04-tabs-tile.html', 'Tabs in a Tile'); return false;" href="design-system/examples/04-tabs-tile.html">
+          <span class="pattern-num">04</span><span class="pattern-name">Tabs in a Tile</span>
         </a>
-        <a class="pattern-card" onclick="openPattern('05-tabs-tile.html', 'Tabs in a Tile'); return false;" href="design-system/examples/05-tabs-tile.html">
-          <span class="pattern-num">05</span><span class="pattern-name">Tabs in a Tile</span>
+        <a class="pattern-card" onclick="openPattern('05-edit-form.html', 'Edit Form'); return false;" href="design-system/examples/05-edit-form.html">
+          <span class="pattern-num">05</span><span class="pattern-name">Edit Form</span>
         </a>
-        <a class="pattern-card" onclick="openPattern('06-edit-form.html', 'Edit Form'); return false;" href="design-system/examples/06-edit-form.html">
-          <span class="pattern-num">06</span><span class="pattern-name">Edit Form</span>
+        <a class="pattern-card" onclick="openPattern('06-tracking-inbox.html', 'Tracking Inbox'); return false;" href="design-system/examples/06-tracking-inbox.html">
+          <span class="pattern-num">06</span><span class="pattern-name">Tracking Inbox</span>
         </a>
-        <a class="pattern-card" onclick="openPattern('07-tracking-inbox.html', 'Tracking Inbox'); return false;" href="design-system/examples/07-tracking-inbox.html">
-          <span class="pattern-num">07</span><span class="pattern-name">Tracking Inbox</span>
+        <a class="pattern-card" onclick="openPattern('07-dialog-form.html', 'Dialog Form'); return false;" href="design-system/examples/07-dialog-form.html">
+          <span class="pattern-num">07</span><span class="pattern-name">Dialog Form</span>
         </a>
-        <a class="pattern-card" onclick="openPattern('08-dialog-form.html', 'Dialog Form'); return false;" href="design-system/examples/08-dialog-form.html">
-          <span class="pattern-num">08</span><span class="pattern-name">Dialog Form</span>
+        <a class="pattern-card" onclick="openPattern('08-wizard.html', 'Wizard'); return false;" href="design-system/examples/08-wizard.html">
+          <span class="pattern-num">08</span><span class="pattern-name">Wizard</span>
         </a>
-        <a class="pattern-card" onclick="openPattern('09-wizard.html', 'Wizard'); return false;" href="design-system/examples/09-wizard.html">
-          <span class="pattern-num">09</span><span class="pattern-name">Wizard</span>
+        <a class="pattern-card" onclick="openPattern('09-settings-list.html', 'Tables'); return false;" href="design-system/examples/09-settings-list.html" data-pattern-pages="09-settings-list.html 10-analysis-table.html 11-accordion-table.html 12-hybrid-table.html 13-index-table.html 14-index-navigation.html 15-editable-table.html 16-draggable-rows.html">
+          <span class="pattern-num">09–16</span><span class="pattern-name">Tables</span>
         </a>
-        <a class="pattern-card" onclick="openPattern('10-analysis-table.html', 'Analysis Table'); return false;" href="design-system/examples/10-analysis-table.html">
-          <span class="pattern-num">10</span><span class="pattern-name">Analysis Table</span>
+        <a class="pattern-card" onclick="openPattern('17-response-list.html', 'Response List'); return false;" href="design-system/examples/17-response-list.html">
+          <span class="pattern-num">17</span><span class="pattern-name">Response List</span>
         </a>
-        <a class="pattern-card" onclick="openPattern('11-accordion-table.html', 'Accordion Table'); return false;" href="design-system/examples/11-accordion-table.html">
-          <span class="pattern-num">11</span><span class="pattern-name">Accordion Table</span>
+        <a class="pattern-card" onclick="openPattern('18-translation-editor.html', 'Translation Editor'); return false;" href="design-system/examples/18-translation-editor.html">
+          <span class="pattern-num">18</span><span class="pattern-name">Translation Editor</span>
         </a>
-        <a class="pattern-card" onclick="openPattern('12-hybrid-table.html', 'Hybrid Table'); return false;" href="design-system/examples/12-hybrid-table.html">
-          <span class="pattern-num">12</span><span class="pattern-name">Hybrid Table</span>
+        <a class="pattern-card" onclick="openPattern('19-upload.html', 'Upload'); return false;" href="design-system/examples/19-upload.html">
+          <span class="pattern-num">19</span><span class="pattern-name">Upload</span>
         </a>
-        <a class="pattern-card" onclick="openPattern('13-index-table.html', 'Index Table'); return false;" href="design-system/examples/13-index-table.html">
-          <span class="pattern-num">13</span><span class="pattern-name">Index Table</span>
+        <a class="pattern-card" onclick="openPattern('20-drag-cards.html', 'Drag and Drop'); return false;" href="design-system/examples/20-drag-cards.html" data-pattern-pages="20-drag-cards.html 21-drag-widgets.html">
+          <span class="pattern-num">20–21</span><span class="pattern-name">Drag and Drop</span>
         </a>
-        <a class="pattern-card" onclick="openPattern('14-index-navigation.html', 'Index Navigation'); return false;" href="design-system/examples/14-index-navigation.html">
-          <span class="pattern-num">14</span><span class="pattern-name">Index Navigation</span>
+        <a class="pattern-card" onclick="openPattern('22-detail-panel.html', 'Detail Side Panel'); return false;" href="design-system/examples/22-detail-panel.html">
+          <span class="pattern-num">22</span><span class="pattern-name">Detail Side Panel</span>
         </a>
-        <a class="pattern-card" onclick="openPattern('15-editable-table.html', 'Editable Table'); return false;" href="design-system/examples/15-editable-table.html">
-          <span class="pattern-num">15</span><span class="pattern-name">Editable Table</span>
+        <a class="pattern-card" onclick="openPattern('23-two-list-selection.html', 'Two-List Selection'); return false;" href="design-system/examples/23-two-list-selection.html">
+          <span class="pattern-num">23</span><span class="pattern-name">Two-List Selection</span>
         </a>
-        <a class="pattern-card" onclick="openPattern('16-operations-list.html', 'Operations List'); return false;" href="design-system/examples/16-operations-list.html">
-          <span class="pattern-num">16</span><span class="pattern-name">Operations List</span>
+        <a class="pattern-card" onclick="openPattern('24-editable-tiles.html', 'Editable Tiles'); return false;" href="design-system/examples/24-editable-tiles.html">
+          <span class="pattern-num">24</span><span class="pattern-name">Editable Tiles</span>
+        </a>
+        <a class="pattern-card" onclick="openPattern('25-design-builder.html', 'Design Builder'); return false;" href="design-system/examples/25-design-builder.html">
+          <span class="pattern-num">25</span><span class="pattern-name">Design Builder</span>
+        </a>
+        <a class="pattern-card" onclick="openPattern('26-dashboard-metrics-editor.html', 'Dashboard Metrics Editor'); return false;" href="design-system/examples/26-dashboard-metrics-editor.html">
+          <span class="pattern-num">26</span><span class="pattern-name">Dashboard Metrics Editor</span>
+        </a>
+        <a class="pattern-card" onclick="openPattern('27-messaging-conversations.html', 'Messaging Conversations'); return false;" href="design-system/examples/27-messaging-conversations.html">
+          <span class="pattern-num">27</span><span class="pattern-name">Messaging Conversations</span>
+        </a>
+        <a class="pattern-card" onclick="openPattern('28-detail-pages.html', 'Detail Pages'); return false;" href="design-system/examples/28-detail-pages.html">
+          <span class="pattern-num">28</span><span class="pattern-name">Detail Pages</span>
+        </a>
+        <a class="pattern-card" onclick="openPattern('29-kpi-interactions.html', 'KPI Interactions'); return false;" href="design-system/examples/29-kpi-interactions.html">
+          <span class="pattern-num">29</span><span class="pattern-name">KPI Interactions</span>
+        </a>
+        <a class="pattern-card" onclick="openPattern('30-filters.html', 'Filters'); return false;" href="design-system/examples/30-filters.html">
+          <span class="pattern-num">30</span><span class="pattern-name">Filters</span>
         </a>
           <!-- AUTO-GENERATED:PATTERNS-END -->
         </div>
@@ -411,7 +429,7 @@
     <section class="site-panel" id="panel-versions" aria-labelledby="versions-title">
       <div class="site-content">
         <h1 class="rp-text-h4" id="versions-title">Versions</h1>
-        <p class="site-lead">5 versions so far. The kit is at version <strong>5.0</strong>, updated on 26 Nov 2026. Download it again from <strong>Install</strong> when a new version comes out, and move your <code>mockups/</code> folder into the new kit.</p>
+        <p class="site-lead">6 versions so far. The kit is at version <strong>6.0</strong>, updated on 30 Nov 2026. Download it again from <strong>Install</strong> when a new version comes out, and move your <code>mockups/</code> folder into the new kit.</p>
         <div class="site-two" style="margin-top: var(--spacing-3)">
           <section class="rp-tile">
             <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-tile-title-label">Maintainer</h2></div></div>
@@ -426,7 +444,13 @@
         <table class="site-versions">
           <thead><tr><th scope="col">Version</th><th scope="col">Date</th><th scope="col">What changed</th></tr></thead>
           <tbody>
-            <tr><td class="site-vnum" rowspan="6"><strong>5.0</strong> <span class="site-badge">Current</span></td><td class="site-vdate" rowspan="6">26 Nov 2026</td><td>Modernised (V2) is built on the UI App library: every colour, corner, surface and shadow comes from the library's tokens, in Light and Dark, with their Figma names (<code>text/primary</code> is <code>--text-primary</code>).</td></tr>
+            <tr><td class="site-vnum" rowspan="6"><strong>6.0</strong> <span class="site-badge">Current</span></td><td class="site-vdate" rowspan="6">30 Nov 2026</td><td>Page patterns compiled by Alba Fuertes from the product: 31 patterns, numbered 00 to 30. New ones: toggle button, draggable rows, response list, translation editor, upload with an image editor, drag and drop of cards and widgets, detail side panel, two-list selection, editable tiles, design builder, dashboard metrics editor, messaging conversations, detail pages, KPI interactions with chart pieces, and filters.</td></tr>
+            <tr><td>The older patterns are renumbered: Settings hub is 01, Dashboard 02 and Settings list 09; Results table and Operations list are now part of Settings list. On the Patterns page, Tables (09 to 16) and Drag and drop (20 and 21) are one card each, and a Cases pill at the bottom of a page switches between the pages of a group.</td></tr>
+            <tr><td>Six new component docs and nine updated ones. The decision tree and the pattern blueprints follow the new patterns.</td></tr>
+            <tr><td>Details copied from Figma: the toggle group has no white fill, table checkbox columns have 16 px of padding, the upload area has hover and drag colours, and the dialog close button sits at the right edge.</td></tr>
+            <tr><td>Figma: inside Figma, a mockup tags each kit component with its UI App library component, so Extract designs can place library instances. A Figma plugin builds a mockup page with the real library components in auto layout.</td></tr>
+            <tr><td>The UI switch, the Edit button and the Tweak mode toolbar have a handle on their right: drag it, or click it to send the tool to the other edge. Arrow keys move it too, and the browser remembers the spot. The UI switch also steps aside when keyboard focus lands on something it covers.</td></tr>
+            <tr><td class="site-vnum" rowspan="6"><strong>5.0</strong></td><td class="site-vdate" rowspan="6">26 Nov 2026</td><td>Modernised (V2) is built on the UI App library: every colour, corner, surface and shadow comes from the library's tokens, in Light and Dark, with their Figma names (<code>text/primary</code> is <code>--text-primary</code>).</td></tr>
             <tr><td>V2 components look like the library's: 8 px buttons, 6 px fields, 16 px tiles with a soft shadow, the switch without an outline, the library chips, tabs on a stronger divider, menus with 8 px highlights, square alerts.</td></tr>
             <tr><td>V2 dark mode is the library's: a #111111 page, #262626 cards, light blue accents and softer status colours.</td></tr>
             <tr><td>The Perkins pictograms of empty and error states (Not found, No data, Failed, Time out and six more) move on V2 pages: they play once and are still within 5 seconds. With reduced motion they don't move.</td></tr>
@@ -468,7 +492,7 @@
   </main>
 
   <script>
-    /* Website navigation: panels, deep links (#install, #patterns, #pattern/03-dashboard.html) */
+    /* Website navigation: panels, deep links (#install, #patterns, #pattern/02-dashboard.html) */
     (function () {
       var back = 'patterns';
       function show(id) {
@@ -497,6 +521,15 @@
         if (ex) { e.preventDefault(); view(ex.getAttribute('data-site-viewer'), ex.getAttribute('data-site-title'), ex.getAttribute('data-site-from') || 'examples'); }
       });
       document.getElementById('viewerBack').addEventListener('click', function () { show(back); });
+      /* a group of starters (Tables, Drag and Drop): the Cases pill opens another page in the frame; keep Open and the link on it */
+      document.getElementById('viewerFrame').addEventListener('load', function () {
+        var path;
+        try { path = this.contentWindow.location.pathname; } catch (e) { return; }   /* a file:// frame cannot be read */
+        var m = /\/design-system\/examples\/([0-9][0-9]-[^\/]+\.html)$/.exec(path || '');
+        if (!m || !document.getElementById('panel-viewer').classList.contains('active')) return;
+        document.getElementById('viewerOpen').href = 'design-system/examples/' + m[1];
+        if (location.hash !== '#pattern/' + m[1] && location.hash.indexOf('#pattern/') === 0) history.replaceState(null, '', '#pattern/' + m[1]);
+      });
       /* Design System: Current UI (library) | Modernised V2 (concept); the switch inside the frame changes it too */
       var dsFrame = document.getElementById('dsFrame'), dsNotice = document.getElementById('dsNotice');
       var DS = { current: 'design-system/examples/index.html', v2: 'design-system/examples/index-v2.html' };
@@ -512,7 +545,7 @@
       document.getElementById('openV2System').addEventListener('click', function () { show('designsystem'); dsShow('v2'); });
       function route() {
         var h = location.hash.slice(1);
-        if (h.indexOf('pattern/') === 0) { var file = h.slice(8).split('/').pop(), card = document.querySelector('.pattern-card[href$="' + file + '"]'); window.openPattern(file, card ? card.querySelector('.pattern-name').textContent : file); }
+        if (h.indexOf('pattern/') === 0) { var file = h.slice(8).split('/').pop(), card = document.querySelector('.pattern-card[href$="' + file + '"], .pattern-card[data-pattern-pages~="' + file + '"]'); window.openPattern(file, card ? card.querySelector('.pattern-name').textContent : file); }
         else if (h.indexOf('example/') === 0) { var ex = document.querySelector('[data-site-viewer*="' + h.slice(8) + '"]'); if (ex) ex.click(); }
         else if (document.getElementById('panel-' + h)) show(h);
       }

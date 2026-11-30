@@ -29,3 +29,4 @@
 - shared.js selects the tab, shows its panel (`aria-controls`) and handles arrow keys.
 - Tabs that are separate pages are links: `<a class="rp-tab" href="results.html">` (the same tab bar on every page, the right tab selected).
 - Inside a tile: add `rp-tile-tabs` and place the bar first in the tile.
+- Outside tiles (the tabs switch the whole page): a plain `rp-tabs` bar under the page title, full width, and the tiles of each tab inside its `rp-tab-panel` (starter `04-tabs-tile.html`, case Tabs outside tiles).

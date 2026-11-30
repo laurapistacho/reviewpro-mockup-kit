@@ -113,7 +113,8 @@ One per page at most, for the page's transversal action. It opens its actions as
 ## Behavior (shared.js)
 - `data-rp-open="id"` opens a dialog or drawer, `data-rp-menu="id"` a menu, `data-rp-snackbar="Text"` shows a snackbar, `data-rp-validate="Text"` checks required fields first.
 - Toggle buttons in a group are exclusive (add `data-rp-multiple` to the group for several).
-- Toggle buttons are the new Figma style only ("🆕 New Toggle Button style", `10053:837`): never joined, outlined buttons side by side, and never a switch built from buttons, chips or tabs (rules.md 23). Size small in toolbars, tiles and tables; icon-only options get an `aria-label`.
+- Two uses (starter 03): a **content switch** keeps the same content and changes its data (Semantic Dashboard: Concepts or Topics; the tiles, columns and chips stay, the numbers and words change); a **view switch** changes what is available (Dynamic Dashboard: establishment or corporate dashboards; the top bar, the list of dashboards and the tiles change). Tell screen readers what changed in a polite status ("Topics shown").
+- Toggle buttons are the new Figma style only ("🆕 New Toggle Button style", `10053:837`): never joined, outlined buttons side by side, and never a switch built from buttons, chips or tabs (rules.md 23). Size small in toolbars, tiles and tables; icon-only options get an `aria-label`. The option boxes sit 4px from the outline on every side and 4px apart; icon options have a square box (32px small, 40px large). Figma draws icon boxes touching; the product keeps the 4px gap, so the kit does too.
 
 ## Rules
 - One `rp-main-button` per area. The action order is Cancel (default) then the main action on the right.

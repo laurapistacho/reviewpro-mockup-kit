@@ -6,7 +6,9 @@
      data-rp-open="id"        open a dialog or drawer          data-rp-close         close the overlay it is in
      data-rp-menu="id"        open the menu with that id        data-rp-snackbar="…"  show a snackbar
      data-rp-validate="…"     check required fields, then show the snackbar "…" (and close the overlay)
-   Public API: rpOpen(id) · rpClose(id) · rpSnackbar(message, variant) · rpRefreshTable(tableOrId). */
+     data-rp-hover            on a data-rp-menu trigger: the popover opens on hover   data-kit-series / data-kit-tip   charts
+   Public API: rpOpen(id) · rpClose(id) · rpSnackbar(message, variant) · rpRefreshTable(tableOrId) ·
+   rpSeriesVisible(scope, key) · rpSeriesApply(scope) · rpChartTipHide(). */
 (function () {
   'use strict';
   var doc = document;
@@ -104,29 +106,76 @@
     $$('.rp-menu.open').forEach(function (m) {
       if (except && (m === except || m.contains(except))) return;
       m.classList.remove('open');
+      unplace(m);
       if (m._trigger) m._trigger.setAttribute('aria-expanded', 'false');
       var sel = closest(m, '.rp-select');
       if (sel) sel.classList.remove('open');
     });
   }
+  /* every menu opens fixed at its trigger, on top of every layer, so a tile, a table, a drawer or a dialog never clips it or scrolls
+     for it. It opens where it fits: below its trigger and from its left edge; above it when there is no room below; from its right
+     edge when it would pass the right edge of the window (and back to the left edge when that passes the left edge). With no room
+     on either side it takes the larger side and scrolls (popovers keep their size). */
+  function room(menu, r) {
+    var vh = window.innerHeight, below = vh - r.bottom - 12, above = r.top - 12, h = menu.offsetHeight;
+    var up = h > below && above > below, space = up ? above : below;
+    if (h > space && !menu.classList.contains('rp-popover')) { menu.style.maxHeight = Math.max(120, space) + 'px'; h = menu.offsetHeight; }
+    return { up: up, h: h };
+  }
   function place(menu, trigger) {
+    if (menu._rpStyle === undefined) menu._rpStyle = menu.getAttribute('style'); /* put back when the menu closes */
     menu.classList.add('rp-menu-fixed');
-    var r = trigger.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
+    menu.style.maxHeight = '';
+    /* a select menu is at least as wide as its field (min-width: 100% would be the window once it is fixed) */
+    var field = closest(menu, '.rp-select');
+    if (field && !closest(menu, 'th.rp-table-head-filter')) menu.style.minWidth = field.getBoundingClientRect().width + 'px';
+    // the menu of an inline header filter takes the width and the left edge of its header cell
+    var cell = closest(menu, 'th.rp-table-head-filter');
+    if (cell) menu.style.width = cell.getBoundingClientRect().width + 'px';
+    var r = (cell || trigger).getBoundingClientRect(), w = menu.offsetWidth, fitV = room(menu, r), h = fitV.h;
     var left = menu.hasAttribute('data-rp-align-right') || r.left + w > window.innerWidth - 8 ? r.right - w : r.left;
-    var top = r.bottom + 4;
-    if (top + h > window.innerHeight - 8 && r.top - h - 4 > 8) top = r.top - h - 4;
-    menu.style.left = Math.max(8, left) + 'px';
-    menu.style.top = Math.max(8, top) + 'px';
+    if (left < 8 && r.left + w <= window.innerWidth - 8) left = r.left;
+    left = Math.min(left, window.innerWidth - w - 8); /* never past the right edge, even when the trigger scrolled out of view */
+    var top = fitV.up ? r.top - h - 4 : r.bottom + 4;
+    left = Math.max(8, left); top = Math.max(8, top);
+    menu.style.left = left + 'px';
+    menu.style.top = top + 'px';
+    /* an ancestor with a transform, a filter or containment becomes the containing block of a fixed menu: correct for its offset
+       (read from the ancestor, not from the menu, whose own opening animation would move its box) */
+    var cb = fixedBase(menu);
+    if (cb) { menu.style.left = (left - cb.x) + 'px'; menu.style.top = (top - cb.y) + 'px'; }
+  }
+  function fixedBase(menu) {
+    for (var e = menu.parentElement; e && e !== doc.body && e !== doc.documentElement; e = e.parentElement) {
+      var s = getComputedStyle(e);
+      if (s.transform !== 'none' || s.perspective !== 'none' || s.filter !== 'none' || (s.backdropFilter && s.backdropFilter !== 'none') ||
+          /paint|layout|strict|content/.test(s.contain || '') || (s.containerType && s.containerType !== 'normal') || /transform|filter|perspective/.test(s.willChange || '')) {
+        var r = e.getBoundingClientRect();
+        return { x: r.left + e.clientLeft, y: r.top + e.clientTop };
+      }
+    }
+    return null;
+  }
+  function unplace(m) {
+    if (m._rpStyle === undefined) return;
+    if (m._rpStyle === null) m.removeAttribute('style'); else m.setAttribute('style', m._rpStyle);
+    m._rpStyle = undefined;
+    m.classList.remove('rp-menu-fixed');
   }
   function openMenu(menu, trigger, viaKeyboard) {
     closeMenus(menu);
     menu.classList.add('open');
     menu._trigger = trigger;
     trigger.setAttribute('aria-expanded', 'true');
-    if (!closest(menu, '.rp-select') || closest(menu, 'th')) place(menu, trigger);
+    place(menu, trigger);
     var search = menu.querySelector('input[type="search"], [data-rp-autofocus]');
     if (search) { search.value = ''; filterMenu(menu, ''); setTimeout(function () { search.focus(); }, 0); }
-    else if (viaKeyboard) { var it = items(menu)[0] || focusables(menu)[0]; if (it) it.focus(); }
+    else if (viaKeyboard) {
+      var it = items(menu)[0] || focusables(menu)[0];
+      /* a popover with nothing to focus (a read-only breakdown) takes the focus itself, so Escape and screen readers reach it */
+      if (!it && menu.classList.contains('rp-popover')) { kb(menu, { tabindex: '-1' }); it = menu; }
+      if (it) it.focus();
+    }
   }
   function items(menu) { return $$('.rp-menu-item', menu).filter(function (i) { return !i.disabled && !i.hidden && i.offsetParent !== null; }); }
   function filterMenu(menu, q) {
@@ -172,13 +221,15 @@
   window.rpSelectValues = function (sel) { return $$('.rp-menu-item-selected', sel).map(function (i) { return i.getAttribute('data-rp-value') || text(i); }); };
 
   /* ═══ TABLES — row selection + bulk bar, sort, filter (search + selects), pagination, empty state ═══ */
+  /* a row's selection checkbox; a series checkbox (data-kit-series, § CHARTS) shows a line in a chart and selects nothing */
+  var ROWBOX = 'td .rp-checkbox:not([data-kit-series])';
   function bodyRows(t) { return t && t.tBodies[0] ? $$(':scope > tr', t.tBodies[0]).filter(function (r) { return !r.classList.contains('rp-table-row-total') && !r.hasAttribute('data-rp-static') && !r.hasAttribute('data-rp-parent'); }) : []; }
   function kids(row) { var id = row.getAttribute('data-rp-row'); return id && row.parentNode ? $$(':scope > tr[data-rp-parent="' + id + '"]:not(.rp-table-row-pagination)', row.parentNode) : []; }
   function kidPager(row) { var id = row.getAttribute('data-rp-row'); return id && row.parentNode ? row.parentNode.querySelector(':scope > tr.rp-table-row-pagination[data-rp-parent="' + id + '"]') : null; }
   function syncSelection(t) {
     var rows = bodyRows(t).filter(function (r) { return !r.hidden; });
-    var boxes = rows.map(function (r) { return r.querySelector('td .rp-checkbox'); }).filter(Boolean);
-    rows.forEach(function (r) { var c = r.querySelector('td .rp-checkbox'); if (c) r.classList.toggle('rp-table-row-selected', c.checked); });
+    var boxes = rows.map(function (r) { return r.querySelector(ROWBOX); }).filter(Boolean);
+    rows.forEach(function (r) { var c = r.querySelector(ROWBOX); if (c) r.classList.toggle('rp-table-row-selected', c.checked); });
     var n = boxes.filter(function (c) { return c.checked; }).length;
     var head = t.querySelector('thead .rp-checkbox');
     if (head) { head.checked = boxes.length > 0 && n === boxes.length; head.indeterminate = n > 0 && n < boxes.length; }
@@ -247,6 +298,12 @@
     refreshTable(t);
   }
   function filtersFor(t) { return t.id ? $$('[data-rp-filter="' + t.id + '"]') : []; }
+  /* a select value matches where it starts a word of the cell, so "Active" does not match "Inactive" */
+  function startsWord(cell, v) {
+    var c = String(cell).toLowerCase(), w = String(v).toLowerCase(), i = c.indexOf(w);
+    while (i > -1) { if (!i || !/[a-z0-9\u00c0-\u024f]/.test(c.charAt(i - 1))) return true; i = c.indexOf(w, i + 1); }
+    return false;
+  }
   function matches(row, t) {
     return filtersFor(t).every(function (f) {
       if (f.classList.contains('rp-select')) {
@@ -254,7 +311,7 @@
         var any = f.getAttribute('data-rp-filter-all') || 'All';
         if (!vals.length || vals.indexOf(any) > -1) return true;
         var cell = isNaN(col) ? text(row) : cellValue(row, col);
-        return vals.some(function (v) { return cell.toLowerCase().indexOf(v.toLowerCase()) > -1; });
+        return vals.some(function (v) { return startsWord(cell, v); });
       }
       var input = f.matches('input') ? f : f.querySelector('input');
       var q = input ? input.value.trim().toLowerCase() : '';
@@ -513,52 +570,7 @@
     t.style.tableLayout = 'fixed';
     applyPins(t);
   });
-  /* drag to reorder (.rp-table-drag handle in the first cell): mouse drag, or the handle + Arrow Up / Down */
-  var dragRow = null;
-  doc.addEventListener('pointerdown', function (e) {
-    var h = closest(e.target, '.rp-table-drag');
-    if (h && !h.disabled) closest(h, 'tr').draggable = true;
-  });
-  doc.addEventListener('dragstart', function (e) {
-    var r = e.target && e.target.matches && e.target.matches('.rp-table tbody tr[draggable="true"]') ? e.target : null;
-    if (!r) return;
-    dragRow = r; r.classList.add('rp-table-row-dragging');
-    e.dataTransfer.effectAllowed = 'move';
-    try { e.dataTransfer.setData('text/plain', text(r)); } catch (err) { /* old browsers */ }
-  });
-  function clearDrop(t) { $$('.rp-table-row-drop-before, .rp-table-row-drop-after', t).forEach(function (x) { x.classList.remove('rp-table-row-drop-before', 'rp-table-row-drop-after'); }); }
-  doc.addEventListener('dragover', function (e) {
-    if (!dragRow) return;
-    var r = closest(e.target, 'tr');
-    if (!r || r.parentNode !== dragRow.parentNode) return;
-    e.preventDefault();
-    clearDrop(dragRow.parentNode);
-    if (r === dragRow) return;
-    var b = r.getBoundingClientRect();
-    r.classList.add(e.clientY < b.top + b.height / 2 ? 'rp-table-row-drop-before' : 'rp-table-row-drop-after');
-  });
-  doc.addEventListener('drop', function (e) {
-    if (!dragRow) return;
-    var r = closest(e.target, 'tr');
-    if (r && r.parentNode === dragRow.parentNode && r !== dragRow) {
-      e.preventDefault();
-      r.parentNode.insertBefore(dragRow, r.classList.contains('rp-table-row-drop-before') ? r : r.nextSibling);
-      fire(closest(dragRow, 'table'), 'rp-reorder');
-    }
-  });
-  doc.addEventListener('dragend', function () {
-    if (!dragRow) return;
-    clearDrop(dragRow.parentNode);
-    dragRow.classList.remove('rp-table-row-dragging'); dragRow.draggable = false; dragRow = null;
-  });
-  function moveRow(handle, up) {
-    var r = closest(handle, 'tr'), sib = r[up ? 'previousElementSibling' : 'nextElementSibling'];
-    while (sib && sib.hidden) sib = sib[up ? 'previousElementSibling' : 'nextElementSibling'];
-    if (!sib) return;
-    r.parentNode.insertBefore(r, up ? sib : sib.nextSibling);
-    handle.focus();
-    fire(closest(r, 'table'), 'rp-reorder');
-  }
+  /* drag to reorder (.rp-table-drag): the Sortable block at the end of this file */
   function refreshFiltered(f) {
     var t = doc.getElementById(f.getAttribute('data-rp-filter'));
     if (!t) return;
@@ -773,7 +785,7 @@
   function showTip(el) {
     var msg = el.getAttribute('data-rp-tooltip');
     if (!msg || (el.classList.contains('rp-side-bar-item') && closest(el, '.rp-side-bar-expanded'))) return;
-    if (!tip) { tip = doc.createElement('div'); tip.className = 'rp-tooltip'; tip.setAttribute('role', 'tooltip'); tip.setAttribute('data-dl-runtime', ''); doc.body.appendChild(tip); }
+    if (!tip) { tip = doc.createElement('div'); tip.className = 'rp-tooltip'; tip.setAttribute('role', 'tooltip'); tip.setAttribute('data-dl-runtime', ''); tip.setAttribute('data-h2d-ignore', 'true'); doc.body.appendChild(tip); }
     tip.textContent = msg;
     tip.hidden = false;
     tipFor = el;
@@ -793,6 +805,142 @@
     if (tipFor && tipFor === doc.activeElement) showTip(tipFor); else hideTip();
     $$('.rp-menu.open.rp-menu-fixed').forEach(function (m) { if (m._trigger) place(m, m._trigger); });
   }, true);
+  window.addEventListener('resize', function () {
+    $$('.rp-menu.open.rp-menu-fixed').forEach(function (m) { if (m._trigger) place(m, m._trigger); });
+  });
+
+  /* ═══ HOVER POPOVERS — data-rp-hover on a data-rp-menu trigger: the popover opens while the pointer is on the trigger and stays
+     open while it is on the trigger or on the popover, so its links can be reached; it closes 150 ms after the pointer leaves both.
+     A click pins it open (then it closes like any menu: outside click, Escape). Enter or Space on a role="button" trigger opens it
+     from the keyboard; a popover with nothing to focus takes the focus itself. ═══ */
+  var hoverTimer = null;
+  function hoverMenuOf(el) {
+    var trig = closest(el, '[data-rp-hover][data-rp-menu]');
+    if (trig && !closest(trig, '.rp-menu')) return { trig: trig, menu: doc.getElementById(trig.getAttribute('data-rp-menu')) };
+    var m = closest(el, '.rp-menu.open');
+    return m && m._rpHover ? { trig: m._trigger, menu: m } : null;
+  }
+  function closeHover(m) {
+    if (!m._rpHover || !m.classList.contains('open')) return;
+    m.classList.remove('open'); unplace(m); m._rpHover = false;
+    if (m._trigger) m._trigger.setAttribute('aria-expanded', 'false');
+  }
+  doc.addEventListener('mouseover', function (e) {
+    var h = hoverMenuOf(e.target);
+    if (!h || !h.menu || doc.documentElement.classList.contains('dl-tweaking')) return;
+    clearTimeout(hoverTimer);
+    if (closest(e.target, '.rp-menu') || (h.menu.classList.contains('open') && h.menu._trigger === h.trig)) return;
+    openMenu(h.menu, h.trig, false);
+    h.menu._rpHover = true;
+  });
+  doc.addEventListener('mouseout', function (e) {
+    var h = hoverMenuOf(e.target), to = e.relatedTarget;
+    if (!h || !h.menu || !h.menu._rpHover) return;
+    if (to && (h.menu.contains(to) || (h.trig && h.trig.contains(to)))) return;
+    var m = h.menu;
+    clearTimeout(hoverTimer);
+    hoverTimer = setTimeout(function () { closeHover(m); }, 150);
+  });
+
+  /* ═══ CHARTS — series, legends and the tooltip of the inline SVG charts (components/kit-charts.md, starter 29).
+     Series: chart parts carry data-kit-series="key". A legend button (button.kit-legend-item[data-kit-series], aria-pressed) or a
+     series checkbox (input.rp-checkbox.kit-series-checkbox[data-kit-series]) in the same scope ([data-kit-chart], else the tile)
+     shows and hides them, and the scope fires kit-series-change { series, visible } so the page can rescale its chart. Hovering or
+     focusing a shown legend item fades the other series. rpSeriesVisible(scope, key) tells the page what to draw;
+     rpSeriesApply(scope) hides the parts of hidden series again after the page redraws without reading it.
+     Tooltip: a chart part with data-kit-tip="<html>" shows the kit-chart-tooltip at the pointer; with data-kit-x the markers of that
+     point (.kit-chart-marker[data-kit-x]) light up; data-kit-tip-variant="dark" gives it the look of the Tooltip. An svg.kit-chart with
+     tabindex="0" walks its points with the arrow keys (Home,
+     End), Escape hides the tooltip. rpChartTipHide() hides it. ═══ */
+  function seriesScope(el) { return closest(el, '[data-kit-chart]') || closest(el, '.rp-tile') || doc.body; }
+  function seriesSel(key) { return '[data-kit-series="' + String(key).replace(/["\\]/g, '\\$&') + '"]'; }
+  function seriesControl(el) { return el.matches('button.kit-legend-item, input'); }
+  function seriesOn(c) { return c.matches('input') ? c.checked : c.getAttribute('aria-pressed') !== 'false'; }
+  window.rpSeriesVisible = function (scope, key) {
+    var c = $$(seriesSel(key), scope).filter(seriesControl)[0];
+    return c ? seriesOn(c) : true;
+  };
+  window.rpSeriesApply = function (scope) {
+    var on = {};
+    $$('[data-kit-series]', scope).filter(seriesControl).forEach(function (c) { on[c.getAttribute('data-kit-series')] = seriesOn(c); });
+    $$('[data-kit-series]', scope).forEach(function (el) { if (!seriesControl(el)) el.classList.toggle('kit-series-hidden', on[el.getAttribute('data-kit-series')] === false); });
+  };
+  function setSeries(scope, key, on) {
+    $$(seriesSel(key), scope).forEach(function (el) {
+      if (el.matches('input')) el.checked = on;
+      else if (el.matches('button.kit-legend-item')) el.setAttribute('aria-pressed', on ? 'true' : 'false');
+      else el.classList.toggle('kit-series-hidden', !on);
+    });
+    fadeSeries(null);
+    hideChartTip();
+    scope.dispatchEvent(new CustomEvent('kit-series-change', { bubbles: true, detail: { series: key, visible: on } }));
+  }
+  var fadedIn = null;
+  function fadeSeries(item) {
+    if (fadedIn) $$('svg .kit-series-faded', fadedIn).forEach(function (x) { x.classList.remove('kit-series-faded'); });
+    fadedIn = null;
+    if (!item || item.getAttribute('aria-pressed') === 'false') return;
+    var scope = seriesScope(item), key = item.getAttribute('data-kit-series');
+    $$('svg [data-kit-series]:not(.kit-chart-marker)', scope).forEach(function (x) { if (x.getAttribute('data-kit-series') !== key) x.classList.add('kit-series-faded'); });
+    fadedIn = scope;
+  }
+  var LEGEND = 'button.kit-legend-item[data-kit-series]';
+  doc.addEventListener('click', function (e) {
+    var it = closest(e.target, LEGEND);
+    if (it && !doc.documentElement.classList.contains('dl-tweaking')) setSeries(seriesScope(it), it.getAttribute('data-kit-series'), it.getAttribute('aria-pressed') === 'false');
+  });
+  doc.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.matches && t.matches('input[data-kit-series]')) setSeries(seriesScope(t), t.getAttribute('data-kit-series'), t.checked);
+  });
+  doc.addEventListener('mouseover', function (e) { var it = closest(e.target, LEGEND); if (it) fadeSeries(it); });
+  doc.addEventListener('mouseout', function (e) { var it = closest(e.target, LEGEND); if (it && !(e.relatedTarget && it.contains(e.relatedTarget))) fadeSeries(null); });
+  doc.addEventListener('focusin', function (e) { fadeSeries(closest(e.target, LEGEND)); });
+  var ctip = null, ctipFor = null;
+  function markPoint(el, on) {
+    var svg = closest(el, 'svg'), x = el.getAttribute('data-kit-x');
+    el.classList.toggle('kit-chart-hover', on);
+    if (!svg || x === null) return;
+    $$('.kit-chart-marker[data-kit-x="' + x + '"]', svg).forEach(function (m) { m.classList.toggle('kit-chart-marker-on', on && !closest(m, '.kit-series-hidden')); });
+  }
+  function showChartTip(el, x, y) {
+    if (!ctip) {
+      ctip = doc.createElement('div'); ctip.className = 'kit-chart-tooltip'; ctip.setAttribute('role', 'tooltip'); ctip.setAttribute('aria-live', 'polite');
+      ctip.setAttribute('data-dl-runtime', ''); doc.body.appendChild(ctip);
+    }
+    if (ctipFor !== el) {
+      if (ctipFor) markPoint(ctipFor, false);
+      ctip.innerHTML = el.getAttribute('data-kit-tip');
+      ctip.classList.toggle('kit-chart-tooltip-dark', el.getAttribute('data-kit-tip-variant') === 'dark');
+      ctipFor = el; markPoint(el, true);
+    }
+    ctip.hidden = false;
+    var w = ctip.offsetWidth, h = ctip.offsetHeight, left = x + 16, top = y - h - 12;
+    if (left + w > window.innerWidth - 8) left = x - w - 16;
+    if (top < 8) top = y + 16;
+    ctip.style.left = Math.max(8, left) + 'px';
+    ctip.style.top = Math.max(8, top) + 'px';
+  }
+  function hideChartTip() { if (ctip) ctip.hidden = true; if (ctipFor) markPoint(ctipFor, false); ctipFor = null; }
+  window.rpChartTipHide = hideChartTip;
+  doc.addEventListener('mousemove', function (e) {
+    var el = closest(e.target, '[data-kit-tip]');
+    if (el && !closest(el, '.kit-series-hidden')) showChartTip(el, e.clientX, e.clientY);
+    else if (ctipFor) hideChartTip();
+  });
+  doc.addEventListener('keydown', function (e) {
+    var svg = e.target, step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, Home: -1e9, End: 1e9 }[e.key];
+    if (!step || !(svg.matches && svg.matches('svg.kit-chart[tabindex]'))) return;
+    var pts = $$('[data-kit-tip]', svg).filter(function (p) { return !closest(p, '.kit-series-hidden'); });
+    if (!pts.length) return;
+    var i = pts.indexOf(ctipFor);
+    i = i < 0 && Math.abs(step) === 1 ? (step > 0 ? 0 : pts.length - 1) : Math.max(0, Math.min(pts.length - 1, i + step));
+    var r = pts[i].getBoundingClientRect();
+    showChartTip(pts[i], r.left + r.width / 2, r.top + Math.min(r.height / 2, 40));
+    e.preventDefault();
+  });
+  doc.addEventListener('focusout', function (e) { if (e.target.matches && e.target.matches('svg.kit-chart[tabindex]')) hideChartTip(); });
+  window.addEventListener('scroll', function () { if (ctipFor) hideChartTip(); }, true);
 
   /* ═══ CLICK DELEGATION ═══ */
   doc.addEventListener('click', function (e) {
@@ -813,7 +961,8 @@
     /* menu triggers */
     if ((el = closest(t, '[data-rp-menu]'))) {
       var m = doc.getElementById(el.getAttribute('data-rp-menu'));
-      if (m) { if (m.classList.contains('open') && m._trigger === el) closeMenus(); else { syncColumnMenu(m, el); openMenu(m, el, e.detail === 0); } }
+      /* a popover opened by hover (data-rp-hover) stays open on a click: the click pins it */
+      if (m) { if (m.classList.contains('open') && m._trigger === el) { if (m._rpHover) m._rpHover = false; else closeMenus(); } else { syncColumnMenu(m, el); openMenu(m, el, e.detail === 0); m._rpHover = false; } }
       e.preventDefault();
       return;
     }
@@ -932,7 +1081,7 @@
     }
     if ((el = closest(t, '[data-rp-clear-selection]'))) {
       var bb = closest(el, '.rp-toolbar-bulk'), bt = bb && (doc.getElementById(bb.getAttribute('data-rp-table') || '') || (closest(bb, '.rp-tile') || doc).querySelector('table.rp-table'));
-      if (bt) { $$('tbody .rp-checkbox', bt).forEach(function (c) { c.checked = false; }); syncSelection(bt); var hc = bt.querySelector('thead .rp-checkbox'); if (hc) hc.focus(); }
+      if (bt) { $$('tbody .rp-checkbox:not([data-kit-series])', bt).forEach(function (c) { c.checked = false; }); syncSelection(bt); var hc = bt.querySelector('thead .rp-checkbox'); if (hc) hc.focus(); }
       return;
     }
     if ((el = closest(t, '[data-rp-reset-row]'))) {
@@ -990,9 +1139,9 @@
   /* ═══ CHANGE / INPUT — selection checkboxes, filters, counters ═══ */
   doc.addEventListener('change', function (e) {
     var t = e.target;
-    if (t.matches && t.matches('.rp-table .rp-checkbox')) {
+    if (t.matches && t.matches('.rp-table .rp-checkbox:not([data-kit-series])')) {
       var table = closest(t, 'table');
-      if (closest(t, 'thead')) bodyRows(table).filter(function (r) { return !r.hidden; }).forEach(function (r) { var c = r.querySelector('td .rp-checkbox'); if (c && !c.disabled) c.checked = t.checked; });
+      if (closest(t, 'thead')) bodyRows(table).filter(function (r) { return !r.hidden; }).forEach(function (r) { var c = r.querySelector(ROWBOX); if (c && !c.disabled) c.checked = t.checked; });
       syncSelection(table);
     }
     if (t.matches && t.matches('.rp-table .rp-switch')) {
@@ -1037,6 +1186,7 @@
   doc.addEventListener('keydown', function (e) {
     if (closest(e.target, '#dl-tweak-host') || doc.documentElement.classList.contains('dl-tweaking')) return;
     var openMenu_ = innerMenu(), inPopover = !!closest(e.target, '.rp-popover');
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-rp-hover][data-rp-menu][role="button"]:not(button):not(a)')) { e.target.click(); e.preventDefault(); return; }
     var cs = closest(e.target, '.rp-toolbar-search-open, .rp-table-head-search-open');
     if (e.key === 'Escape' && cs && !openMenu_) {
       var ci = cs.querySelector('input'); if (ci && ci.value) { ci.value = ''; fire(ci, 'input'); }
@@ -1044,7 +1194,6 @@
       var back = cs.querySelector('.rp-toolbar-search-toggle, [data-rp-head-search]'); if (back) back.focus();
       e.preventDefault(); return;
     }
-    if (e.target.matches && e.target.matches('.rp-table-drag') && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && !e.target.disabled) { moveRow(e.target, e.key === 'ArrowUp'); e.preventDefault(); return; }
     if (e.target.matches && e.target.matches('.rp-table tr.rp-table-row-clickable')) {
       if (e.key === 'Enter' || e.key === ' ') { e.target.click(); e.preventDefault(); return; }
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -1055,6 +1204,7 @@
     }
     if (e.key === 'Escape') {
       if (openMenu_) { var tr = openMenu_._trigger; closeMenus(parentMenu(openMenu_)); if (tr) tr.focus(); e.preventDefault(); return; }
+      if (ctipFor) { hideChartTip(); e.preventDefault(); return; }
       if (tipFor) { var railTip = closest(tipFor, '.rp-side-bar'); hideTip(); if (railTip) closeSections(); return; }
       var top = topOverlay();
       if (top && !top.hasAttribute('data-rp-static')) { window.rpClose(top); e.preventDefault(); return; }
@@ -1080,7 +1230,7 @@
     }
     if (e.key === 'Tab') {
       var o = topOverlay();
-      if (!o) return;
+      if (!o || o.classList.contains('rp-drawer-overlay-persistent')) return; /* a persistent drawer is not modal */
       var box = o.querySelector('.rp-dialog, .rp-drawer') || o, f = focusables(box);
       if (!f.length) return;
       if (e.shiftKey && doc.activeElement === f[0]) { f[f.length - 1].focus(); e.preventDefault(); }
@@ -1335,6 +1485,8 @@
       if (nm) nm.textContent = el.getAttribute('data-rp-establishment');
       if (sub) sub.textContent = kind === 'group' ? 'Group view' : kind === 'restaurant' ? 'Restaurant view' : 'Establishment view';
       closeMenus(); if (trig) trig.focus();
+      /* the page can follow the choice: detail = { name, kind: 'establishment' | 'group' | 'restaurant' } */
+      doc.dispatchEvent(new CustomEvent('rp-establishment-change', { detail: { name: el.getAttribute('data-rp-establishment'), kind: kind || 'establishment' } }));
       return;
     }
     if ((el = closest(t, '[data-rp-date="apply"]'))) {
@@ -1458,6 +1610,108 @@
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init); else init();
 })();
 
+/* ═══ MOVABLE KIT TOOLS ═══ */
+/* rpKitMove(el, handle, key, o): the kit's floating tools (version switch, Edit button, Tweak toolbar) move out of the
+   way like a call toolbar. Drag the handle (a selector inside el) to move el; a click on it (or Enter) sends el to the
+   other edge, top or bottom, which is the way to move it without dragging; arrow keys on it nudge el (Shift: bigger
+   steps). The spot is saved per browser under `key` as a share of the free room (0 = left or top edge, 1 = right or
+   bottom edge), so el stays at the same edge in any window and when its width changes. Until it is moved, el keeps
+   the default spot of its own CSS. Options: placed / dragging (classes for those states), narrow (a media query where
+   el keeps its default spot and cannot move), onMove (called after each move by the user), dodge (step aside when
+   keyboard focus lands on something el covers). */
+(function () {
+  var EDGE = 8;
+  window.rpKitMove = function (el, handle, key, o) {
+    o = o || {};
+    var narrow = o.narrow ? window.matchMedia(o.narrow) : null, drag = null, dragged = false;
+    function isNarrow() { return !!(narrow && narrow.matches); }
+    function onHandle(e) { return !!(e.target && e.target.closest && e.target.closest(handle)); }
+    function room() { return [Math.max(0, window.innerWidth - el.offsetWidth - 2 * EDGE), Math.max(0, window.innerHeight - el.offsetHeight - 2 * EDGE)]; }
+    function placeAt(fx, fy) {
+      var r = room();
+      fx = Math.min(Math.max(fx, 0), 1); fy = Math.min(Math.max(fy, 0), 1);
+      if (o.placed) el.classList.add(o.placed);
+      el.style.left = Math.round(EDGE + fx * r[0]) + 'px'; el.style.top = Math.round(EDGE + fy * r[1]) + 'px';
+      el.style.right = 'auto'; el.style.bottom = 'auto'; el.style.transform = 'none';
+      return [fx, fy];
+    }
+    function moveTo(left, top) { var r = room(); return placeAt(r[0] ? (left - EDGE) / r[0] : 0, r[1] ? (top - EDGE) / r[1] : 0); }
+    function keep(f) {
+      try { localStorage.setItem(key, JSON.stringify({ x: f[0], y: f[1] })); } catch (err) { /* storage off */ }
+      if (o.onMove) o.onMove();
+    }
+    function restore() {
+      if (drag || !el.offsetWidth) return; /* hidden or not in the page: its size is unknown, it is placed when it shows */
+      var s = null;
+      try { s = JSON.parse(localStorage.getItem(key)); } catch (err) { /* storage off */ }
+      if (s && isFinite(s.x) && isFinite(s.y) && !isNarrow()) { placeAt(s.x, s.y); return; }
+      if (o.placed) el.classList.remove(o.placed);
+      el.style.left = el.style.top = el.style.right = el.style.bottom = el.style.transform = '';
+    }
+    el.addEventListener('pointerdown', function (e) {
+      if (!onHandle(e) || e.button !== 0 || isNarrow()) return;
+      var r = el.getBoundingClientRect();
+      drag = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top, x: e.clientX, y: e.clientY, moved: false };
+      dragged = false;
+      try { e.target.closest(handle).setPointerCapture(e.pointerId); } catch (err) { /* not an active pointer */ }
+      e.preventDefault();
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.moved && Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) < 4) return;
+      if (!drag.moved && o.dragging) el.classList.add(o.dragging);
+      drag.moved = true;
+      drag.f = moveTo(e.clientX - drag.dx, e.clientY - drag.dy);
+    });
+    function drop(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var d = drag; drag = null;
+      if (o.dragging) el.classList.remove(o.dragging);
+      if (d.moved) { dragged = true; setTimeout(function () { dragged = false; }, 0); keep(d.f); }
+    }
+    el.addEventListener('pointerup', drop);
+    el.addEventListener('pointercancel', drop);
+    el.addEventListener('lostpointercapture', drop);
+    el.addEventListener('click', function (e) {
+      if (!onHandle(e)) return;
+      if (dragged) { dragged = false; return; } /* the click that ends a drag */
+      var r = el.getBoundingClientRect(), f = moveTo(r.left, r.top);
+      keep(placeAt(f[0], r.top + r.height / 2 < window.innerHeight / 2 ? 1 : 0));
+    });
+    el.addEventListener('keydown', function (e) {
+      if (!onHandle(e) || isNarrow()) return;
+      var step = e.shiftKey ? 64 : 16, d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      var r = el.getBoundingClientRect();
+      keep(moveTo(r.left + d[0], r.top + d[1]));
+    });
+    /* o.dodge: when keyboard focus lands on a page control that el covers, el steps to the other edge, so it never hides
+       the focused control (WCAG 2.4.11). Not saved: the user's spot comes back on the next load. Checked again after
+       the browser has scrolled the control into view. */
+    function dodge(t) {
+      if (drag || !t.isConnected || !el.offsetWidth) return;
+      try { if (!t.matches(':focus-visible')) return; } catch (err) { /* no :focus-visible: always */ }
+      var a = t.getBoundingClientRect(), r = el.getBoundingClientRect();
+      function cover(top) { return Math.max(0, Math.min(a.right, r.right) - Math.max(a.left, r.left)) * Math.max(0, Math.min(a.bottom, top + r.height) - Math.max(a.top, top)); }
+      var now = cover(r.top);
+      if (!now) return;
+      var rm = room(), fy = r.top + r.height / 2 < window.innerHeight / 2 ? 1 : 0;
+      if (cover(EDGE + fy * rm[1]) < now) placeAt(rm[0] ? (r.left - EDGE) / rm[0] : 0, fy);
+    }
+    if (o.dodge) document.addEventListener('focusin', function (e) {
+      var t = e.target;
+      if (!t || !t.getBoundingClientRect || el.contains(t) || (e.composedPath && e.composedPath()[0] !== t)) return; /* not inside a shadow root (the Tweak UI) */
+      dodge(t);
+      requestAnimationFrame(function () { if (document.activeElement === t) dodge(t); });
+    }, true);
+    restore();
+    window.addEventListener('resize', restore);
+    if (window.ResizeObserver) new ResizeObserver(function () { restore(); }).observe(el); /* shown again, fonts, a wider label */
+    return { restore: restore };
+  };
+})();
+
 /* ═══ TWEAK MODE (loader) ═══ */
 /* The Edit button (bottom left, on pages opened from this computer), #edit in the URL or
    Alt+Shift+E opens the visual editor (Tweak mode; #tweak and Alt+Shift+T still work). It lives in ONE place, the kit
@@ -1499,18 +1753,30 @@
   var framed = false; try { framed = window.top !== window; } catch (e) { framed = true; }
   function editButton() {
     if (!local || framed || document.getElementById('dlEditButton')) return;
-    var b = document.createElement('button');
-    b.id = 'dlEditButton'; b.type = 'button'; b.setAttribute('data-dl-runtime', '');
-    b.title = 'Edit this page: change layout, spacing, text and components, comment for Kiro (Alt+Shift+E)';
-    b.innerHTML = '<span class="rp-icon rp-icon-size-16 rp-icon-edit" style="color:inherit"></span>Edit';
-    b.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:1650;display:flex;align-items:center;gap:6px;height:28px;padding:0 12px;border:1px solid var(--neutral-30);border-radius:14px;background:var(--background-paper);color:var(--text-primary);font:600 12px var(--font-family);box-shadow:0 2px 8px rgba(0,0,0,.12);cursor:pointer;opacity:.75';
-    b.onmouseenter = function() { b.style.opacity = '1'; }; b.onmouseleave = function() { b.style.opacity = '.75'; };
-    b.onclick = function(e) { e.stopPropagation(); load(); };
-    document.body.appendChild(b);
+    /* a pill with two buttons: Edit, and the handle on its right that moves the pill (rpKitMove) */
+    var w = document.createElement('div');
+    w.id = 'dlEditButton'; w.setAttribute('data-dl-runtime', ''); w.setAttribute('data-h2d-ignore', 'true');
+    w.setAttribute('role', 'group'); w.setAttribute('aria-label', 'Edit this page');
+    w.innerHTML = '<button type="button" class="dl-edit-go" title="Edit this page: change layout, spacing, text and components, comment for Kiro (Alt+Shift+E)">' +
+      '<span class="rp-icon rp-icon-size-16 rp-icon-edit" style="color:inherit" aria-hidden="true"></span>Edit</button>' +
+      '<button type="button" class="dl-edit-move" data-kit-move aria-label="Move the Edit button" title="Drag to move it. Click to send it to the other edge. Arrow keys move it too.">' +
+      '<span class="rp-icon rp-icon-size-16 rp-icon-drag-handle" style="color:inherit" aria-hidden="true"></span></button>';
+    w.querySelector('.dl-edit-go').onclick = function(e) { e.stopPropagation(); load(); };
+    document.body.appendChild(w);
     var st = document.createElement('style'); st.setAttribute('data-dl-runtime', '');
-    /* above the items pinned to the bottom of the rail (rp-side-bar-spacer), and above a snackbar */
-    st.textContent = '@media print { #dlEditButton { display: none !important } } html.dl-tweaking #dlEditButton, html:has(#dl-tweak-host) #dlEditButton { display: none !important } body:has(.rp-side-bar-spacer, .rp-side-bar-knowledge-hub) #dlEditButton { bottom: 64px !important } body:has(.rp-snackbar) #dlEditButton { bottom: 88px !important }';
+    /* bottom left by default, above the items pinned to the bottom of the rail (rp-side-bar-spacer) and above a snackbar;
+       once moved, rpKitMove sets its spot */
+    st.textContent = '#dlEditButton { position: fixed; left: 16px; bottom: 16px; z-index: 1650; display: flex; align-items: center; box-sizing: border-box; height: 28px; padding: 0 1px 0 0; border: 1px solid var(--neutral-30); border-radius: 14px; background: var(--background-paper); color: var(--text-primary); font: 600 12px var(--font-family); box-shadow: 0 2px 8px rgba(0,0,0,.12); opacity: .75 }' +
+      ' #dlEditButton:hover, #dlEditButton:focus-within, #dlEditButton.dl-edit-dragging { opacity: 1 }' +
+      ' #dlEditButton > button { display: flex; align-items: center; margin: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer }' +
+      ' #dlEditButton .dl-edit-go { gap: 6px; height: 100%; padding: 0 4px 0 12px; border-radius: 13px 0 0 13px }' +
+      ' #dlEditButton .dl-edit-move { justify-content: center; width: 24px; height: 24px; padding: 0; border-radius: 12px; color: var(--text-secondary); cursor: grab; touch-action: none }' +
+      ' #dlEditButton .dl-edit-move:hover { background: var(--neutral-10); color: var(--text-primary) }' +
+      ' #dlEditButton.dl-edit-dragging { box-shadow: 0 6px 18px rgba(0,0,0,.2) } #dlEditButton.dl-edit-dragging, #dlEditButton.dl-edit-dragging .dl-edit-move { cursor: grabbing }' +
+      ' @media print { #dlEditButton { display: none !important } } html.dl-tweaking #dlEditButton, html:has(#dl-tweak-host) #dlEditButton { display: none !important }' +
+      ' body:has(.rp-side-bar-spacer, .rp-side-bar-knowledge-hub) #dlEditButton { bottom: 64px } body:has(.rp-snackbar) #dlEditButton { bottom: 88px }';
     document.head.appendChild(st);
+    window.rpKitMove(w, '[data-kit-move]', 'rp-edit-button-spot', { placed: 'dl-edit-placed', dragging: 'dl-edit-dragging' });
   }
   function ready() { fromHash(); editButton(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
@@ -1533,7 +1799,8 @@
   document.addEventListener('input', function (e) { if (e.target.classList && e.target.classList.contains('rp-slider-input')) paint(e.target); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
-// Uploader (Figma Uploader): drag-over state, and chosen files listed under the zone (names only: nothing is uploaded)
+// Uploader (Figma Uploader): the Upload button opens the file picker, a file dropped on the zone is taken, drag-over state,
+// and chosen files listed under the zone (names only: nothing is uploaded)
 (function () {
   function list(up, files) {
     var box = up.querySelector('.rp-uploader-files');
@@ -1547,13 +1814,79 @@
       box.appendChild(row);
     });
   }
+  // Optional checks on the input: accept="image/jpeg,image/png,.gif" and data-rp-max-size="20" (MB). A file that fails
+  // shows the error state with data-rp-error-type / data-rp-error-size (or the defaults, which follow rules.md § Writing:
+  // the constraint, one full string with its number) in the helper text below the zone.
+  function invalid(input, files) {
+    var accept = (input.getAttribute('accept') || '').split(',').map(function (a) { return a.trim().toLowerCase(); }).filter(Boolean);
+    var max = parseFloat(input.getAttribute('data-rp-max-size'));
+    for (var i = 0; i < files.length; i++) {
+      var f = files[i], name = f.name.toLowerCase(), type = (f.type || '').toLowerCase();
+      var ok = !accept.length || accept.some(function (a) {
+        return a.charAt(0) === '.' ? name.slice(-a.length) === a : a.slice(-2) === '/*' ? type.indexOf(a.slice(0, -1)) === 0 : type === a;
+      });
+      if (!ok) return input.getAttribute('data-rp-error-type') || 'Choose a file in a supported format';
+      if (max && f.size > max * 1048576) return input.getAttribute('data-rp-error-size') || 'File must be ' + max + ' MB or smaller';
+    }
+    return '';
+  }
+  function setError(up, message) {
+    var help = up.querySelector(':scope > .rp-field-helper');
+    up.classList.toggle('rp-uploader-error', !!message);
+    if (!message) { if (help) help.remove(); return; }
+    if (!help) { help = document.createElement('span'); help.className = 'rp-field-helper'; help.setAttribute('role', 'alert'); up.appendChild(help); }
+    help.textContent = message;
+  }
+  window.rpUploaderSetError = setError;
+  // Image variant: the page gets the files in an rp-upload event (detail.files) and shows them (rp-uploader-thumbnail)
+  function handle(up, input, files) {
+    if (!files.length) return;
+    var message = invalid(input, files);
+    setError(up, message);
+    if (message) return;
+    if (up.classList.contains('rp-uploader-variant-image')) up.dispatchEvent(new CustomEvent('rp-upload', { bubbles: true, detail: { files: files } }));
+    else list(up, files);
+  }
   document.addEventListener('change', function (e) {
     var up = e.target.closest && e.target.closest('.rp-uploader');
-    if (up && e.target.type === 'file') { list(up, e.target.files); e.target.value = ''; }
+    if (!up || e.target.type !== 'file') return;
+    var files = Array.prototype.slice.call(e.target.files || []);
+    e.target.value = '';
+    handle(up, e.target, files);
+  });
+  // The input takes no pointer (shared.css), so a file dropped anywhere on the zone, the shown images included, is taken here
+  function dropZone(e) {
+    var zone = e.target.closest && e.target.closest('.rp-uploader-zone'), up = zone && zone.closest('.rp-uploader');
+    var input = up && up.querySelector('input[type="file"]');
+    return input && !up.classList.contains('rp-uploader-disabled') ? { up: up, input: input } : null;
+  }
+  document.addEventListener('dragover', function (e) { if (dropZone(e)) e.preventDefault(); });
+  document.addEventListener('drop', function (e) {
+    var h = dropZone(e);
+    if (!h) return;
+    e.preventDefault();
+    var files = Array.prototype.slice.call(e.dataTransfer.files || []);
+    handle(h.up, h.input, h.input.multiple ? files : files.slice(0, 1));
   });
   document.addEventListener('click', function (e) {
+    // the Upload button of the zone, or any data-rp-uploader-browse (Replace image), opens the file picker
+    var browse = e.target.closest && e.target.closest('[data-rp-uploader-browse], .rp-uploader-zone > .rp-ghost-button');
+    if (browse) {
+      var owner = browse.closest('.rp-uploader'), input = owner && !owner.classList.contains('rp-uploader-disabled') && owner.querySelector('input[type="file"]');
+      if (input) input.click();
+      return;
+    }
     var b = e.target.closest && e.target.closest('[data-rp-uploader-remove]');
-    if (b) b.closest('.rp-uploader-file').remove();
+    if (!b) return;
+    var up = b.closest('.rp-uploader'), row = b.closest('.rp-uploader-file, .rp-uploader-thumbnail');
+    if (row) row.remove();
+    var set = up && up.querySelector('.rp-uploader-images');
+    if (set && !set.children.length) set.remove();
+    if (up) {
+      up.dispatchEvent(new CustomEvent('rp-uploader-remove', { bubbles: true }));
+      var input = up.querySelector('input[type="file"]');
+      if (input && set && !set.isConnected) input.focus();
+    }
   });
   ['dragenter', 'dragover'].forEach(function (t) {
     document.addEventListener(t, function (e) { var up = e.target.closest && e.target.closest('.rp-uploader'); if (up) up.classList.add('rp-uploader-dragover'); });
@@ -1563,10 +1896,114 @@
   });
 })();
 
+// Image editor (Figma Image editor): zoom 0-100% (0 = the image covers the frame), rotation slider, rotate 90°, flips,
+// drag or arrow keys to move the image. rpImageEditorLoad(editor, src, state) shows an image (state: a value of
+// rpImageEditorState to edit again); rpImageEditorCrop(editor, width) returns the framed part as a JPEG data URL.
+(function () {
+  var states = new WeakMap();
+  function fresh() { return { x: 0, y: 0, zoom: 0, rotation: 0, turn: 0, fx: 1, fy: 1 }; }
+  function st(ed) { if (!states.has(ed)) states.set(ed, fresh()); return states.get(ed); }
+  function parts(ed) { return { img: ed.querySelector('.rp-image-editor-image'), frame: ed.querySelector('.rp-image-editor-frame') }; }
+  function base(ed) {
+    var p = parts(ed), s = st(ed);
+    if (!p.img || !p.img.naturalWidth || !p.frame || !p.frame.offsetWidth) return 0;
+    var turned = s.turn % 180 !== 0, w = turned ? p.img.naturalHeight : p.img.naturalWidth, h = turned ? p.img.naturalWidth : p.img.naturalHeight;
+    return Math.max(p.frame.offsetWidth / w, p.frame.offsetHeight / h);
+  }
+  function scale(ed) { return base(ed) * (1 + 2 * st(ed).zoom / 100); }
+  function paint(ed) {
+    var p = parts(ed), s = st(ed), k = scale(ed);
+    if (!p.img || !k) return;
+    var reach = Math.max(p.img.naturalWidth, p.img.naturalHeight) * k / 2;
+    s.x = Math.max(-reach, Math.min(reach, s.x)); s.y = Math.max(-reach, Math.min(reach, s.y));
+    p.img.style.transform = 'translate(-50%, -50%) translate(' + s.x + 'px, ' + s.y + 'px) scale(' + s.fx + ', ' + s.fy + ') rotate(' + (s.turn + s.rotation) + 'deg) scale(' + k + ')';
+  }
+  function setSlider(ed, name, value) {
+    var input = ed.querySelector('[data-rp-image-editor="' + name + '"]');
+    if (!input) return;
+    input.value = value;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  window.rpImageEditorLoad = function (ed, src, state) {
+    var p = parts(ed), s = state ? Object.assign(fresh(), state) : fresh();
+    states.set(ed, s);
+    setSlider(ed, 'zoom', s.zoom); setSlider(ed, 'rotation', s.rotation);
+    p.img.onload = function () { paint(ed); };
+    p.img.src = src;
+    if (p.img.complete) paint(ed);
+    requestAnimationFrame(function () { paint(ed); }); // the dialog may have just opened
+  };
+  window.rpImageEditorState = function (ed) { return Object.assign({}, st(ed)); };
+  window.rpImageEditorCrop = function (ed, width) {
+    var p = parts(ed), s = st(ed), k = scale(ed);
+    if (!k) return '';
+    var fw = p.frame.offsetWidth, fh = p.frame.offsetHeight, out = (width || fw * 2) / fw;
+    var c = document.createElement('canvas');
+    c.width = Math.round(fw * out); c.height = Math.round(fh * out);
+    var ctx = c.getContext('2d');
+    ctx.fillStyle = getComputedStyle(ed.querySelector('.rp-image-editor-canvas')).backgroundColor;
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.translate(c.width / 2 + s.x * out, c.height / 2 + s.y * out);
+    ctx.scale(s.fx, s.fy);
+    ctx.rotate((s.turn + s.rotation) * Math.PI / 180);
+    ctx.scale(k * out, k * out);
+    ctx.drawImage(p.img, -p.img.naturalWidth / 2, -p.img.naturalHeight / 2);
+    return c.toDataURL('image/jpeg', 0.92);
+  };
+  document.addEventListener('input', function (e) {
+    var name = e.target.getAttribute && e.target.getAttribute('data-rp-image-editor'), ed = e.target.closest && e.target.closest('.rp-image-editor');
+    if (!ed || (name !== 'zoom' && name !== 'rotation')) return;
+    st(ed)[name] = +e.target.value;
+    paint(ed);
+  });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('button[data-rp-image-editor]'), ed = b && b.closest('.rp-image-editor');
+    if (!ed) return;
+    var s = st(ed), what = b.getAttribute('data-rp-image-editor');
+    if (what === 'rotate') s.turn = (s.turn + 90) % 360;
+    else if (what === 'flip-horizontal') s.fx *= -1;
+    else if (what === 'flip-vertical') s.fy *= -1;
+    paint(ed);
+  });
+  var drag = null;
+  document.addEventListener('pointerdown', function (e) {
+    var cv = e.target.closest && e.target.closest('.rp-image-editor-canvas');
+    if (!cv || e.button !== 0) return;
+    var s = st(cv.closest('.rp-image-editor'));
+    drag = { cv: cv, x: e.clientX - s.x, y: e.clientY - s.y };
+    cv.setPointerCapture(e.pointerId);
+  });
+  document.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var ed = drag.cv.closest('.rp-image-editor'), s = st(ed);
+    s.x = e.clientX - drag.x; s.y = e.clientY - drag.y;
+    paint(ed);
+  });
+  ['pointerup', 'pointercancel'].forEach(function (t) { document.addEventListener(t, function () { drag = null; }); });
+  function init() { // an editor written with an <img src> in the markup (the showcase) is ready on load
+    Array.prototype.forEach.call(document.querySelectorAll('.rp-image-editor'), function (ed) {
+      var img = ed.querySelector('.rp-image-editor-image');
+      if (img && img.getAttribute('src')) window.rpImageEditorLoad(ed, img.getAttribute('src'));
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  document.addEventListener('keydown', function (e) {
+    var cv = e.target.closest && e.target.closest('.rp-image-editor-canvas'), step = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] }[e.key];
+    if (!cv || !step) return;
+    e.preventDefault();
+    var ed = cv.closest('.rp-image-editor'), s = st(ed);
+    s.x += step[0]; s.y += step[1];
+    paint(ed);
+  });
+})();
+
 // Version switch (kit prototype control, not product UI). A page offers it with
 //   <link rel="alternate" data-rp-version="v2" href="index-v2.html" title="Modernised">   (in the current page)
 //   <link rel="alternate" data-rp-version="current" href="index.html" title="Current UI"> (in the V2 page)
 // The pill keeps the scroll position across the two files; on V2 it also switches Light / Dark (saved per browser).
+// The handle at its right end moves the pill out of the way (rpKitMove): drag it, click it to send the pill to the other
+// edge (top or bottom), or press the arrow keys on it (Shift for bigger steps). The spot is saved per browser. When keyboard
+// focus lands on a control the pill covers, the pill steps to the other edge by itself.
 (function () {
   var root = document.documentElement, KEY = 'rp-v2-theme';
   if (root.getAttribute('data-rp-version') === 'v2') {
@@ -1581,7 +2018,7 @@
     Array.prototype.forEach.call(links, function (l) { opts.push({ v: l.getAttribute('data-rp-version'), href: l.getAttribute('href'), title: l.getAttribute('title') || l.getAttribute('data-rp-version') }); });
     opts.sort(function (a, b) { return a.v === 'current' ? -1 : b.v === 'current' ? 1 : 0; });
     var bar = document.createElement('div');
-    bar.id = 'kitVersionSwitch'; bar.className = 'kit-version-switch'; bar.setAttribute('data-dl-runtime', '');
+    bar.id = 'kitVersionSwitch'; bar.className = 'kit-version-switch'; bar.setAttribute('data-dl-runtime', ''); bar.setAttribute('data-h2d-ignore', 'true');
     bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'UI version');
     var html = '<span class="kit-version-switch-label">UI</span>';
     opts.forEach(function (o) {
@@ -1595,8 +2032,13 @@
       html += '<span class="kit-version-switch-divider"></span><button type="button" class="kit-version-switch-option' + (dark ? '' : ' kit-version-switch-option-selected') + '" data-rp-theme-set="light" aria-pressed="' + !dark + '">Light</button>' +
         '<button type="button" class="kit-version-switch-option' + (dark ? ' kit-version-switch-option-selected' : '') + '" data-rp-theme-set="dark" aria-pressed="' + dark + '">Dark</button>';
     }
+    html += '<button type="button" class="kit-version-switch-handle" data-kit-move aria-label="Move the UI switch"' +
+      ' title="Drag to move it. Click to send it to the other edge. Arrow keys move it too.">' +
+      '<span class="rp-icon rp-icon-drag-handle rp-icon-size-16" aria-hidden="true"></span></button>';
     bar.innerHTML = html;
     document.body.appendChild(bar);
+    window.rpKitMove(bar, '[data-kit-move]', 'rp-version-switch-spot',
+      { placed: 'kit-version-switch-placed', dragging: 'kit-version-switch-dragging', narrow: '(max-width: 480px)', dodge: true }); /* narrow: full-width pill at the bottom */
     var saved = sessionStorage.getItem('rp-version-scroll');
     if (saved) { sessionStorage.removeItem('rp-version-scroll'); setTimeout(function () { window.scrollTo(0, +saved); }, 30); }
     bar.addEventListener('click', function (e) {
@@ -1626,4 +2068,893 @@
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+/* ═══ FIGMA EXTRACT DESIGNS ═══ */
+/* Inside Figma (a code layer or a Make preview: the page is framed), or with #figma / ?figma in the URL, load
+   rp-figma.js from this folder. It tags each kit component with its UI App library component, so Figma's
+   Extract designs can place library instances. Nothing visible changes. data-h2d-ignore="true" (version switch,
+   Edit button, tooltip) keeps the kit's own chrome out of the extracted design. Source: design-system/figma/README.md. */
+(function () {
+  var framed = false; try { framed = window.top !== window; } catch (e) { framed = true; }
+  var inFigma = framed || /figma/i.test(location.hostname) || /^https:\/\/([a-z0-9-]+\.)*figma\.(com|site)\//i.test(document.referrer);
+  if (!inFigma && !/[?#&](figma\b|figmacapture=)/.test(location.search + location.hash)) return;
+  if (document.documentElement.getAttribute('data-rp-version') === 'v2' || window.__rpFigmaTags) return;
+  var me = document.querySelector('script[src$="shared.js"]');
+  var src = (me ? me.getAttribute('src') : 'shared.js').replace(/shared\.js(\?.*)?$/, 'rp-figma.js');
+  var s = document.createElement('script');
+  s.src = src; s.setAttribute('data-dl-runtime', ''); s.setAttribute('data-h2d-ignore', 'true');
+  s.onerror = function () { s.remove(); }; /* a folder without rp-figma.js: plain layers, as before */
+  (document.head || document.documentElement).appendChild(s);
+})();
+
+// Cases switch (kit chrome): a pattern page with several cases marks them with data-kit-case="Label" (elements that share a label
+// are one case; data-kit-case-detail on one of them gives the option a tooltip). With two cases or more this adds a pill at the
+// bottom: one option per case, the current one is the case that is not hidden. A click fires a cancelable kit-case-change on the
+// document (detail: label, elements); when the page does not cancel it, shared.js shows that case and hides the others.
+// A pattern made of several starter pages (Tables, Drag and Drop) lists all its pages in the head of each one instead:
+//   <meta name="kit-case" content="Label" data-kit-case-page="11-accordion-table.html" data-kit-case-group="Tables" data-kit-case-detail="…" />
+// The pill then carries the group name, the current option is this page, and a click opens the other page (kit-case-change detail:
+// label, page). These metas win over in-page cases; new-mockup leaves them out of a mockup. The label folds the pill (kept for the
+// session, for the whole group). Tweak mode never saves it.
+(function () {
+  function here() { try { return decodeURIComponent(location.pathname.split('/').pop()); } catch (e) { return ''; } }
+  function cases() {
+    var list = [], by = {}, metas = document.querySelectorAll('meta[name="kit-case"][data-kit-case-page]');
+    if (metas.length) {
+      Array.prototype.forEach.call(metas, function (m) {
+        list.push({ label: m.getAttribute('content') || '', detail: m.getAttribute('data-kit-case-detail') || '', page: m.getAttribute('data-kit-case-page'),
+          group: m.getAttribute('data-kit-case-group') || '', elements: [] });
+      });
+      return list;
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('[data-kit-case]'), function (el) {
+      var l = el.getAttribute('data-kit-case');
+      if (!by[l]) { by[l] = { label: l, detail: '', elements: [] }; list.push(by[l]); }
+      if (!by[l].detail) by[l].detail = el.getAttribute('data-kit-case-detail') || '';
+      by[l].elements.push(el);
+    });
+    return list;
+  }
+  function init() {
+    var list = cases();
+    if (list.length < 2 || document.getElementById('kitCaseSwitch')) return;
+    var group = list[0].group, KEY = 'kit-case-switch-folded:' + (group || location.pathname);
+    var bar = document.createElement('div');
+    bar.id = 'kitCaseSwitch'; bar.className = 'kit-case-switch'; bar.setAttribute('data-dl-runtime', '');
+    bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', group ? 'Pages of the ' + group + ' pattern' : 'Cases of this pattern');
+    var html = '<button type="button" class="kit-case-switch-label" aria-expanded="true" aria-controls="kitCaseSwitch" data-rp-tooltip="Hide the cases" data-rp-tooltip-placement="top"><span class="kit-case-switch-name"></span><span class="rp-icon rp-icon-down"></span></button>';
+    list.forEach(function (c, i) {
+      html += '<button type="button" class="kit-case-switch-option" aria-pressed="false" data-kit-case-go="' + i + '"' + (c.detail ? ' data-rp-tooltip-placement="top"' : '') + '></button>';
+    });
+    bar.innerHTML = html;
+    bar.querySelector('.kit-case-switch-name').textContent = group || 'Cases';
+    list.forEach(function (c, i) {
+      var b = bar.querySelector('[data-kit-case-go="' + i + '"]');
+      b.textContent = c.label;
+      if (c.detail) b.setAttribute('data-rp-tooltip', c.detail);
+    });
+    document.body.appendChild(bar);
+    var label = bar.querySelector('.kit-case-switch-label');
+    function fold(on) {
+      bar.classList.toggle('kit-case-switch-collapsed', on);
+      label.setAttribute('aria-expanded', !on);
+      label.setAttribute('data-rp-tooltip', on ? 'Show the cases' : 'Hide the cases');
+      try { sessionStorage.setItem(KEY, on ? '1' : ''); } catch (e) { /* storage off */ }
+    }
+    function sync() {
+      list.forEach(function (c, i) {
+        var on = c.page ? c.page === here() : c.elements.some(function (el) { return !el.hidden; }), b = bar.querySelector('[data-kit-case-go="' + i + '"]');
+        b.classList.toggle('kit-case-switch-option-selected', on); b.setAttribute('aria-pressed', on);
+      });
+    }
+    try { if (sessionStorage.getItem(KEY)) fold(true); } catch (e) { /* storage off */ }
+    sync();
+    var mo = new MutationObserver(sync);
+    list.forEach(function (c) { c.elements.forEach(function (el) { mo.observe(el, { attributes: true, attributeFilter: ['hidden'] }); }); });
+    bar.addEventListener('click', function (e) {
+      if (e.target.closest('.kit-case-switch-label')) { fold(!bar.classList.contains('kit-case-switch-collapsed')); return; }
+      var go = e.target.closest('[data-kit-case-go]');
+      if (!go || go.classList.contains('kit-case-switch-option-selected')) return;
+      var c = list[+go.getAttribute('data-kit-case-go')];
+      var ev = new CustomEvent('kit-case-change', { cancelable: true, detail: c.page ? { label: c.label, page: c.page } : { label: c.label, elements: c.elements } });
+      if (!document.dispatchEvent(ev)) return;
+      if (c.page) { location.href = c.page; return; }
+      list.forEach(function (x) { x.elements.forEach(function (el) { el.hidden = x !== c; }); });
+      window.scrollTo(0, 0);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+// Colour field: .rp-text-field.rp-color-field holds a # adornment (.rp-field-adornment), the hex input (six characters, no #) and
+// .rp-color-field-swatch > input[type="color"]. Typing a full hex paints the swatch; picking a colour writes the hex; a value that is
+// not a hex colour shows the field error when the field is left ("Colour must be a hex code, like 4800FE", or data-rp-error-text).
+// Both fire input and change on the text input, so the page listens to one field. rpColorFieldSet(field, "4800FE") sets it from a script.
+(function () {
+  'use strict';
+  var doc = document, HEX = /^[0-9A-F]{6}$/;
+  function parts(f) { return { input: f.querySelector('.rp-field-input'), picker: f.querySelector('.rp-color-field-swatch input'), swatch: f.querySelector('.rp-color-field-swatch') }; }
+  function clean(v) { return String(v || '').replace(/^#/, '').trim().toUpperCase(); }
+  function paint(f) {
+    var p = parts(f), v = clean(p.input.value);
+    if (!HEX.test(v)) return false;
+    if (p.swatch) p.swatch.style.background = '#' + v;
+    if (p.picker) p.picker.value = '#' + v.toLowerCase();
+    return true;
+  }
+  function error(f, on) {
+    f.classList.toggle('rp-text-field-error', on);
+    var h = f.querySelector('.rp-field-helper[data-rp-color-error]');
+    if (on && !h) { h = doc.createElement('span'); h.className = 'rp-field-helper'; h.setAttribute('data-rp-color-error', ''); h.setAttribute('data-dl-runtime', ''); f.appendChild(h); }
+    if (h) { if (on) h.textContent = f.getAttribute('data-rp-error-text') || 'Colour must be a hex code, like 4800FE'; else h.remove(); }
+    var i = parts(f).input; if (i) { if (on) i.setAttribute('aria-invalid', 'true'); else i.removeAttribute('aria-invalid'); }
+  }
+  function fire(el, name) { el.dispatchEvent(new Event(name, { bubbles: true })); }
+  window.rpColorFieldSet = function (f, hex) { var p = parts(f); p.input.value = clean(hex); paint(f); error(f, false); };
+  doc.addEventListener('input', function (e) {
+    var f = e.target.closest && e.target.closest('.rp-color-field');
+    if (!f) return;
+    var p = parts(f);
+    if (e.target === p.picker) { p.input.value = clean(p.picker.value); paint(f); error(f, false); fire(p.input, 'input'); return; }
+    if (e.target === p.input && paint(f)) error(f, false);
+  });
+  doc.addEventListener('change', function (e) {
+    var f = e.target.closest && e.target.closest('.rp-color-field');
+    if (!f) return;
+    var p = parts(f);
+    if (e.target === p.picker) { e.stopPropagation(); fire(p.input, 'change'); return; }
+    if (e.target === p.input) { p.input.value = clean(p.input.value); error(f, !paint(f)); }
+  }, true);
+  function init() { Array.prototype.forEach.call(doc.querySelectorAll('.rp-color-field'), paint); }
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init); else init();
+})();
+// Editable tile (same-page editing): a tile that switches between reading and editing in place (Tile variant="edit").
+//   .rp-tile[data-rp-tile-editable]
+//     [data-rp-tile-edit]     the pencil (an icon button): opens edit mode; hidden while editing
+//     [data-rp-tile-close]    optional X, shown while editing: cancels
+//     [data-rp-tile-view]     parts shown while reading (values, TileExpand); hidden while editing
+//     [data-rp-tile-form]     parts shown while editing (fields, TileActions); write them with the hidden attribute
+//     [data-rp-tile-cancel]   Cancel: the fields go back to what they were when editing started, and the tile to reading
+//     [data-rp-tile-save]     Save: checks the required fields (rp-field-label-required), then fires a cancelable rp-tile-save on the
+//                             tile; unless the page cancels it, the tile goes back to reading. The page writes the new values into
+//                             the view parts in that listener (and shows its snackbar).
+// Edit mode = rp-tile-edit on the tile. Several tiles can be in edit mode at once. Focus goes to the first field when editing starts
+// and back to the pencil after. Events on the tile: rp-tile-edit-open, rp-tile-save (cancelable), rp-tile-cancel (after the fields
+// are put back: re-sync anything that depends on them). rpTileEdit(tile, true | false) opens or cancels from a script.
+// Editing on another page (new-page editing) needs none of this: the pencil is a link (<a class="rp-icon-button" href="…">).
+(function () {
+  'use strict';
+  var doc = document;
+  function all(sel, root) { return Array.prototype.slice.call((root || doc).querySelectorAll(sel)); }
+  function parts(tile, attr) { return all('[' + attr + ']', tile).filter(function (el) { return el.closest('[data-rp-tile-editable]') === tile; }); }
+  function snapshot(tile) {
+    var s = { inputs: [], selects: [], switches: [] };
+    parts(tile, 'data-rp-tile-form').forEach(function (f) {
+      all('input, textarea', f).forEach(function (i) { s.inputs.push([i, i.value, i.checked]); });
+      all('.rp-select', f).forEach(function (sel) {
+        var v = sel.querySelector('.rp-select-value');
+        s.selects.push([sel, all('.rp-menu-item', sel).map(function (o) { return o.classList.contains('rp-menu-item-selected'); }), v ? v.textContent : '', v ? v.classList.contains('rp-select-placeholder') : false]);
+      });
+      all('.rp-switch', f).forEach(function (w) { s.switches.push([w, w.classList.contains('rp-switch-checked')]); });
+    });
+    return s;
+  }
+  function restore(s) {
+    s.inputs.forEach(function (x) { x[0].value = x[1]; x[0].checked = x[2]; });
+    s.selects.forEach(function (x) {
+      all('.rp-menu-item', x[0]).forEach(function (o, n) { var on = !!x[1][n]; o.classList.toggle('rp-menu-item-selected', on); o.setAttribute('aria-selected', on); });
+      var v = x[0].querySelector('.rp-select-value'); if (v) { v.textContent = x[2]; v.classList.toggle('rp-select-placeholder', x[3]); }
+    });
+    s.switches.forEach(function (x) { x[0].classList.toggle('rp-switch-checked', x[1]); x[0].setAttribute('aria-checked', x[1]); });
+  }
+  function clearErrors(tile) {
+    all('[class*="-error"]', tile).forEach(function (f) {
+      ['rp-text-field', 'rp-select', 'rp-search', 'rp-text-area', 'rp-date-picker'].forEach(function (c) { f.classList.remove(c + '-error'); });
+    });
+    all('[data-rp-runtime-helper]', tile).forEach(function (h) { h.remove(); });
+    all('.rp-field-helper[data-rp-original]', tile).forEach(function (h) { h.textContent = h.getAttribute('data-rp-original'); h.removeAttribute('data-rp-original'); });
+  }
+  function fire(tile, name, cancelable) { return tile.dispatchEvent(new CustomEvent(name, { bubbles: true, cancelable: !!cancelable, detail: { tile: tile } })); }
+  function set(tile, on) {
+    tile.classList.toggle('rp-tile-edit', on);
+    if (on && tile.classList.contains('rp-tile-expanded')) {   /* editing folds TileExpand back */
+      tile.classList.remove('rp-tile-expanded');
+      all('.rp-tile-expand', tile).forEach(function (x) {
+        x.setAttribute('aria-expanded', 'false');
+        var l = x.querySelector('.rp-tile-expand-label');
+        if (l && x.hasAttribute('data-rp-label-collapsed')) l.textContent = x.getAttribute('data-rp-label-collapsed');
+      });
+    }
+    parts(tile, 'data-rp-tile-view').forEach(function (el) { el.hidden = on; });
+    parts(tile, 'data-rp-tile-form').forEach(function (el) { el.hidden = !on; });
+    parts(tile, 'data-rp-tile-edit').forEach(function (el) { el.hidden = on; });
+    parts(tile, 'data-rp-tile-close').forEach(function (el) { el.hidden = !on; });
+  }
+  function open(tile) {
+    if (tile.classList.contains('rp-tile-edit')) return;
+    tile._rpTileSnap = snapshot(tile);
+    set(tile, true);
+    fire(tile, 'rp-tile-edit-open');
+    var first = parts(tile, 'data-rp-tile-form').map(function (f) {
+      return f.querySelector('input:not([type="radio"]):not([disabled]), textarea, .rp-select-trigger, input[type="radio"]:checked, .rp-switch, input[type="radio"]');
+    }).filter(Boolean)[0];
+    if (first) first.focus();
+  }
+  function close(tile) {
+    set(tile, false);
+    var pen = parts(tile, 'data-rp-tile-edit')[0];
+    if (pen) pen.focus();
+  }
+  function cancel(tile) {
+    if (!tile.classList.contains('rp-tile-edit')) return;
+    if (tile._rpTileSnap) restore(tile._rpTileSnap);
+    clearErrors(tile);
+    close(tile);
+    fire(tile, 'rp-tile-cancel');
+  }
+  function save(tile, btn) {
+    if (window.rpValidate && !window.rpValidate(btn)) return;
+    if (!fire(tile, 'rp-tile-save', true)) return;
+    tile._rpTileSnap = null;
+    close(tile);
+  }
+  window.rpTileEdit = function (tile, on) { if (on) open(tile); else cancel(tile); };
+  doc.addEventListener('click', function (e) {
+    var el = e.target.closest && e.target.closest('[data-rp-tile-edit], [data-rp-tile-close], [data-rp-tile-cancel], [data-rp-tile-save]');
+    var tile = el && el.closest('[data-rp-tile-editable]');
+    if (!tile || el.disabled) return;
+    if (el.hasAttribute('data-rp-tile-edit')) open(tile);
+    else if (el.hasAttribute('data-rp-tile-save')) save(tile, el);
+    else cancel(tile);
+  });
+  function init() { all('[data-rp-tile-editable]').forEach(function (t) { set(t, t.classList.contains('rp-tile-edit')); }); }
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init); else init();
+})();
+// Transfer list (two-list selection): Available on the left, Selected on the right; check items, then Add or Remove moves them.
+//   .rp-transfer-list[data-rp-transfer]  the component. data-rp-label-added="{n} topics added" (+ -added-one, -removed, -removed-one):
+//                                        what a polite status says after a move
+//   .rp-transfer-list-panel[data-rp-transfer-side="available | selected"]
+//     .rp-transfer-list-count            "(n)", the items of the panel
+//     .rp-search in .rp-transfer-list-toolbar   searches the labels of its panel
+//     .rp-select[data-rp-transfer-filter="category"]   keeps the items whose data-category is the chosen value; data-rp-filter-all
+//                                        names the option that means no filter
+//     input.rp-checkbox[data-rp-transfer-all]   Select all: the visible items (partial = indeterminate); off while none shows
+//     .rp-transfer-list-checked[data-rp-label="{n} selected"]
+//     ul.rp-transfer-list-items > li.rp-transfer-list-item[data-value]: label.rp-form-control-label > input.rp-checkbox +
+//                                        .rp-transfer-list-label, then an optional chip. -positive / -negative: a topic's sentiment
+//     .rp-transfer-list-empty[data-rp-transfer-empty]     shown while the panel has no items
+//     .rp-transfer-list-empty[data-rp-transfer-no-match]  shown while no item matches the search and the filters
+//     .rp-transfer-list-action[data-rp-transfer-tip="…"] > button[data-rp-transfer-move]   off until an item is checked; the tip
+//                                        (a tooltip on the wrapper) says why
+// A move takes the checked items to the other panel, unchecked, in their first order, and fires rp-transfer-change on the component
+// (detail: selected = the data-value of every selected item, moved, to). rpTransferSelected(el) returns the selected values;
+// rpTransferSync(el) refreshes counts and states after the page changes the items.
+(function () {
+  'use strict';
+  var doc = document;
+  function all(sel, root) { return Array.prototype.slice.call((root || doc).querySelectorAll(sel)); }
+  function items(panel) { return all('.rp-transfer-list-item', panel); }
+  function side(t, name) { return t.querySelector('[data-rp-transfer-side="' + name + '"]'); }
+  function box(item) { return item.querySelector('input.rp-checkbox'); }
+  function value(item) { return item.getAttribute('data-value') || (item.querySelector('.rp-transfer-list-label') || item).textContent.trim(); }
+  function label(el, n, key) {
+    var one = el.getAttribute((key || 'data-rp-label') + '-one');
+    return ((n === 1 && one) || el.getAttribute(key || 'data-rp-label') || '{n}').replace('{n}', n);
+  }
+  function filter(panel) {
+    var input = panel.querySelector('.rp-transfer-list-toolbar .rp-search input');
+    var q = input ? input.value.trim().toLowerCase() : '';
+    var fs = all('.rp-select[data-rp-transfer-filter]', panel).map(function (s) {
+      var v = (window.rpSelectValues ? window.rpSelectValues(s) : [])[0] || '';
+      return { key: s.getAttribute('data-rp-transfer-filter'), value: v && v !== s.getAttribute('data-rp-filter-all') ? v : '' };
+    });
+    items(panel).forEach(function (i) {
+      var text = (i.querySelector('.rp-transfer-list-label') || i).textContent.toLowerCase();
+      i.hidden = !((!q || text.indexOf(q) > -1) && fs.every(function (f) { return !f.value || i.getAttribute('data-' + f.key) === f.value; }));
+    });
+  }
+  function sync(t) {
+    ['available', 'selected'].forEach(function (name) {
+      var panel = side(t, name);
+      if (!panel) return;
+      filter(panel);
+      var list = items(panel), shown = list.filter(function (i) { return !i.hidden; }), checked = list.filter(function (i) { return box(i).checked; });
+      var shownChecked = shown.filter(function (i) { return box(i).checked; }).length;
+      list.forEach(function (i) { i.classList.toggle('rp-transfer-list-item-checked', box(i).checked); });
+      all('.rp-transfer-list-count', panel).forEach(function (c) { c.textContent = '(' + list.length + ')'; });
+      all('.rp-transfer-list-checked', panel).forEach(function (c) { c.textContent = label(c, checked.length); });
+      var sa = panel.querySelector('[data-rp-transfer-all]');
+      if (sa) { sa.disabled = !shown.length; sa.checked = !!shown.length && shownChecked === shown.length; sa.indeterminate = shownChecked > 0 && shownChecked < shown.length; }
+      var empty = panel.querySelector('[data-rp-transfer-empty]'), none = panel.querySelector('[data-rp-transfer-no-match]'), ul = panel.querySelector('.rp-transfer-list-items');
+      if (empty) empty.hidden = !!list.length;
+      if (none) none.hidden = !list.length || !!shown.length;
+      if (ul) ul.hidden = (!list.length && !!empty) || (!!list.length && !shown.length && !!none);
+      var btn = panel.querySelector('[data-rp-transfer-move]'), wrap = btn && btn.closest('[data-rp-transfer-tip]');
+      if (btn) btn.disabled = !checked.length;
+      if (wrap) { if (checked.length) wrap.removeAttribute('data-rp-tooltip'); else wrap.setAttribute('data-rp-tooltip', wrap.getAttribute('data-rp-transfer-tip')); }
+    });
+  }
+  function selected(t) { var p = side(t, 'selected'); return p ? items(p).map(value) : []; }
+  function announce(t, key, n) {
+    var live = t.querySelector('.rp-transfer-list-status');
+    if (!live) { live = doc.createElement('span'); live.className = 'rp-transfer-list-status rp-visually-hidden'; live.setAttribute('aria-live', 'polite'); live.setAttribute('data-dl-runtime', ''); t.appendChild(live); }
+    var attr = 'data-rp-label-' + key;
+    live.textContent = t.hasAttribute(attr) ? label(t, n, attr) : '';
+  }
+  function move(t, from) {
+    var to = from === 'available' ? 'selected' : 'available', a = side(t, from), b = side(t, to);
+    var ul = b && b.querySelector('.rp-transfer-list-items');
+    if (!a || !ul) return;
+    var moving = items(a).filter(function (i) { return box(i).checked; });
+    if (!moving.length) return;
+    moving.forEach(function (i) { box(i).checked = false; });
+    items(b).concat(moving).sort(function (x, y) { return x._rpOrder - y._rpOrder; }).forEach(function (i) { ul.appendChild(i); });
+    sync(t);
+    announce(t, from === 'available' ? 'added' : 'removed', moving.length);
+    t.dispatchEvent(new CustomEvent('rp-transfer-change', { bubbles: true, detail: { selected: selected(t), moved: moving.map(value), to: to } }));
+  }
+  function setup(t) {
+    if (t._rpTransfer) return;
+    t._rpTransfer = true;
+    all('.rp-transfer-list-item', t).forEach(function (i, n) { i._rpOrder = n; });
+    sync(t);
+  }
+  window.rpTransferSelected = function (t) { return selected(t); };
+  window.rpTransferSync = function (t) { setup(t); all('.rp-transfer-list-item', t).forEach(function (i, n) { if (i._rpOrder === undefined) i._rpOrder = 1e6 + n; }); sync(t); };
+  function of(el) { return el && el.closest ? el.closest('[data-rp-transfer]') : null; }
+  doc.addEventListener('change', function (e) {
+    var t = of(e.target);
+    if (!t) return;
+    if (e.target.hasAttribute && e.target.hasAttribute('data-rp-transfer-all')) {
+      var panel = e.target.closest('.rp-transfer-list-panel'), on = e.target.checked;
+      items(panel).forEach(function (i) { if (!i.hidden) box(i).checked = on; });
+    }
+    sync(t);
+  });
+  doc.addEventListener('input', function (e) { var t = of(e.target); if (t && e.target.closest('.rp-transfer-list-toolbar')) sync(t); });
+  doc.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('[data-rp-transfer-move]'), t = of(btn);
+    if (btn && t && !btn.disabled) move(t, btn.closest('.rp-transfer-list-panel').getAttribute('data-rp-transfer-side'));
+  });
+  function init() { all('[data-rp-transfer]').forEach(setup); }
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init); else init();
+})();
+// Sortable (drag and drop): cards, dashboard widgets and table rows. Pointer based, so the moved item follows the cursor and the
+// others move aside with a FLIP animation; the drop settles into place. Markup:
+//   .rp-sortable[data-rp-sortable="group"]   a list; its element children are the items. Lists of one group exchange items.
+//     data-rp-sortable-accept="widget"       item kinds it takes (item: data-rp-drag-kind). Default: every kind.
+//     data-rp-sortable-dwell="2000"          the drop slot shows only after the pointer stays this long over one list (dashboards)
+//     data-rp-sortable-label="Reviews"       the list name in announcements (or aria-label)
+//   [data-rp-sortable-into="listId"]          an item that holds a list (a widget with child widgets): the pointer over the item
+//                                             drops into that list. A list with data-rp-sortable-accept="none" takes nothing.
+//   [data-rp-drag-handle] / .rp-table-drag   the handle (an icon button). Arrow Up / Down on it moves the item one place.
+//   [data-rp-sortable-move="up | down"]       a menu item (Move up / Move down) that moves the item of its trigger, a kebab inside it
+//   [data-rp-drag-source="group"]            a palette entry: dragging it drops a new item (data-rp-drop-label on the slot),
+//                                             a click adds it at the end. The page builds the item on rp-sortable-add.
+// A table body is a list on its own (no class needed): rows keep their level (a group row moves with its child rows, a child row
+// moves between the children of any group), the drop is a line, and the handles are off while the table is filtered or sorted.
+// Events: rp-reorder on the list that receives the item (detail: item, from, to, index); rp-sortable-add on the list (detail: source,
+// container, before; insert the new item before `before`); rp-sortable-over on the dragged item when the drop area changes (detail:
+// ghost, item, list or null) so the page can show the item as it will look there (the slot takes the ghost's height). Escape cancels a drag. Reduced motion: no movement animation.
+(function () {
+  'use strict';
+  var doc = document, EASE = 'cubic-bezier(0.23, 1, 0.32, 1)', SHIFT = 220, SETTLE = 200, THRESHOLD = 4, EDGE = 56;
+  var motion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  function still() { return motion && motion.matches; }
+  function $$(sel, root) { return Array.prototype.slice.call((root || doc).querySelectorAll(sel)); }
+  function closest(el, sel) { return el && el.nodeType === 1 ? el.closest(sel) : null; }
+  function text(el) { return (el ? el.textContent : '').replace(/\s+/g, ' ').trim(); }
+  function emit(el, name, detail) { el.dispatchEvent(new CustomEvent(name, { bubbles: true, detail: detail })); }
+
+  /* ── announcements and the handle hint (screen readers) ── */
+  var live = null;
+  function say(msg) {
+    if (!live) {
+      live = doc.createElement('div'); live.className = 'rp-visually-hidden'; live.setAttribute('aria-live', 'assertive'); live.setAttribute('data-dl-runtime', '');
+      doc.body.appendChild(live);
+    }
+    live.textContent = '';
+    setTimeout(function () { live.textContent = msg; }, 30);
+  }
+  doc.addEventListener('focusin', function (e) {
+    var h = closest(e.target, '[data-rp-drag-handle], .rp-table-drag');
+    if (!h || h.hasAttribute('aria-describedby')) return;
+    var hint = doc.getElementById('rpSortableHint');
+    if (!hint) {
+      hint = doc.createElement('span'); hint.id = 'rpSortableHint'; hint.className = 'rp-visually-hidden'; hint.setAttribute('data-dl-runtime', '');
+      hint.textContent = 'Drag to move, or press Arrow Up or Arrow Down.';
+      doc.body.appendChild(hint);
+    }
+    h._dlKb = true; h.setAttribute('aria-describedby', 'rpSortableHint');
+  });
+
+  /* ── lists and items ── */
+  function isBody(el) { return el && el.tagName === 'TBODY'; }
+  function listOf(el) {
+    var l = closest(el, '.rp-sortable');
+    var b = closest(el, 'tbody');
+    if (b && (!l || l.contains(b))) return b;
+    return l;
+  }
+  function groupOf(list) { return list.getAttribute('data-rp-sortable') || (list._rpGroup = list._rpGroup || 'list' + Math.random()); }
+  function lists(group) {
+    return $$('.rp-sortable, tbody').filter(function (l) { return (isBody(l) ? l.hasAttribute('data-rp-sortable') || l._rpGroup : true) && groupOf(l) === group && !closest(l, '.rp-sortable-ghost'); });
+  }
+  function accepts(list, kind) {
+    var a = list.getAttribute('data-rp-sortable-accept');
+    return !a || !kind || a.split(/\s+/).indexOf(kind) > -1;
+  }
+  function itemsOf(list, skip) {
+    return Array.prototype.filter.call(list.children, function (c) {
+      return c !== skip && !c.classList.contains('rp-sortable-placeholder') && !c.classList.contains('rp-sortable-source') && !c.hidden && c.offsetParent !== null;
+    });
+  }
+  function itemOf(handle) {
+    var list = listOf(handle);
+    if (!list) return null;
+    var el = handle;
+    while (el && el.parentElement !== list) el = el.parentElement;
+    return el;
+  }
+  function nameOf(item) {
+    if (item.hasAttribute('data-rp-drag-label')) return item.getAttribute('data-rp-drag-label');
+    var h = item.querySelector('[data-rp-drag-handle], .rp-table-drag');
+    var l = h && h.getAttribute('aria-label');
+    if (l) return l.replace(/^(Move|Reorder)\s+/i, '');
+    return text(item.querySelector('h2, h3, .rp-tile-title-label, td:not(.rp-table-cell-control)')).slice(0, 60);
+  }
+  function listName(list) {
+    var l = list.getAttribute('data-rp-sortable-label') || list.getAttribute('aria-label');
+    var by = list.getAttribute('aria-labelledby');
+    if (!l && by && doc.getElementById(by)) { var t = doc.getElementById(by); l = t.value || text(t); }
+    return l || '';
+  }
+
+  /* ── table blocks: a group row and its children move together; a child row moves alone among child rows ── */
+  function rowKids(row) {
+    var id = row.getAttribute('data-rp-row');
+    return id ? $$(':scope > tr[data-rp-parent="' + CSS.escape(id) + '"], :scope > tr.rp-table-row-pagination[data-rp-parent="' + CSS.escape(id) + '"]', row.parentNode) : [];
+  }
+  function isChild(row) { return row.hasAttribute('data-rp-parent'); }
+  function blockOf(row) { return isChild(row) ? [row] : [row].concat(rowKids(row)); }
+  function visible(row) { return !row.hidden && row.offsetParent !== null && !row.classList.contains('rp-table-row-pagination'); }
+  /* the places a row can go: {ref: row to insert before (null = end), parent: group id for child rows, y: line position, row, edge} */
+  function after(n, moving) { while (n && (n.nodeType !== 1 || moving.indexOf(n) > -1)) n = n.nextSibling; return n; }
+  function edgeY(r, bottom) { var b = r.getBoundingClientRect(); return (bottom ? b.bottom : b.top) - shiftY(r); }
+  function rowSlots(body, moving) {
+    var slots = [], rows = Array.prototype.slice.call(body.rows).filter(function (r) { return moving.indexOf(r) < 0; });
+    if (!isChild(moving[0])) {
+      var tops = rows.filter(function (r) { return !isChild(r); });
+      tops.forEach(function (r) { if (visible(r)) slots.push({ ref: r, row: r, edge: 'before', y: edgeY(r) }); });
+      var last = tops.filter(visible).pop();
+      if (last) {
+        var lastRow = blockOf(last).filter(function (r) { return visible(r) && moving.indexOf(r) < 0; }).pop() || last;
+        slots.push({ ref: null, row: lastRow, edge: 'after', y: edgeY(lastRow, true) });
+      }
+    } else {
+      rows.filter(function (r) { return !isChild(r) && r.hasAttribute('data-rp-row'); }).forEach(function (g) {
+        if (!visible(g)) return;
+        var id = g.getAttribute('data-rp-row'), kids = rowKids(g).filter(function (k) { return moving.indexOf(k) < 0 && !k.classList.contains('rp-table-row-pagination'); });
+        var shown = kids.filter(visible);
+        if (!shown.length) { slots.push({ ref: after(kids.length ? kids[0] : g.nextSibling, moving), parent: id, row: g, edge: 'after', y: edgeY(g, true), into: g }); return; }
+        shown.forEach(function (k) { slots.push({ ref: k, parent: id, row: k, edge: 'before', y: edgeY(k) }); });
+        var end = shown[shown.length - 1];
+        slots.push({ ref: after(end.nextSibling, moving), parent: id, row: end, edge: 'after', y: edgeY(end, true) });
+      });
+    }
+    return slots;
+  }
+  function slotOfRow(body, moving) {
+    var first = moving[0], next = after(moving[moving.length - 1].nextSibling, moving), slots = rowSlots(body, moving);
+    for (var i = 0; i < slots.length; i++) {
+      if ((!isChild(first) || slots[i].parent === first.getAttribute('data-rp-parent')) && slots[i].ref === next) return i;
+    }
+    return -1;
+  }
+  function placeRows(body, moving, slot) {
+    var ref = after(slot.ref, moving);
+    moving.forEach(function (r) { body.insertBefore(r, ref); });
+    if (slot.parent && moving[0].getAttribute('data-rp-parent') !== slot.parent) moving[0].setAttribute('data-rp-parent', slot.parent);
+    if (slot.into) {
+      var exp = slot.into.querySelector('.rp-table-expand[aria-expanded="false"]');
+      if (exp) { var keep = suppressClick; suppressClick = false; exp.click(); suppressClick = keep; }
+    }
+  }
+  function clearLine(body) { $$('.rp-table-row-drop-before, .rp-table-row-drop-after', body).forEach(function (x) { x.classList.remove('rp-table-row-drop-before', 'rp-table-row-drop-after'); }); }
+
+  /* ── FLIP: positions are kept relative to each item's list, so nested lists do not move twice ── */
+  function shiftY(el) { var m = getComputedStyle(el).transform; if (!m || m === 'none') return 0; var v = m.match(/matrix\(([^)]+)\)/); return v ? parseFloat(v[1].split(',')[5]) || 0 : 0; }
+  function snap(els) {
+    return els.map(function (el) {
+      var r = el.getBoundingClientRect(), p = el.parentElement.getBoundingClientRect();
+      return { el: el, x: r.left - p.left, y: r.top - p.top };
+    });
+  }
+  function freeze(els) { els.forEach(function (el) { if (el._rpFlip) { el._rpFlip.cancel(); el._rpFlip = null; } }); }
+  function play(shot, ms) {
+    if (still()) return;
+    shot.forEach(function (s) {
+      if (!s.el.isConnected || !s.el.parentElement) return;
+      var r = s.el.getBoundingClientRect(), p = s.el.parentElement.getBoundingClientRect();
+      var dx = s.x - (r.left - p.left), dy = s.y - (r.top - p.top);
+      if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
+      s.el._rpFlip = s.el.animate([{ transform: 'translate(' + dx + 'px, ' + dy + 'px)' }, { transform: 'none' }], { duration: ms || SHIFT, easing: EASE });
+    });
+  }
+  function moving(fn, scope) {
+    var els = scope(), shot = snap(els);
+    freeze(els);
+    fn();
+    play(shot);
+  }
+  function flipScope(group, extra) {
+    var out = [];
+    lists(group).forEach(function (l) { Array.prototype.forEach.call(l.children, function (c) { if (!c.classList.contains('rp-sortable-source') && c.offsetParent !== null && out.indexOf(c) < 0) out.push(c); }); });
+    (extra || []).forEach(function (c) { if (c.parentElement && out.indexOf(c) < 0) out.push(c); });
+    return out;
+  }
+  function layoutTop(el) { var r = el.getBoundingClientRect(); return { left: r.left, top: r.top - shiftY(el), width: r.width, height: r.height }; }
+
+  /* ── scrolling near the edges ── */
+  function scroller(el) {
+    for (var n = el && el.parentElement; n && n !== doc.body; n = n.parentElement) {
+      var o = getComputedStyle(n).overflowY;
+      if ((o === 'auto' || o === 'scroll') && n.scrollHeight > n.clientHeight) return n;
+    }
+    return null;
+  }
+  function autoScroll(d) {
+    var box = d.scroll ? d.scroll.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
+    var top = Math.max(box.top, d.scroll ? box.top : 64), v = 0;
+    if (d.y < top + EDGE) v = -Math.ceil((top + EDGE - d.y) / 4);
+    else if (d.y > box.bottom - EDGE) v = Math.ceil((d.y - (box.bottom - EDGE)) / 4);
+    if (!v) return false;
+    v = Math.max(-18, Math.min(18, v));
+    if (d.scroll) d.scroll.scrollTop += v; else window.scrollBy(0, v);
+    return true;
+  }
+
+  /* ── the drag ── */
+  var d = null, suppressClick = false;
+  function start(e, el, kind) {
+    d = { el: el, kind: kind, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, id: e.pointerId, on: false };
+  }
+  doc.addEventListener('pointerdown', function (e) {
+    if (e.button !== 0 || d) return;
+    var h = closest(e.target, '[data-rp-drag-handle], .rp-table-drag');
+    if (h && !h.disabled && h.getAttribute('aria-disabled') !== 'true') { start(e, h, 'handle'); return; }
+    var s = closest(e.target, '[data-rp-drag-source]');
+    if (s && !s.disabled && !closest(e.target, '[data-rp-drag-source] button:not([data-rp-drag-source])')) start(e, s, 'source');
+  });
+  doc.addEventListener('pointermove', function (e) {
+    if (!d || e.pointerId !== d.id) return;
+    d.x = e.clientX; d.y = e.clientY;
+    if (!d.on) {
+      if (Math.abs(d.x - d.x0) + Math.abs(d.y - d.y0) < THRESHOLD) return;
+      if (!begin()) { d = null; return; }
+    }
+    e.preventDefault();
+    if (!d.raf) d.raf = requestAnimationFrame(frame);
+  });
+  doc.addEventListener('pointerup', function (e) { if (d && e.pointerId === d.id) { if (d.on) finish(true); else d = null; } });
+  doc.addEventListener('pointercancel', function (e) { if (d && e.pointerId === d.id) { if (d.on) finish(false); else d = null; } });
+  doc.addEventListener('keydown', function (e) { if (d && d.on && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(false); } }, true);
+  doc.addEventListener('click', function (e) { if (suppressClick) { suppressClick = false; e.preventDefault(); e.stopPropagation(); } }, true);
+  doc.addEventListener('dragstart', function (e) { if (d || closest(e.target, '[data-rp-drag-handle], .rp-table-drag, [data-rp-drag-source]')) e.preventDefault(); });
+
+  function begin() {
+    if (d.kind === 'source') {
+      var g = d.el.getAttribute('data-rp-drag-source'), ls = lists(g);
+      if (!ls.length) return false;
+      d.group = g; d.mode = 'gap'; d.item = null; d.itemKind = d.el.getAttribute('data-rp-drag-kind') || '';
+      d.ghost = doc.createElement('div'); d.ghost.className = 'rp-sortable-ghost rp-sortable-ghost-chip';
+      var icon = d.el.querySelector('.rp-icon'); if (icon) d.ghost.appendChild(icon.cloneNode(true));
+      d.ghost.appendChild(doc.createTextNode(d.el.getAttribute('data-rp-drag-label') || text(d.el)));
+      d.ox = -12; d.oy = -18; d.dwell = 0;
+      d.ph = doc.createElement('div'); d.ph.className = 'rp-sortable-placeholder rp-sortable-placeholder-add';
+      d.ph.innerHTML = '<span class="rp-icon rp-icon-add"></span><span></span>';
+      d.ph.lastChild.textContent = d.el.getAttribute('data-rp-drop-label') || 'Drop here';
+    } else {
+      var item = itemOf(d.el), list = item && listOf(item);
+      if (!item || !list) return false;
+      d.item = item; d.from = list; d.group = groupOf(list); d.itemKind = item.getAttribute('data-rp-drag-kind') || '';
+      d.fromNext = item.nextElementSibling;
+      var r = item.getBoundingClientRect();
+      d.ox = d.x0 - r.left; d.oy = d.y0 - r.top;
+      d.dwell = parseInt(list.getAttribute('data-rp-sortable-dwell'), 10) || 0;
+      if (isBody(list)) {
+        d.mode = 'line'; d.rows = blockOf(item);
+        d.ghost = doc.createElement('div'); d.ghost.className = 'rp-sortable-ghost rp-sortable-ghost-row';
+        var cell = item.querySelector('[data-rp-drag-preview]') || Array.prototype.filter.call(item.cells, function (c) { return !c.classList.contains('rp-table-cell-control') && text(c); })[0];
+        if (cell) Array.prototype.forEach.call(cell.childNodes, function (n) { d.ghost.appendChild(n.cloneNode(true)); });
+        d.ox = Math.min(d.ox, 24); d.oy = 18;
+        d.rows.forEach(function (x) { x.classList.add('rp-table-row-dragging'); });
+        d.slot = slotOfRow(list, d.rows); d.startSlot = d.slot;
+      } else {
+        d.mode = list.getAttribute('data-rp-sortable-indicator') === 'line' ? 'line' : 'gap';
+        d.ghost = item.cloneNode(true);
+        $$('[id]', d.ghost).concat([d.ghost]).forEach(function (x) { x.removeAttribute('id'); });
+        $$('input[name], select[name], textarea[name]', d.ghost).forEach(function (x) { x.removeAttribute('name'); });
+        d.ghost.classList.add('rp-sortable-ghost');
+        d.ghost.style.width = r.width + 'px';
+        d.ph = doc.createElement(item.tagName === 'LI' ? 'li' : 'div');
+        d.ph.className = 'rp-sortable-placeholder' + (d.dwell ? ' rp-sortable-placeholder-target' : '');
+        d.ph.style.height = r.height + 'px';
+        d.ph.setAttribute('aria-hidden', 'true');
+      }
+    }
+    d.ghost.setAttribute('aria-hidden', 'true'); d.ghost.setAttribute('data-dl-runtime', ''); d.ghost.inert = true;
+    if (d.dwell) {
+      d.circle = doc.createElement('span'); d.circle.className = 'rp-sortable-dwell';
+      d.ghost.appendChild(d.circle);
+    }
+    doc.body.appendChild(d.ghost);
+    /* a row handle at the end of the row: the ghost sits to the left of the pointer, inside the table */
+    if (d.rows && d.x0 > d.item.getBoundingClientRect().left + d.item.getBoundingClientRect().width / 2) d.ox = d.ghost.offsetWidth - 16;
+    if (d.dwell) {
+      var gr = d.ghost.getBoundingClientRect();
+      d.ghost.style.setProperty('--rp-sortable-dwell-size', Math.ceil(Math.hypot(gr.width, gr.height)) + 'px');
+    }
+    d.scroll = scroller(d.item || lists(d.group)[0]);
+    if (d.item && d.mode === 'gap') {
+      moving(function () {
+        d.item.classList.add('rp-sortable-source');
+        if (!d.dwell) d.from.insertBefore(d.ph, d.item);
+      }, function () { return flipScope(d.group); });
+      d.to = d.dwell ? null : d.from;
+    }
+    d.el.setAttribute('data-rp-dragging', '');
+    try { d.el.setPointerCapture(d.id); } catch (err) { /* the pointer is gone */ }
+    d.on = true; suppressClick = false;
+    doc.documentElement.classList.add('rp-sortable-active');
+    place();
+    say((d.item ? nameOf(d.item) : d.ghost.textContent) + ', picked up.');
+    return true;
+  }
+
+  function frame() {
+    d.raf = 0;
+    if (!d || !d.on) return;
+    place();
+    if (autoScroll(d)) d.raf = requestAnimationFrame(frame);
+  }
+  function place() {
+    d.ghost.style.transform = 'translate3d(' + Math.round(d.x - d.ox) + 'px, ' + Math.round(d.y - d.oy) + 'px, 0)';
+    if (d.mode === 'line' && isBody(d.from || {})) return placeLine();
+    var target = targetList();
+    if (d.dwell) return dwell(target);
+    if (target) { overList(target); placeGap(target); }
+  }
+  function targetList() {
+    var hits = doc.elementsFromPoint(Math.max(0, Math.min(window.innerWidth - 1, d.x)), Math.max(0, Math.min(window.innerHeight - 1, d.y)));
+    for (var i = 0; i < hits.length; i++) {
+      for (var n = hits[i]; n && n !== doc.documentElement; n = n.parentElement) {
+        var into = n.getAttribute('data-rp-sortable-into'), host = into && doc.getElementById(into);
+        if (host && fits(host)) return host;
+        if (n.classList.contains('rp-sortable') && fits(n)) return n;
+      }
+    }
+    return null;
+  }
+  function fits(l) { return groupOf(l) === d.group && accepts(l, d.itemKind) && !(d.item && d.item.contains(l)); }
+  function indexIn(list) {
+    var items = itemsOf(list, d.item), i;
+    for (i = 0; i < items.length; i++) {
+      var r = items[i].getBoundingClientRect(), mid = r.top - shiftY(items[i]) + r.height / 2;
+      if (d.y < mid) return items[i];
+    }
+    return null;
+  }
+  function placeGap(list) {
+    var before = indexIn(list);
+    if (d.item && d.ph && !d.ph.classList.contains('rp-sortable-placeholder-add')) d.ph.style.height = d.ghost.offsetHeight + 'px';
+    if (d.ph.parentNode === list && (d.ph.nextSibling === before || (before === null && !nextItem(d.ph)))) return;
+    if (before && before.previousSibling === d.ph) return;
+    moving(function () { list.insertBefore(d.ph, before); }, function () { return flipScope(d.group, [d.ph]); });
+    d.to = list;
+  }
+  /* the drop area changed: the page may restyle the ghost (rp-sortable-over), then the circle and the slot follow its size */
+  function overList(list) {
+    if (list === d.over) return;
+    d.over = list;
+    emit(d.item || d.el, 'rp-sortable-over', { ghost: d.ghost, item: d.item, list: list });
+    if (d.circle) { var gr = d.ghost.getBoundingClientRect(); d.ghost.style.setProperty('--rp-sortable-dwell-size', Math.ceil(Math.hypot(gr.width, gr.height)) + 'px'); }
+  }
+  function nextItem(el) { for (var n = el.nextSibling; n; n = n.nextSibling) if (n.nodeType === 1 && !n.classList.contains('rp-sortable-source')) return n; return null; }
+  function dwell(list) {
+    if (list === d.candidate) { if (d.armed) placeGap(list); return; }
+    d.candidate = list; d.armed = false;
+    overList(list);
+    d.ghost.classList.remove('rp-sortable-ghost-armed');
+    if (d.ph.parentNode) moving(function () { d.ph.remove(); }, function () { return flipScope(d.group); });
+    d.to = null;
+    if (d.timer) clearTimeout(d.timer);
+    if (d.grow) d.grow.cancel();
+    d.circle.style.transform = 'scale(0)';
+    if (!list) return;
+    d.grow = d.circle.animate([{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { duration: d.dwell, easing: 'linear', fill: 'forwards' });
+    d.timer = setTimeout(function () {
+      if (!d || d.candidate !== list) return;
+      d.armed = true; d.ghost.classList.add('rp-sortable-ghost-armed');
+      placeGap(list);
+      say('Drop area: ' + (listName(list) || 'here') + '.');
+    }, d.dwell);
+  }
+  function placeLine() {
+    var body = d.from, slots = rowSlots(body, d.rows), best = -1, dist = Infinity;
+    slots.forEach(function (s, i) { var k = Math.abs(s.y - d.y); if (k < dist) { dist = k; best = i; } });
+    clearLine(body);
+    d.slot = best; d.slots = slots;
+    if (best < 0 || best === d.startSlot) return;
+    slots[best].row.classList.add(slots[best].edge === 'before' ? 'rp-table-row-drop-before' : 'rp-table-row-drop-after');
+  }
+
+  function finish(drop) {
+    if (d.raf) cancelAnimationFrame(d.raf);
+    if (d.timer) clearTimeout(d.timer);
+    if (d.grow) d.grow.cancel();
+    var x = d, ghost = x.ghost;
+    d = null; suppressClick = x.kind === 'handle' || x.kind === 'source';
+    setTimeout(function () { suppressClick = false; }, 0);
+    doc.documentElement.classList.remove('rp-sortable-active');
+    x.el.removeAttribute('data-rp-dragging');
+    if (x.kind === 'source') {
+      var list = x.ph.parentNode;
+      if (drop && list) {
+        var before = x.ph.nextSibling, at = layoutTop(x.ph);
+        x.ph.remove();
+        settle(ghost, at, true);
+        emit(list, 'rp-sortable-add', { source: x.el, container: list, before: before });
+        say((x.el.getAttribute('data-rp-drag-label') || text(x.el)) + ' added.');
+      } else {
+        if (x.ph.parentNode) moving(function () { x.ph.remove(); }, function () { return flipScope(x.group); });
+        settle(ghost, x.el.getBoundingClientRect(), true);
+        say('Cancelled.');
+      }
+      return;
+    }
+    if (x.mode === 'line' && isBody(x.from)) return finishRows(x, drop);
+    var to = drop && x.ph.parentNode ? x.ph.parentNode : null;
+    if (!to) {
+      /* no drop: back to where it was */
+      if (!x.ph.parentNode || x.ph.parentNode !== x.from || x.ph.nextSibling !== x.item) moving(function () { x.from.insertBefore(x.ph, x.item); }, function () { return flipScope(x.group, [x.ph]); });
+    }
+    var target = layoutTop(x.ph);
+    settle(ghost, target, false, function () {
+      var shot = snap(flipScope(x.group));
+      (to || x.from).insertBefore(x.item, x.ph);
+      x.ph.remove();
+      x.item.classList.remove('rp-sortable-source');
+      play(shot.filter(function (s) { return s.el !== x.item; }));
+      if (to && (to !== x.from || x.item.nextElementSibling !== x.fromNext)) {
+        var idx = itemsOf(to).indexOf(x.item);
+        announceMove(x.item, to); // first: a page that changes more on rp-reorder can announce that instead
+        emit(to, 'rp-reorder', { item: x.item, from: x.from, to: to, index: idx });
+      } else say(to ? nameOf(x.item) + ', dropped in the same place.' : 'Cancelled. ' + nameOf(x.item) + ' is back in its place.');
+    });
+  }
+  function finishRows(x, drop) {
+    var body = x.from;
+    clearLine(body);
+    var slot = drop && x.slots && x.slot > -1 ? x.slots[x.slot] : null;
+    var all = Array.prototype.slice.call(body.rows), shot = snap(all);
+    freeze(all);
+    var moved = !!slot && x.slot !== x.startSlot;
+    if (moved) placeRows(body, x.rows, slot);
+    x.rows.forEach(function (r) { r.classList.remove('rp-table-row-dragging'); });
+    var end = x.rows[0].getBoundingClientRect();
+    play(shot);
+    settle(x.ghost, { left: end.left + 8, top: end.top + 4 }, true);
+    if (moved) {
+      announceMove(x.rows[0], body);
+      emit(body, 'rp-reorder', { item: x.rows[0], from: body, to: body, index: Array.prototype.indexOf.call(body.rows, x.rows[0]) });
+    } else say(slot ? nameOf(x.rows[0]) + ', dropped in the same place.' : 'Cancelled.');
+  }
+  function settle(ghost, to, fade, done) {
+    var from = ghost.getBoundingClientRect();
+    if (still() || !ghost.animate) { ghost.remove(); if (done) done(); return; }
+    var dx = to.left - from.left, dy = to.top - from.top;
+    var m = (ghost.style.transform.match(/translate3d\(([-\d.]+)px, ([-\d.]+)px/) || [0, 0, 0]);
+    var x0 = parseFloat(m[1]), y0 = parseFloat(m[2]);
+    var a = ghost.animate([{ transform: 'translate3d(' + x0 + 'px, ' + y0 + 'px, 0)', opacity: 1 },
+                           { transform: 'translate3d(' + (x0 + dx) + 'px, ' + (y0 + dy) + 'px, 0)', opacity: fade ? 0 : 1 }],
+                          { duration: SETTLE, easing: EASE, fill: 'forwards' });
+    ghost.style.boxShadow = 'none';
+    a.onfinish = function () { ghost.remove(); if (done) done(); };
+  }
+  function announceMove(item, list) {
+    if (isBody(list)) {
+      var row = item, peers = isChild(row) ? $$(':scope > tr[data-rp-parent="' + CSS.escape(row.getAttribute('data-rp-parent')) + '"]', list) : $$(':scope > tr:not([data-rp-parent])', list);
+      var g = isChild(row) ? list.querySelector('tr[data-rp-row="' + CSS.escape(row.getAttribute('data-rp-parent')) + '"]') : null;
+      say(nameOf(row) + ' moved' + (g ? ' to ' + nameOf(g) : '') + ', position ' + (peers.indexOf(row) + 1) + ' of ' + peers.length + '.');
+      return;
+    }
+    var items = itemsOf(list), name = listName(list);
+    say(nameOf(item) + ' moved' + (name ? ' to ' + name : '') + ', position ' + (items.indexOf(item) + 1) + ' of ' + items.length + '.');
+  }
+
+  /* ── keyboard: Arrow Up / Down on a handle moves the item one place (no animation, rows keep their level) ── */
+  function points(group, item, kind) {
+    var pts = [];
+    lists(group).forEach(function (l) {
+      if (!accepts(l, kind) || item.contains(l)) return;
+      var its = itemsOf(l, item);
+      its.forEach(function (it) { pts.push({ list: l, before: it }); });
+      pts.push({ list: l, before: null });
+    });
+    function pos(p) { return p.before || p.list; }
+    pts.sort(function (a, b) {
+      if (a.list === b.list) return a.before === b.before ? 0 : !a.before ? 1 : !b.before ? -1 : (a.before.compareDocumentPosition(b.before) & 4 ? -1 : 1);
+      var na = pos(a), nb = pos(b);
+      if (!a.before && a.list.contains(nb)) return 1;
+      if (!b.before && b.list.contains(na)) return -1;
+      if (!a.before) return a.list.compareDocumentPosition(nb) & 4 ? -1 : 1;
+      if (!b.before) return na.compareDocumentPosition(b.list) & 4 ? -1 : 1;
+      return na.compareDocumentPosition(nb) & 4 ? -1 : 1;
+    });
+    return pts;
+  }
+  /* the place one step up or down: null at the top / bottom, or while its handle is off (filtered or sorted) */
+  function step(el, up) {
+    var item = itemOf(el), list = item && listOf(item);
+    if (!item || !list) return null;
+    var h = item.querySelector('[data-rp-drag-handle], .rp-table-drag');
+    if (h && (h.disabled || h.getAttribute('aria-disabled') === 'true')) return null;
+    if (isBody(list)) {
+      var rows = blockOf(item), slots = rowSlots(list, rows), cur = slotOfRow(list, rows), to = cur + (up ? -1 : 1);
+      return cur < 0 || to < 0 || to >= slots.length ? null : { item: item, list: list, rows: rows, slot: slots[to] };
+    }
+    var kind = item.getAttribute('data-rp-drag-kind') || '', pts = points(groupOf(list), item, kind), next = item.nextElementSibling;
+    while (next && (next.hidden || next.offsetParent === null)) next = next.nextElementSibling;
+    var at = -1;
+    pts.forEach(function (p, i) { if (p.list === list && p.before === next) at = i; });
+    var go = at < 0 ? null : pts[at + (up ? -1 : 1)];
+    return go ? { item: item, list: list, go: go } : null;
+  }
+  /* move one place: Arrow Up / Down on a handle (no animation), or Move up / Move down in a menu (animated) */
+  function moveOne(el, up, animate) {
+    var s = step(el, up);
+    if (!s) return false;
+    var scope = isBody(s.list) ? Array.prototype.slice.call(s.list.rows) : flipScope(groupOf(s.list)), shot = animate ? snap(scope) : null;
+    if (animate) freeze(scope);
+    var list = s.list;
+    if (s.rows) placeRows(list, s.rows, s.slot);
+    else { s.go.list.insertBefore(s.item, s.go.before); list = s.go.list; }
+    if (shot) play(shot);
+    announceMove(s.item, list);
+    emit(list, 'rp-reorder', { item: s.item, from: s.list, to: list, index: isBody(list) ? Array.prototype.indexOf.call(list.rows, s.item) : itemsOf(list).indexOf(s.item) });
+    return true;
+  }
+  function keyMove(handle, up) { if (moveOne(handle, up, false)) handle.focus(); }
+  /* menu items with data-rp-sortable-move="up | down" move the item of the menu's trigger (a kebab in the row or card).
+     Capture phase: the items are set before shared.js opens the menu, and the trigger is read before it closes. */
+  doc.addEventListener('click', function (e) {
+    var trig = closest(e.target, '[data-rp-menu]');
+    if (trig && !closest(trig, '.rp-menu')) {
+      var m = doc.getElementById(trig.getAttribute('data-rp-menu'));
+      if (m) $$('[data-rp-sortable-move]', m).forEach(function (b) { b.disabled = !step(trig, b.getAttribute('data-rp-sortable-move') === 'up'); });
+      return;
+    }
+    var b = closest(e.target, '.rp-menu [data-rp-sortable-move]');
+    if (!b || b.disabled) return;
+    var owner = closest(b, '.rp-menu')._trigger;
+    if (!owner || !moveOne(owner, b.getAttribute('data-rp-sortable-move') === 'up', true)) return;
+    setTimeout(function () { if (owner.isConnected) owner.focus(); }, 0);
+  }, true);
+  doc.addEventListener('keydown', function (e) {
+    if (d || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') || e.altKey || e.ctrlKey || e.metaKey) return;
+    var h = e.target.matches && e.target.matches('[data-rp-drag-handle], .rp-table-drag') ? e.target : null;
+    if (!h || h.disabled || h.getAttribute('aria-disabled') === 'true') return;
+    e.preventDefault();
+    keyMove(h, e.key === 'ArrowUp');
+  });
+  /* a click (or Enter) on a palette entry adds the item at the end of the first list of its group */
+  doc.addEventListener('click', function (e) {
+    var s = closest(e.target, '[data-rp-drag-source]');
+    if (!s || s.disabled || closest(e.target, '[data-rp-drag-source] button:not([data-rp-drag-source])')) return;
+    var list = lists(s.getAttribute('data-rp-drag-source'))[0];
+    if (!list) return;
+    emit(list, 'rp-sortable-add', { source: s, container: list, before: null });
+    say((s.getAttribute('data-rp-drag-label') || text(s)) + ' added at the end.');
+  });
+  window.rpSortableAnnounce = say;
 })();

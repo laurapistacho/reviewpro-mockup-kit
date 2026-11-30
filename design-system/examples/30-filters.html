@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Filters · Reviewpro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../foundation/shared.css" />
+  <link rel="stylesheet" href="../foundation/rp-icons.css" />
+  <style>
+    /* Page layout only (tokens). Pattern 30, Filters. Five cases in the Cases pill, each a product page with its filters: Simple GSOR,
+       Simple Semantics, Advanced GSOR, Advanced GCOMMS, Advanced Semantics (the search of Semantic › Mentions). The filter parts are
+       kit-filter-* (shared.css, components/kit-filters.md); everything else is library components. */
+    .rp-dialog-overlay { padding-bottom: 88px; } .rp-dialog-overlay .rp-dialog { max-height: calc(100vh - 120px); } /* the Cases pill sits at the bottom: the actions stay above it */
+    .f-dialog { max-width: 680px; }
+    .f-dialog-wide { max-width: 860px; }
+    .f-dialog .rp-dialog-content, .f-dialog-wide .rp-dialog-content { display: flex; flex-direction: column; gap: 16px; padding-bottom: 8px; }
+    .rp-dialog-content > *, .f-panel > * { flex: none; }
+    .f-top { display: flex; align-items: center; gap: 16px; }
+    .f-top > .rp-search { flex: 1; }
+    .f-fields { display: flex; flex-direction: column; gap: 16px; }
+    .f-fields > .rp-select, .f-fields > .rp-text-field { width: 100%; }
+    .f-block { padding: 0 0 16px; border-bottom: 1px solid var(--divider); }
+    .f-block-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .f-rows { margin: 0 -8px; }
+    .f-rows .kit-filter-and { margin: 4px 8px; }
+    .rp-tab:focus-visible { outline-offset: -2px; } /* the tab bar scrolls sideways and would cut the ring */
+    .rp-dialog-content { padding-top: 8px; } /* the floating label of a first field is not cut */
+    .f-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .f-actions-start { margin-right: auto; }
+    .f-panel { display: flex; flex-direction: column; gap: 16px; padding-top: 16px; }
+    .f-panel[hidden] { display: none; }
+    #searchContent .f-panel { gap: 8px; }
+    #searchContent .kit-filter-chips { margin-bottom: 8px; }
+    .f-sec-title { margin: 8px 0 0; font-size: 14px; line-height: 22px; font-weight: 700; }
+    .f-sec-sub { margin: -14px 0 0; color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+    .f-check-help { margin: -8px 0 0 32px; color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+    .f-indent { display: flex; flex-direction: column; gap: 8px; margin-left: 32px; }
+    .f-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .f-status { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 16px 24px; } /* every block takes the same width; two equal rows under 1280px */
+    @media (max-width: 1279px) { .f-status { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .f-status .kit-label-value { align-items: flex-start; gap: 4px; }
+    .f-status .kit-label-value > strong { font-size: 20px; line-height: 28px; font-weight: 400; }
+    .f-mention-source { display: flex; align-items: flex-start; gap: 12px; }
+    .f-mention-source > .rp-icon { flex: none; }
+    .f-search-btn { position: relative; }
+    .f-views .rp-menu { min-width: 280px; }
+    .kit-toolbar { flex-wrap: nowrap; align-items: flex-start; } .kit-toolbar > .kit-toolbar-group:first-child { flex: 1; } /* the selects wrap inside their group: the filter button stays at the right of the first row */
+    .f-stays { table-layout: fixed; }
+    .f-stays th:nth-child(1) { width: 140px; } .f-stays th:nth-child(2) { width: 24%; } .f-stays th:nth-child(4), .f-stays th:nth-child(5) { width: 128px; } .f-stays th:nth-child(6) { width: 104px; }
+    .f-view-row { display: flex; align-items: center; gap: 4px; padding-right: 8px; }
+    .f-view-row > .rp-menu-item { flex: 1; min-width: 0; }
+    .f-select-200 { width: 200px; } .f-select-240 { width: 240px; }
+  </style>
+</head>
+<body>
+  <header class="rp-top-bar">
+    <div class="rp-top-bar-left">
+      <img class="rp-top-bar-logo" src="../brand/establishment-logo.png" alt="" />
+      <button type="button" class="rp-top-bar-button rp-top-bar-establishment" data-rp-top-bar="establishment" aria-label="Select establishment">
+        <span class="rp-top-bar-establishment-text"><strong>Coastal Hotels Group</strong><span>Group view</span></span><span class="rp-icon rp-icon-size-32 rp-icon-down-big"></span>
+      </button>
+      <button type="button" class="rp-top-bar-button rp-top-bar-date-range" data-rp-top-bar="date" aria-label="Date range">
+        <span class="rp-icon rp-icon-size-32 rp-icon-calendar"></span>
+        <span class="rp-top-bar-date-text"><strong>25 Oct 2026 - 24 Nov 2026</strong><span>vs. 25 Oct 2025 - 24 Nov 2025</span></span><span class="rp-icon rp-icon-size-32 rp-icon-down-big"></span>
+      </button>
+    </div>
+    <div class="rp-top-bar-right">
+      <button type="button" class="rp-icon-button" data-rp-top-bar="notifications" aria-label="Notifications" data-rp-tooltip="Notifications" data-rp-tooltip-placement="bottom"><span class="rp-badge rp-badge-error rp-badge-size-small"><span class="rp-icon rp-icon-alert"></span><span class="rp-badge-content">4</span></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="help" aria-label="Help" data-rp-tooltip="Help" data-rp-tooltip-placement="bottom"><span class="rp-icon rp-icon-question-mark"></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="apps" aria-label="App Launcher" data-rp-tooltip="App Launcher" data-rp-tooltip-placement="bottom"><span class="rp-icon rp-icon-size-32 rp-icon-shiji-menu"></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="account" aria-label="Account menu, Gregor Samsa" data-rp-user-name="Gregor Samsa" data-rp-user-email="gregor.samsa@coastalhotels.com"><span class="rp-avatar">GS</span></button>
+    </div>
+  </header>
+  <div class="rp-shell-body">
+    <nav class="rp-side-bar" aria-label="Main navigation">
+      <a class="rp-side-bar-item" href="#" data-rp-section="dashboard" aria-label="Dynamic Dashboard" data-rp-tooltip="Dynamic Dashboard" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-dashboard"></span></a>
+      <a class="rp-side-bar-item" href="#" data-rp-section="home" aria-label="My Page" data-rp-tooltip="My Page" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-home"></span></a>
+      <button type="button" class="rp-side-bar-item" data-rp-section="reviews" aria-label="Reviews" data-rp-tooltip="Reviews" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-reviews"></span></button>
+      <button type="button" class="rp-side-bar-item rp-side-bar-item-active" data-rp-section="surveys" data-rail="surveys" aria-label="Surveys" data-rp-tooltip="Surveys" data-rp-tooltip-placement="right" aria-controls="panel-surveys" aria-expanded="false" data-rp-current><span class="rp-icon rp-icon-survey"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="semantic" data-rail="semantic" aria-label="Semantic" data-rp-tooltip="Semantic" data-rp-tooltip-placement="right" aria-controls="panel-semantic" aria-expanded="false"><span class="rp-icon rp-icon-semantic"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="cases" aria-label="Cases" data-rp-tooltip="Cases" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-case"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="messaging" aria-label="Messaging" data-rp-tooltip="Messaging" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-messaging"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="guests" data-rail="guests" aria-label="Guests" data-rp-tooltip="Guests" data-rp-tooltip-placement="right" aria-controls="panel-guests" aria-expanded="false"><span class="rp-icon rp-icon-guest"></span></button>
+      <a class="rp-side-bar-item" href="#" data-rp-section="analytics" aria-label="Analytics" data-rp-tooltip="Analytics" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-analytics"></span></a>
+      <button type="button" class="rp-side-bar-item" data-rp-section="manage" aria-label="Manage" data-rp-tooltip="Manage" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-manage"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="settings" aria-label="Settings" data-rp-tooltip="Settings" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-settings-outlined"></span></button>
+    </nav>
+    <aside class="rp-side-bar-panel" id="panel-surveys" aria-label="Surveys pages">
+      <div class="rp-side-bar-panel-header">Surveys</div>
+      <ul class="rp-side-bar-panel-list">
+        <li><a class="rp-side-bar-panel-item" href="#"><span>Dashboard</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="#"><span>Responses</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="#"><span>Results by Question</span></a></li>
+        <li><a class="rp-side-bar-panel-item rp-side-bar-panel-item-active" href="#" aria-current="page"><span>Management Response</span></a></li>
+      </ul>
+      <img class="rp-side-bar-panel-logo" src="../brand/reviewpro-reputation-logo.svg" alt="Reviewpro Reputation" />
+    </aside>
+    <aside class="rp-side-bar-panel" id="panel-semantic" aria-label="Semantic pages">
+      <div class="rp-side-bar-panel-header">Semantic</div>
+      <ul class="rp-side-bar-panel-list">
+        <li><a class="rp-side-bar-panel-item" href="#"><span>Dashboard</span></a></li>
+        <li><a class="rp-side-bar-panel-item rp-side-bar-panel-item-active" href="#" aria-current="page"><span>Mentions</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="#"><span>Topic Results</span></a></li>
+      </ul>
+      <img class="rp-side-bar-panel-logo" src="../brand/reviewpro-reputation-logo.svg" alt="Reviewpro Reputation" />
+    </aside>
+    <aside class="rp-side-bar-panel" id="panel-guests" aria-label="Guests pages">
+      <div class="rp-side-bar-panel-header">Guests</div>
+      <ul class="rp-side-bar-panel-list">
+        <li><a class="rp-side-bar-panel-item rp-side-bar-panel-item-active" href="#" aria-current="page"><span>Stay List</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="#"><span>Communication Rules</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="#"><span>Profiles</span></a></li>
+      </ul>
+      <img class="rp-side-bar-panel-logo" src="../brand/reviewpro-reputation-logo.svg" alt="Reviewpro Reputation" />
+    </aside>
+    <main class="rp-content" id="main">
+      <div class="rp-disclaimer rp-disclaimer-compact" role="note" id="semDisclaimer" hidden><span class="rp-icon rp-icon-ai"></span>An AI model finds the sentiment, the concepts and the topics in reviews and surveys. The results may differ from the Review Index.</div>
+      <div class="rp-content-wrapper" id="case-sgsor" data-case="sgsor" data-kit-case="Simple GSOR" data-kit-case-detail="Surveys › Management Response: the Filters dialog with Basic data, PMS and Responses tabs; ranges, selects and question filters"></div>
+      <div class="rp-content-wrapper" id="case-ssem" data-case="ssem" data-kit-case="Simple Semantics" data-kit-case-detail="Semantic › Mentions: Basic filters (keyword, sentiment, sources and more); the mentions follow the filters" hidden></div>
+      <div class="rp-content-wrapper" id="case-agsor" data-case="agsor" data-kit-case="Advanced GSOR" data-kit-case-detail="Surveys › Results by Question: establishment and response filters added from a picker, OR conditions and AND between rows, Show/Hide questions" hidden></div>
+      <div class="rp-content-wrapper" id="case-agcomms" data-case="agcomms" data-kit-case="Advanced GCOMMS" data-kit-case-detail="Guests › Stay List: Processed stays, PMS conditions with operators, OR inside a condition, Event; several views at once" hidden></div>
+      <div class="rp-content-wrapper" id="case-asem" data-case="asem" data-kit-case="Advanced Semantics" data-kit-case-detail="Semantic › Mentions › Search: categories, concepts and subconcepts joined with AND, OR and groups; the badge on the search button shows the search" hidden></div>
+    </main>
+  </div>
+
+  <!-- the Filters dialog: one for every case, written by the page script -->
+  <div class="rp-dialog-overlay" id="filtersDialog">
+    <div class="rp-dialog f-dialog" role="dialog" aria-modal="true" aria-labelledby="filtersTitle">
+      <div class="rp-dialog-title"><h2 class="rp-dialog-title-label" id="filtersTitle">Filters</h2><button type="button" class="rp-icon-button" data-rp-close aria-label="Close"><span class="rp-icon rp-icon-close"></span></button></div>
+      <div class="rp-dialog-content" id="dlgContent"></div>
+      <div id="dlgCounts"></div>
+      <div class="rp-dialog-actions" id="dlgActions"></div>
+      <div class="rp-menu rp-popover kit-filter-picker" id="pickerMenu" role="dialog" aria-label="Add filters"></div>
+      <div class="rp-menu" id="fieldMenu" role="menu" aria-label="PMS fields"></div>
+    </div>
+  </div>
+
+  <div class="rp-dialog-overlay" id="searchDialog">
+    <div class="rp-dialog f-dialog-wide" role="dialog" aria-modal="true" aria-labelledby="searchTitle">
+      <div class="rp-dialog-title"><h2 class="rp-dialog-title-label" id="searchTitle">Search Mentions</h2><button type="button" class="rp-icon-button" data-rp-close aria-label="Close"><span class="rp-icon rp-icon-close"></span></button></div>
+      <div class="rp-dialog-content" id="searchContent"></div>
+      <div class="rp-dialog-actions" id="searchActions"></div>
+      <div class="rp-menu" id="opMenu" role="menu" aria-label="Operators"></div>
+    </div>
+  </div>
+
+  <div class="rp-dialog-overlay" id="saveDialog">
+    <div class="rp-dialog" role="dialog" aria-modal="true" aria-labelledby="saveTitle">
+      <div class="rp-dialog-title"><h2 class="rp-dialog-title-label" id="saveTitle">Save as New View</h2><button type="button" class="rp-icon-button" data-rp-close aria-label="Close"><span class="rp-icon rp-icon-close"></span></button></div>
+      <div class="rp-dialog-content f-fields" id="saveContent"></div>
+      <div class="rp-dialog-actions"><button type="button" class="rp-default-button rp-default-button-size-small" data-rp-close>Cancel</button><span id="saveWrap" data-rp-tooltip="Write a view name first"><button type="button" class="rp-main-button rp-main-button-size-small" id="saveBtn" disabled>Save view</button></span></div>
+    </div>
+  </div>
+
+  <div class="rp-dialog-overlay" id="strategyDialog">
+    <div class="rp-dialog" role="dialog" aria-modal="true" aria-labelledby="strategyTitle">
+      <div class="rp-alert rp-alert-compact" role="status"><span class="rp-icon rp-icon-warning"></span><div class="rp-alert-content">Read this message before you apply the change</div></div>
+      <div class="rp-dialog-title"><h2 class="rp-dialog-title-label" id="strategyTitle">Apply this view as your Management Response strategy?</h2></div>
+      <div class="rp-dialog-content"><p>This view replaces the current strategy of the selected establishments. You can't get the previous strategy back: to go back, you set it again by hand.</p></div>
+      <div class="rp-dialog-actions"><button type="button" class="rp-default-button rp-default-button-size-small" data-rp-close>Cancel</button><button type="button" class="rp-main-button rp-main-button-size-small" id="strategyBtn">Apply strategy</button></div>
+    </div>
+  </div>
+
+  <div class="rp-dialog-overlay" id="deleteViewDialog">
+    <div class="rp-dialog rp-dialog-max-width-xs" role="dialog" aria-modal="true" aria-labelledby="deleteViewTitle">
+      <div class="rp-dialog-title"><h2 class="rp-dialog-title-label" id="deleteViewTitle">Delete this view?</h2><button type="button" class="rp-icon-button" data-rp-close aria-label="Close"><span class="rp-icon rp-icon-close"></span></button></div>
+      <div class="rp-dialog-content"><p id="deleteViewText">The view and its filters are deleted for everyone who can see it.</p></div>
+      <div class="rp-dialog-actions"><button type="button" class="rp-default-button rp-default-button-size-small" data-rp-close>Cancel</button><button type="button" class="rp-main-button rp-main-button-size-small rp-main-button-danger" id="deleteViewBtn">Delete view</button></div>
+    </div>
+  </div>
+
+  <div class="rp-menu" id="moreMenu" role="menu" aria-label="Stay list actions">
+    <button type="button" class="rp-menu-item" role="menuitem" data-rp-snackbar="Stay lists are not part of this pattern" data-rp-snackbar-variant="info"><span class="rp-icon rp-icon-settings-outlined"></span> Manage stay lists</button>
+  </div>
+
+  <script src="../foundation/shared.js"></script>
+  <script>
+    /* Page logic. CASES holds one product page per case: its applied filters, its views, and the draft the Filters dialog edits. Every case
+       has defaults(), chips(state) (what the applied filters show), unchip(state, key), a dialog body and counts. The views, the banner,
+       the save view flow and the semantic search are shared. */
+    (function () {
+      var $ = function (id) { return document.getElementById(id); }, $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+      function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+      function copy(o) { return JSON.parse(JSON.stringify(o)); }
+      function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+      function snack(m, v) { rpSnackbar(m, v || 'confirmation'); }
+      function fmt(n) { return Math.round(n).toLocaleString('en'); }
+      var uid = 0; function nid() { return 'r' + (++uid); }
+      var GROUP = 'Coastal Hotels Group', EST = ['Grand Marina Resort & Spa', 'Azure Bay Hotel', 'Seaside Palace', 'Harbor View Suites', 'Cliff Edge Resort'];
+      var PEOPLE = ['Grete Samsa', 'Anna', 'Mr Samsa', 'Mrs Samsa', 'The chief clerk', 'The charwoman'];
+
+      /* ═══ small builders (library markup) ═══ */
+      function sel(o) {
+        var vals = o.multiple ? o.value : [o.value], all = o.multiple && o.allText && vals.length === o.options.length;
+        var shown = !vals.length || (vals.length === 1 && vals[0] === '') ? (o.placeholder || 'Select') : all ? o.allText : o.multiple && vals.length > 2 ? vals.length + ' selected' : vals.join(', ');
+        var cls = 'rp-select rp-select-size-small' + (o.full !== false ? ' rp-select-full-width' : '') + (o.multiple ? ' rp-select-multiple' : '') + (o.disabled ? ' rp-select-disabled' : '') + (o.cls ? ' ' + o.cls : '');
+        return '<div class="' + cls + '"' + (o.f ? ' data-f="' + o.f + '"' : '') + (o.attrs || '') + (o.allText ? ' data-rp-all-text="' + esc(o.allText) + '"' : '') + ' data-rp-placeholder="' + esc(o.placeholder || 'Select') + '">' +
+          (o.label ? '<span class="rp-field-label">' + esc(o.label) + '</span>' : '') +
+          '<button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="' + esc(o.label || o.aria) + '"' + (o.disabled ? ' disabled' : '') + '><span class="rp-select-value' + (shown === (o.placeholder || 'Select') ? ' rp-select-placeholder' : '') + '">' + esc(shown) + '</span></button>' +
+          '<div class="rp-menu" role="listbox"' + (o.multiple ? ' aria-multiselectable="true"' : '') + '>' + (o.search ? '<div class="rp-select-search"><span class="rp-icon rp-icon-search"></span><input type="search" placeholder="' + esc(o.search) + '" aria-label="' + esc(o.search) + '" /></div>' : '') +
+          o.options.map(function (x) { var on = vals.indexOf(x) >= 0; return '<button type="button" class="rp-menu-item' + (on ? ' rp-menu-item-selected' : '') + '" role="option" aria-selected="' + on + '">' + (o.multiple ? '<span class="rp-checkbox-glyph"></span>' : '') + esc(x) + '</button>'; }).join('') + '</div></div>';
+      }
+      function tf(f, label, value, o) {
+        o = o || {}; var id = 'tf-' + f.replace(/[^a-z0-9]/gi, '-');
+        return '<div class="rp-text-field rp-text-field-size-small rp-text-field-full-width' + (o.disabled ? ' rp-text-field-disabled' : '') + '"' + (o.name ? ' data-name="' + esc(o.name) + '"' : '') + '><label class="rp-field-label' + (o.required ? ' rp-field-label-required' : '') + '" for="' + id + '">' + esc(label) + '</label><div class="rp-field-box">' + (o.icon ? '<span class="rp-icon rp-icon-' + o.icon + '"></span>' : '') +
+          '<input class="rp-field-input" id="' + id + '" type="' + (o.type || 'text') + '" value="' + esc(value == null ? '' : value) + '" placeholder="' + esc(o.placeholder || '') + '" data-f="' + f + '"' + (o.disabled ? ' disabled' : '') + ' /></div></div>';
+      }
+      function chip(label, k, scope, icon) { return '<span class="rp-chip rp-chip-size-small">' + (icon ? '<span class="rp-icon rp-icon-' + icon + '"></span>' : '') + esc(label) + '<button type="button" class="rp-chip-delete" data-act="' + scope + 'Remove" data-k="' + esc(k) + '" aria-label="Remove ' + esc(label) + '"><span class="rp-icon rp-icon-close"></span></button></span>'; }
+      function ib(act, icon, label, extra, cls) { return '<button type="button" class="rp-icon-button' + (cls ? ' ' + cls : '') + '" data-act="' + act + '" aria-label="' + esc(label) + '" data-rp-tooltip="' + esc(label) + '"' + (extra || '') + '><span class="rp-icon rp-icon-' + icon + '"></span></button>'; }
+      function check(f, label, on, o) { o = o || {}; return '<label class="rp-form-control-label"><input type="checkbox" class="rp-checkbox" data-f="' + f + '"' + (on ? ' checked' : '') + (o.disabled ? ' disabled' : '') + ' /> ' + esc(label) + '</label>'; }
+      function tabs(list, curTab) {
+        return '<div class="rp-tabs" role="tablist" aria-label="Filter groups">' + list.map(function (t) { var on = t[0] === curTab; return '<button type="button" class="rp-tab' + (on ? ' rp-tab-selected' : '') + '" role="tab" aria-selected="' + on + '" data-act="tab" data-tab="' + t[0] + '">' + esc(t[1]) + (t[2] ? ' <span class="rp-tab-counter">' + t[2] + '</span>' : '') + '</button>'; }).join('') + '</div>';
+      }
+      function setPath(obj, path, val) {
+        var p = path.split('.'), o = obj;
+        for (var i = 0; i < p.length - 1; i++) o = seg(o, p[i]);
+        var last = p[p.length - 1], cur = Array.isArray(o) ? o[+last] : o[last];
+        if (typeof cur === 'number' && val !== '' && !isNaN(+val)) val = +val;
+        if (Array.isArray(o)) o[+last] = val; else o[last] = val;
+      }
+      function seg(o, s) { if (s.charAt(0) === '#') return o.filter(function (x) { return x.id === s.slice(1); })[0]; return Array.isArray(o) ? o[+s] : o[s]; }
+      function range(a, b) { var r = []; for (var i = a; i <= b; i++) r.push(String(i)); return r; }
+
+      /* ═══ the five cases ═══ */
+      var CASES = {}, ORDER = ['sgsor', 'ssem', 'agsor', 'agcomms', 'asem'];
+
+      /* — Simple GSOR: Surveys › Management Response — */
+      var SG_SEL = [['Language', ['Catalan', 'English', 'German', 'Russian', 'Spanish']], ['Management response', ['All', 'With response', 'Without response']], ['Responded on', ['All', 'Desktop', 'Mobile', 'Tablet']],
+        ['Review collection program', ['All', 'Included', 'Not included']], ['Flagged responses', ['All', 'Yes', 'No']], ['Manage cases', ['All', 'With case', 'Without case']], ['Deleted answers', ['All', 'Yes', 'No']]];
+      var SG_PMS = [['address', 'text'], ['adultGuestCount', 'range'], ['age', 'range'], ['agent', 'text'], ['balanceDue', 'range'], ['channel', 'text'], ['checkinTime', 'text'], ['checkoutTime', 'text'], ['childGuestCount', 'range'], ['roomType', 'text']];
+      var SG_Q = [['Breakfast buffet', ''], ['Check-out', 'Tell us more about your experience'], ['Room cleanliness', ''], ['Staff friendliness', 'What could the staff do better']];
+      CASES.sgsor = {
+        title: 'Surveys Management Response', rail: 'surveys', base: 'All data', strategy: true, dialogTitle: 'Filters',
+        defaults: function () { var s = {}; SG_SEL.forEach(function (x) { s[x[0]] = x[0] === 'Language' ? x[1].slice() : 'All'; }); return { overall: [[1, 5]], rec: [0, 10], recSkip: true, s: s, pms: [], resp: [] }; },
+        chips: function (d) {
+          var out = [];
+          if (d.overall.length > 1 || d.overall[0][0] !== 1 || d.overall[0][1] !== 5) out.push({ k: 'overall', label: 'Overall', tab: 'basic' });
+          if (d.rec[0] !== 0 || d.rec[1] !== 10 || !d.recSkip) out.push({ k: 'rec', label: 'Recommend', tab: 'basic' });
+          SG_SEL.forEach(function (x) { var v = d.s[x[0]]; if (x[0] === 'Language' ? v.length !== x[1].length : v !== 'All') out.push({ k: 's.' + x[0], label: x[0], tab: 'basic' }); });
+          d.pms.forEach(function (p) { out.push({ k: 'pms.' + p.id, label: p.f, tab: 'pms' }); });
+          d.resp.forEach(function (r) { out.push({ k: 'resp.' + r.id, label: r.q, tab: 'resp' }); if (r.follow && r.follow !== 'All') out.push({ k: 'follow.' + r.id, label: r.q + ' comments', tab: 'resp' }); });
+          return out;
+        },
+        unchip: function (d, k) {
+          var def = this.defaults(), p = k.split('.'), key = p.slice(1).join('.');
+          if (k === 'overall') d.overall = def.overall; else if (k === 'rec') { d.rec = def.rec; d.recSkip = true; }
+          else if (p[0] === 's') d.s[key] = def.s[key];
+          else if (p[0] === 'pms') d.pms = d.pms.filter(function (x) { return x.id !== key; });
+          else if (p[0] === 'resp') d.resp = d.resp.filter(function (x) { return x.id !== key; });
+          else if (p[0] === 'follow') d.resp.forEach(function (x) { if (x.id === key) x.follow = 'All'; });
+        },
+        initial: function () { var d = this.defaults(); d.s['Flagged responses'] = 'Yes'; d.overall = [[3, 5]]; d.pms.push({ id: nid(), f: 'age', type: 'range', a: '25', b: '' }); return d; },
+        tabs: function (d, ui) { var ch = this.chips(d), n = function (t) { return ch.filter(function (c) { return c.tab === t; }).length; }; return [['basic', 'Basic data', n('basic')], ['pms', 'PMS', n('pms')], ['resp', 'Responses', n('resp')]]; },
+        body: function (d, ui) {
+          var h = '';
+          if (ui.tab === 'basic') {
+            h += '<h3 class="kit-filter-section-title">Overall</h3>' + d.overall.map(function (r, i) {
+              return '<div class="kit-filter-range"><span class="kit-filter-range-scale">' + r[0] + ' - ' + r[1] + '</span>' + sel({ f: 'overall.' + i + '.0', label: 'From', options: range(1, 5), value: String(r[0]) }) + sel({ f: 'overall.' + i + '.1', label: 'To', options: range(1, 5), value: String(r[1]) }) +
+                (i === 0 ? (d.overall.length > 1 ? '<span data-rp-tooltip="Delete the second range to add another"><button type="button" class="rp-default-button rp-default-button-size-small" disabled><span class="rp-icon rp-icon-add"></span>Add range</button></span>' : '<button type="button" class="rp-default-button rp-default-button-size-small" data-act="addRange"><span class="rp-icon rp-icon-add"></span>Add range</button>')
+                  : '<button type="button" class="rp-default-button rp-default-button-size-small" data-act="delRange" data-i="' + i + '"><span class="rp-icon rp-icon-delete"></span>Delete range</button>') + '</div>';
+            }).join('');
+            h += '<h3 class="kit-filter-section-title">Recommend</h3><div class="kit-filter-range"><span class="kit-filter-range-scale">' + d.rec[0] + ' - ' + d.rec[1] + '</span>' + sel({ f: 'rec.0', label: 'From', options: range(0, 10), value: String(d.rec[0]) }) + sel({ f: 'rec.1', label: 'To', options: range(0, 10), value: String(d.rec[1]) }) + check('recSkip', 'Include skipped', d.recSkip) + '</div>';
+            h += '<div class="f-fields">' + SG_SEL.map(function (x) { return x[0] === 'Language' ? sel({ f: 's.Language', label: 'Language', options: x[1], value: d.s.Language, multiple: true, allText: 'All' }) : sel({ f: 's.' + x[0], label: x[0], options: x[1], value: d.s[x[0]] }); }).join('') + '</div>';
+          } else if (ui.tab === 'pms') {
+            h += '<p class="kit-filter-intro">Select the PMS fields you want to filter by</p>';
+            h += d.pms.map(function (p) {
+              return '<div class="f-block"><div class="f-block-head"><span class="rp-text-body2">' + esc(p.f) + '</span>' + ib('pmsDel', 'delete', 'Delete ' + p.f, ' data-id="' + p.id + '"') + '</div>' +
+                (p.type === 'range' ? '<div class="f-pair">' + tf('pms.#' + p.id + '.a', 'From', p.a, { type: 'number' }) + tf('pms.#' + p.id + '.b', 'To', p.b, { type: 'number' }) + '</div>' : tf('pms.#' + p.id + '.a', p.f, p.a, { placeholder: p.f === 'address' ? 'Passeig de la Marina' : '' })) + '</div>';
+            }).join('');
+            if (!d.pms.length || ui.pmsPick) h += sel({ f: 'pmsPick', label: 'PMS fields', options: SG_PMS.map(function (x) { return x[0]; }), value: d.pms.map(function (p) { return p.f; }), multiple: true, search: 'Search PMS fields', placeholder: 'Select PMS fields' });
+            else h += '<div><button type="button" class="rp-default-button rp-default-button-size-small" data-act="pmsAdd"><span class="rp-icon rp-icon-add"></span>Add PMS filters</button></div>';
+          } else {
+            h += '<p class="kit-filter-intro">Select the survey questions you want to filter by</p>';
+            h += d.resp.map(function (r) {
+              var q = SG_Q.filter(function (x) { return x[0] === r.q; })[0];
+              return '<div class="rp-accordion rp-accordion-expanded"><button type="button" class="rp-accordion-summary" aria-expanded="true" aria-controls="acc-' + r.id + '"><span class="rp-accordion-title"><strong>' + esc(r.q) + '</strong></span></button><div class="rp-accordion-details f-fields" id="acc-' + r.id + '">' +
+                '<div class="kit-filter-range"><span class="kit-filter-range-scale">' + r.a + ' - ' + r.b + '</span>' + sel({ f: 'resp.#' + r.id + '.a', label: 'From', options: range(1, 5), value: String(r.a) }) + sel({ f: 'resp.#' + r.id + '.b', label: 'To', options: range(1, 5), value: String(r.b) }) + check('resp.#' + r.id + '.skip', 'Include skipped', r.skip) + '</div>' +
+                (q[1] ? '<p class="kit-filter-intro">If the rating is ' + r.b + ' or less in ' + esc(r.q) + '</p>' + sel({ f: 'resp.#' + r.id + '.follow', label: q[1], options: ['All', 'With comment', 'Without comment'], value: r.follow }) : '') +
+                '<div><button type="button" class="rp-ghost-button rp-ghost-button-danger" data-act="respDel" data-id="' + r.id + '"><span class="rp-icon rp-icon-delete"></span>Delete question filter</button></div></div></div>';
+            }).join('');
+            if (!d.resp.length || ui.respPick) h += sel({ f: 'respPick', label: 'Survey questions', options: SG_Q.map(function (x) { return x[0]; }), value: d.resp.map(function (r) { return r.q; }), multiple: true, search: 'Search questions', placeholder: 'Select questions' });
+            else h += '<div><button type="button" class="rp-default-button rp-default-button-size-small" data-act="respAdd"><span class="rp-icon rp-icon-add"></span>Add survey response filters</button></div>';
+          }
+          return h;
+        },
+        counts: function (d) { var n = this.chips(d).length; return [['Responses', Math.round(1248 * Math.pow(0.82, n)), 1248]]; },
+        content: function (c) {
+          var f = Math.pow(0.82, this.chips(c.applied).length);
+          return '<section class="rp-tile"><div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-tile-title-label">Summary</h2></div></div><div class="rp-tile-content f-kpis">' +
+            kpi('Total to respond', fmt(412 * f), 'responses with a comment') + kpi('Management response', (68 + 14 * (1 - f)).toFixed(1) + '%', 'of the responses to respond') + kpi('Average time', (31 - 9 * (1 - f)).toFixed(0) + ' h', 'to the first response') + '</div></section>';
+        }
+      };
+      function kpi(label, value, sub) { return '<div class="kit-kpi"><span class="kit-kpi-label">' + esc(label) + '</span><span class="kit-kpi-value">' + esc(value) + '</span><span class="kit-kpi-label">' + esc(sub) + '</span></div>'; }
+
+      /* — Simple Semantics and Advanced Semantics: Semantic › Mentions — */
+      var SM_SEL = [['src', 'Review sources', ['Booking.com', 'Google', 'Tripadvisor', 'Expedia', 'Holidaycheck'], 'All review sources'], ['surveys', 'Surveys', ['Post-Stay', 'In-Stay', 'Pre-Stay'], 'All surveys'],
+        ['lang', 'Languages', ['English', 'German', 'Spanish', 'Chinese'], 'All languages'], ['countries', 'Countries/Areas', ['Spain', 'Germany', 'United Kingdom', 'China', 'No country'], 'All countries/areas (no country included)'],
+        ['trip', 'Trip type', ['Business', 'Couple', 'Family', 'Friends', 'Solo', 'No trip type'], 'All trip types (no trip type included)']];
+      var SRC = { 'Booking.com': 'booking-color', Google: 'google-color', Tripadvisor: 'trip-advisor-color', Expedia: 'expedia-color', Holidaycheck: 'holiday-check-color' };
+      var MENTIONS = [
+        { src: 'Holidaycheck', pre: 'The wardrobe is large, but just like the ', hl: 'bathroom', post: ' it needs a renovation.', s: 'negative', est: 'Azure Bay Hotel', date: '13 Nov 2026', lang: 'German', tags: ['bathroom', 'Bathroom', 'renovations'] },
+        { src: 'Booking.com', pre: 'Room: ', hl: 'the windows of the bathroom', post: ' face the corridor, so anyone can look in.', s: 'negative', est: 'Seaside Palace', date: '9 Nov 2026', lang: 'English', tags: ['bathroom', 'Bathroom', 'window'] },
+        { src: 'Tripadvisor', pre: 'There are some flaws, like ', hl: 'the bathroom door that does not close', post: ', and the key card that stops working.', s: 'negative', est: 'Azure Bay Hotel', date: '4 Nov 2026', lang: 'English', tags: ['bathroom', 'Bathroom', 'door', 'keycard'] },
+        { src: 'Holidaycheck', pre: 'His room, a proper human room although a little too small, was clean, but ', hl: 'nobody dusted', post: ' during the stay.', s: 'negative', est: 'Seaside Palace', date: '29 Oct 2026', lang: 'German', tags: ['cleanliness', 'Cleanliness', 'dust'], flagged: true },
+        { src: 'Booking.com', pre: 'Drops of rain could be heard hitting the pane, and ', hl: 'the neighbours in the shower', post: ' sounded as if they were in our room.', s: 'negative', est: 'Azure Bay Hotel', date: '26 Oct 2026', lang: 'Chinese', tags: ['noise', 'Room', 'soundproofing', 'shower'] },
+        { src: 'Holidaycheck', pre: '', hl: 'The bed, the towels', post: ' and the rest were spotless.', s: 'positive', est: 'Seaside Palace', date: '26 Oct 2026', lang: 'German', tags: ['bed', 'Bed', 'towel', 'cleanliness', 'Cleanliness'] },
+        { src: 'Google', pre: 'They had the tram, filled with warm sunshine, all to themselves, and ', hl: 'the breakfast buffet', post: ' was generous.', s: 'positive', est: 'Grand Marina Resort & Spa', date: '25 Oct 2026', lang: 'English', tags: ['breakfast', 'Breakfast', 'buffet'] },
+        { src: 'Booking.com', pre: 'Only one suggestion: ', hl: 'better soap in the bathroom', post: '.', s: 'negative', est: 'Seaside Palace', date: '25 Oct 2026', lang: 'Spanish', tags: ['soap', 'Bathroom', 'bathroom'] },
+        { src: 'Expedia', pre: '“Where is our breakfast?”, the middle gentleman asked. ', hl: 'Hot water in the shower', post: ' only came after 20:00.', s: 'negative', est: 'Harbor View Suites', date: '25 Oct 2026', lang: 'English', tags: ['shower', 'Bathroom', 'water', 'breakfast', 'Breakfast'] },
+        { src: 'Tripadvisor', pre: 'The ', hl: 'pool bar staff', post: ' were friendly and quick.', s: 'positive', est: 'Cliff Edge Resort', date: '24 Oct 2026', lang: 'English', tags: ['staff', 'Staff', 'pool bar', 'Bar and Drinks'] }
+      ];
+      function semDefaults() { var d = { keyword: '', sentiment: 'All', flagged: 'All' }; SM_SEL.forEach(function (x) { d[x[0]] = x[2].slice(); }); return d; }
+      function semChips(d) {
+        var out = []; if (d.keyword) out.push({ k: 'keyword', label: 'Keyword: ' + d.keyword }); if (d.sentiment !== 'All') out.push({ k: 'sentiment', label: d.sentiment });
+        SM_SEL.forEach(function (x) { if (d[x[0]].length !== x[2].length) out.push({ k: x[0], label: x[1] }); }); if (d.flagged !== 'All') out.push({ k: 'flagged', label: d.flagged }); return out;
+      }
+      function semMatch(m, d, search) {
+        if (d.sentiment !== 'All' && m.s !== d.sentiment.toLowerCase()) return false;
+        if (d.keyword && (m.pre + m.hl + m.post).toLowerCase().indexOf(d.keyword.toLowerCase()) < 0) return false;
+        if (d.flagged === 'Flagged' && !m.flagged) return false; if (d.flagged === 'Not flagged' && m.flagged) return false;
+        if (d.src.indexOf(m.src) < 0 || d.lang.indexOf(m.lang) < 0) return false;
+        if (search && search.length && !evalQuery(search, m.tags)) return false;
+        return true;
+      }
+      var SEM = {
+        rail: 'semantic', base: 'All mentions', dialogTitle: 'Basic Filters', title: 'Mentions', semantic: true,
+        defaults: semDefaults, chips: semChips,
+        unchip: function (d, k) { var def = semDefaults(); d[k] = def[k]; },
+        tabs: function () { return null; },
+        body: function (d) {
+          return '<h3 class="kit-filter-section-title">Keyword search</h3>' + '<div class="rp-search rp-search-size-small rp-search-full-width"><div class="rp-field-box"><span class="rp-icon rp-icon-search"></span><input class="rp-field-input" type="search" data-f="keyword" value="' + esc(d.keyword) + '" placeholder="Search by keyword" aria-label="Keyword" /></div></div><p class="f-sec-sub" style="margin-top: -8px">Looks for the term in the original language</p>' +
+            '<h3 class="kit-filter-section-title">Data</h3><div class="rp-form-group rp-form-group-row" role="radiogroup" aria-label="Sentiment"><span class="rp-text-body2 rp-text-secondary">Sentiment</span>' + ['All', 'Positive', 'Negative'].map(function (s) { return '<label class="rp-form-control-label"><input type="radio" class="rp-radio" name="sentiment" value="' + s + '" data-f="sentiment"' + (d.sentiment === s ? ' checked' : '') + ' /> ' + s + '</label>'; }).join('') + '</div>' +
+            '<div class="f-fields">' + SM_SEL.map(function (x) { return sel({ f: x[0], label: x[1], options: x[2], value: d[x[0]], multiple: true, allText: x[3] }); }).join('') + sel({ f: 'flagged', label: 'Flagged mentions', options: ['All', 'Flagged', 'Not flagged'], value: d.flagged }) + '</div>';
+        },
+        counts: function (d, c) { return [['Mentions', MENTIONS.filter(function (m) { return semMatch(m, d, c.search); }).length, MENTIONS.length]]; },
+        content: function (c) {
+          var rows = MENTIONS.filter(function (m) { return semMatch(m, c.applied, c.search); });
+          return '<section class="rp-tile" aria-label="Mentions"><div class="rp-tile-table"><table class="rp-table rp-table-density-standard"><thead><tr><th scope="col">Mentions</th><th scope="col">Establishment</th><th scope="col">Date</th><th scope="col">Sentiment</th></tr></thead><tbody>' +
+            (rows.length ? rows.map(function (m) {
+              return '<tr><td><div class="f-mention-source"><span class="rp-icon rp-icon-' + SRC[m.src] + '" role="img" aria-label="' + m.src + '"></span><span>' + esc(m.pre) + '<span class="rp-table-mention rp-table-mention-' + m.s + '"><strong>' + esc(m.hl) + '</strong></span>' + esc(m.post) + '</span></div></td><td>' + esc(m.est) + '</td><td>' + m.date + '</td><td><span class="rp-icon rp-icon-' + (m.s === 'positive' ? 'emoji8' : 'emoji2') + '" style="color: var(--' + (m.s === 'positive' ? 'green-main' : 'red-main') + ')" role="img" aria-label="' + (m.s === 'positive' ? 'Positive' : 'Negative') + '"></span></td></tr>';
+            }).join('') : '<tr><td colspan="4"><div class="rp-placeholder rp-placeholder-show"><span class="rp-icon rp-icon-size-80 rp-icon-not-found"></span><div class="rp-placeholder-content"><span class="rp-placeholder-title">No mentions found</span><span>Try another search, or clear the filters</span></div></div></td></tr>') +
+            '</tbody></table></div></section>';
+        }
+      };
+      CASES.ssem = Object.assign({}, SEM, { initial: function () { var d = semDefaults(); d.sentiment = 'Negative'; d.flagged = 'Not flagged'; return d; } });
+      CASES.asem = Object.assign({}, SEM, { initial: semDefaults, startSearch: [{ t: 'term', kind: 'category', key: 'Bathroom' }] });
+
+      /* — Advanced GSOR: Surveys › Results by Question — */
+      var AG_FIELDS = {
+        est: [['Brand', [['Brand', 'multi', ['Coastal Resorts', 'Coastal City']], ['Sub-brand', 'multi', ['Marina', 'Bay']]]],
+          ['Establishment info', [['Establishment name', 'multi', EST], ['PMS ID / Establishment code', 'text']]],
+          ['Location', [['City', 'multi', ['Barcelona', 'Valencia', 'Málaga', 'Palma']], ['Country', 'multi', ['Spain', 'Portugal']], ['Region', 'multi', ['Catalonia', 'Andalusia', 'Balearic Islands']], ['State', 'multi', ['Barcelona', 'Málaga', 'Balearic Islands']], ['Sub-region', 'multi', ['Costa Brava', 'Costa del Sol']], ['Time zone', 'multi', ['CET', 'WET']]]],
+          ['Property size', [['Number of beds', 'range'], ['Number of rooms', 'range']]],
+          ['Property details', [['Check-in time', 'time'], ['Check-out time', 'time'], ['Stars', 'multi', ['3', '4', '5']], ['Type', 'multi', ['Resort', 'City hotel', 'Apartments']]]]],
+        resp: [['Common filters', [['Flagged responses', 'multi', ['Flagged responses', 'Not flagged responses']], ['Collection program', 'multi', ['Included', 'Not included']], ['Deleted answers', 'multi', ['Deleted', 'Not deleted']], ['Keyword search', 'text'], ['Language (response)', 'multi', ['English', 'German', 'Spanish']], ['Manage cases', 'multi', ['With case', 'Without case']], ['Management responses', 'multi', ['With response', 'Without response']], ['Published responses', 'multi', ['Published', 'Not published']], ['Responded on', 'multi', ['Desktop', 'Mobile', 'Tablet']]]],
+          ['PMS filters', [['address', 'text'], ['adultGuestCount', 'range'], ['age', 'range'], ['agent', 'text'], ['balanceDue', 'range'], ['channel', 'multi', ['Direct', 'Booking.com', 'Expedia']], ['checkinTime', 'time'], ['roomType', 'multi', ['Double', 'Suite', 'Single']]]]]
+      };
+      function agField(sec, name) { var hit = null; AG_FIELDS[sec].forEach(function (g) { g[1].forEach(function (f) { if (f[0] === name) hit = { g: g[0], type: f[1], options: f[2] || [] }; }); }); return hit; }
+      function agRow(sec, name) { var f = agField(sec, name); return { id: nid(), f: name, g: f.g, type: f.type, v: f.type === 'multi' ? [] : '', v2: '', or: [] }; }
+      function agAllRows(d) { var out = []; ['est', 'resp'].forEach(function (s) { d[s].forEach(function (r) { out.push([s, r]); r.or.forEach(function (o) { out.push([s, o, r]); }); }); }); return out; }
+      CASES.agsor = {
+        title: 'Surveys Results by Question', rail: 'surveys', base: 'All responses', dialogTitle: 'Filters', wide: false,
+        defaults: function () { return { est: [], resp: [], allQ: true, onlyComments: false, depts: [], questions: [] }; },
+        initial: function () {
+          var d = this.defaults(), a = agRow('est', 'Establishment name'); a.v = ['Grand Marina Resort & Spa', 'Azure Bay Hotel'];
+          var b = agRow('est', 'State'); b.v = ['Barcelona']; var o = agRow('est', 'Check-in time'); o.v = '14:00'; o.v2 = '16:00'; b.or.push(o);
+          var r = agRow('resp', 'Flagged responses'); r.v = ['Not flagged responses']; d.est = [a, b]; d.resp = [r]; return d;
+        },
+        chips: function (d) {
+          var out = agAllRows(d).map(function (x) { return { k: 'row.' + x[1].id, label: x[1].f, icon: x[0] === 'est' ? 'hotel' : '', tab: 'filters' }; });
+          if (d.onlyComments) out.push({ k: 'onlyComments', label: 'Comments only', tab: 'show' });
+          if (d.depts.length) out.push({ k: 'depts', label: 'Departments', tab: 'show' });
+          if (d.questions.length) out.push({ k: 'questions', label: 'Survey questions', tab: 'show' });
+          return out;
+        },
+        unchip: function (d, k) {
+          var p = k.split('.');
+          if (p[0] === 'row') ['est', 'resp'].forEach(function (s) { d[s] = d[s].filter(function (r) { r.or = r.or.filter(function (o) { return o.id !== p[1]; }); return r.id !== p[1]; }); });
+          else if (k === 'onlyComments') d.onlyComments = false; else d[k] = [];
+        },
+        tabs: function (d, ui) { var ch = this.chips(d); return [['filters', 'Filters', ch.filter(function (c) { return c.tab === 'filters'; }).length], ['show', 'Show/Hide questions', ch.filter(function (c) { return c.tab === 'show'; }).length]]; },
+        top: function (ui) { return '<div class="rp-search rp-search-size-small rp-search-full-width"><div class="rp-field-box" data-rp-menu="pickerMenu" data-picker="all"><span class="rp-icon rp-icon-search"></span><input class="rp-field-input" type="search" id="agSearch" placeholder="Search filters" aria-label="Search filters" value="' + esc(ui.q || '') + '" autocomplete="off" /></div></div>'; },
+        body: function (d, ui) {
+          if (ui.tab === 'show') {
+            return '<label class="rp-form-control-label"><button type="button" class="rp-switch' + (d.allQ ? ' rp-switch-checked' : '') + '" role="switch" aria-checked="' + d.allQ + '" data-f="allQ"></button> <strong>All survey questions</strong></label>' +
+              '<label class="rp-form-control-label"><button type="button" class="rp-switch' + (d.onlyComments ? ' rp-switch-checked' : '') + '" role="switch" aria-checked="' + d.onlyComments + '" data-f="onlyComments"></button> <strong>Only questions with comments</strong></label>' +
+              '<h3 class="f-sec-title">Departments</h3><p class="f-sec-sub">Show the results of these departments</p>' + sel({ f: 'depts', label: 'Departments', options: ['Cleanliness', 'Room', 'Service', 'F&B', 'Value', 'Location'], value: d.depts, multiple: true, cls: 'f-select-240', full: false }) +
+              '<h3 class="f-sec-title">Survey questions</h3><p class="f-sec-sub">Show the results of these questions</p>' + sel({ f: 'questions', label: 'Survey questions', options: ['Cleanliness', 'Bathroom', 'Breakfast', 'Check-out', 'Staff'], value: d.questions, multiple: true, cls: 'f-select-240', full: false });
+          }
+          function rowHTML(sec, r, parent) {
+            var ctl, p = 'rows.' + r.id;
+            if (r.type === 'multi') ctl = sel({ f: p + '.v', label: r.f, options: agField(sec, r.f).options, value: r.v, multiple: true });
+            else if (r.type === 'text') ctl = tf(p + '.v', r.f, r.v);
+            else ctl = '<div class="kit-filter-row-pair">' + tf(p + '.v', 'From', r.v, { type: r.type === 'time' ? 'time' : 'number' }) + tf(p + '.v2', 'To', r.v2, { type: r.type === 'time' ? 'time' : 'number' }) + '</div>';
+            return '<div class="kit-filter-row' + (parent ? ' kit-filter-row-or' : '') + '" data-name="' + esc(r.f.toLowerCase()) + '"><div class="kit-filter-row-label">' + (parent ? '<span class="kit-filter-or-pill">OR</span>' : '') + esc(r.f) + ' <span class="rp-chip rp-chip-size-small rp-chip-info">' + esc(r.g) + '</span></div>' +
+              ib('rowDel', 'delete', 'Delete ' + r.f, ' data-id="' + r.id + '"', 'rp-icon-button-size-small kit-filter-row-delete') +
+              '<div class="kit-filter-row-controls">' + ctl + '<button type="button" class="rp-default-button rp-default-button-size-small" data-rp-menu="pickerMenu" data-picker="or:' + sec + ':' + (parent ? parent.id : r.id) + '" aria-label="Add an OR condition to ' + esc(parent ? parent.f : r.f) + '"><span class="rp-icon rp-icon-add"></span>OR</button>' + '</div></div>';
+          }
+          function section(sec, title, btn) {
+            var rows = d[sec].map(function (r) { return rowHTML(sec, r) + r.or.map(function (o) { return rowHTML(sec, o, r); }).join(''); });
+            return '<h3 class="kit-filter-section-title">' + title + '</h3><div class="f-rows">' + rows.join('<div class="kit-filter-and">AND</div>') + '</div><div><button type="button" class="rp-default-button rp-default-button-primary rp-default-button-size-small" data-rp-menu="pickerMenu" data-picker="' + sec + '"><span class="rp-icon rp-icon-add"></span>' + btn + '</button></div>';
+          }
+          return section('est', 'Filter establishments', 'Add establishment filters') + '<hr class="rp-divider" />' + section('resp', 'Filter responses', 'Add response filters');
+        },
+        counts: function (d) { var e = d.est.length, n = this.chips(d).length; return [['Establishments', Math.max(1, Math.round(34 * Math.pow(0.55, e))), 34], ['Responses', Math.round(776 * Math.pow(0.8, n)), 776]]; },
+        content: function (c) {
+          var f = Math.pow(0.8, this.chips(c.applied).length);
+          return '<section class="rp-tile"><div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-tile-title-label">Summary</h2></div></div><div class="rp-tile-content f-kpis">' + kpi('Overall score', (85.4 + 4 * (1 - f)).toFixed(1) + '%', 'vs. 84.9% in the previous period') + kpi('Net Promoter Score®', fmt(52 + 9 * (1 - f)), 'vs. 49 in the previous period') + kpi('Responses', fmt(776 * f), 'of 776 in the period') + '</div></section>';
+        }
+      };
+
+      /* — Advanced GCOMMS: Guests › Stay List — */
+      var GC_FIELDS = [['Address', 'text'], ['Age', 'number'], ['Agent', 'text'], ['Balance due', 'number'], ['City', 'text'], ['Food revenue', 'number'], ['Nights', 'number'], ['Room number', 'text'], ['Room type', 'text']];
+      var GC_OPS = { number: ['Greater or equal', 'Greater than', 'Less or equal', 'Less than', 'Equal', 'Is blank', 'Is not blank'], text: ['Contains', 'Does not contain', 'Equal', 'Is blank', 'Is not blank'] };
+      var GC_SEL = [['last', 'Last event', ['Sent', 'Delivered', 'Opened', 'Clicked', 'Bounced', 'Failed']], ['rule', 'Communication rule', ['Pre-arrival welcome', 'Post-stay survey', 'Tripadvisor overall score', 'Spa upselling']],
+        ['reminders', 'Reminders', ['With reminders', 'Without reminders']], ['services', 'Services', ['Email', 'SMS', 'WhatsApp']], ['integrations', 'Integrations', ['Survey', 'Upselling', 'Online check-in']]];
+      function gcType(f) { return GC_FIELDS.filter(function (x) { return x[0] === f; })[0][1]; }
+      function gcCond(f) { var t = gcType(f); return { id: nid(), f: f, op: GC_OPS[t][0], v: '', or: [] }; }
+      var STAYS = [['Checked out', 'confirmation', 'Mrs Samsa', 'RES-20431', 'Grand Marina Resort & Spa', '15 Nov 2026', '16 Nov 2026', 'email-open'], ['Checked out', 'confirmation', 'Grete Samsa', 'RES-20432', 'Azure Bay Hotel', '14 Nov 2026', '18 Nov 2026', 'refresh'],
+        ['Reserved', 'info', 'The middle lodger', 'RES-20447', 'Seaside Palace', '28 Nov 2026', '2 Dec 2026', 'refresh'], ['Checked out', 'confirmation', 'The chief clerk', 'RES-20398', 'Harbor View Suites', '9 Nov 2026', '11 Nov 2026', 'email-not-delivered'],
+        ['Checked out', 'confirmation', 'Mr Samsa', 'RES-20402', 'Cliff Edge Resort', '8 Nov 2026', '9 Nov 2026', 'email-open'], ['Reserved', 'info', 'Anna', 'RES-20455', 'Grand Marina Resort & Spa', '1 Dec 2026', '4 Dec 2026', 'refresh'],
+        ['Checked out', 'confirmation', 'The charwoman', 'RES-20377', 'Azure Bay Hotel', '2 Nov 2026', '5 Nov 2026', 'email-open'], ['Checked out', 'confirmation', 'The doctor', 'RES-20369', 'Seaside Palace', '30 Oct 2026', '1 Nov 2026', 'refresh']];
+      CASES.agcomms = {
+        title: 'Stay List', rail: 'guests', base: 'View', multiView: true, dialogTitle: 'Filters',
+        defaults: function () { var d = { pms: [], event: [] }; GC_SEL.forEach(function (x) { d[x[0]] = []; }); return d; },
+        initial: function () { var d = this.defaults(); d.services = ['Email']; var a = gcCond('Age'); a.op = 'Less than'; a.v = '50'; var b = gcCond('Age'); b.op = 'Greater than'; b.v = '60'; var o = gcCond('Age'); o.op = 'Is not blank'; b.or.push(o); d.pms = [a, b]; return d; },
+        chips: function (d) {
+          var out = []; GC_SEL.forEach(function (x) { if (d[x[0]].length) out.push({ k: x[0], label: x[1], tab: 'processed' }); });
+          d.pms.forEach(function (p) { out.push({ k: 'pms.' + p.id, label: p.f, tab: 'pms' }); }); if (d.event.length) out.push({ k: 'event', label: 'Event', tab: 'event' }); return out;
+        },
+        unchip: function (d, k) { var p = k.split('.'); if (p[0] === 'pms') d.pms = d.pms.filter(function (x) { return x.id !== p[1]; }); else { d[k] = []; if (k === 'rule') d.reminders = []; } },
+        tabs: function (d) { var ch = this.chips(d), n = function (t) { return ch.filter(function (c) { return c.tab === t; }).length; }; return [['processed', 'Processed stays', n('processed')], ['pms', 'PMS', n('pms')], ['event', 'Event', n('event')]]; },
+        top: function (ui) { return '<div class="f-top"><div class="rp-search rp-search-size-small"><div class="rp-field-box"><span class="rp-icon rp-icon-search"></span><input class="rp-field-input" type="search" id="gcSearch" placeholder="Search filters" aria-label="Search filters" value="' + esc(ui.q || '') + '" /><button type="button" class="rp-icon-button rp-icon-button-size-small rp-search-clear" aria-label="Clear search"' + (ui.q ? '' : ' hidden') + '><span class="rp-icon rp-icon-close"></span></button></div></div><button type="button" class="rp-default-button rp-default-button-size-small" data-act="reset"><span class="rp-icon rp-icon-reset"></span>Reset all filters</button></div>'; },
+        body: function (d, ui) {
+          if (ui.tab === 'processed') return '<p class="kit-filter-intro">Looks for stays that communication rules already processed. These filters apply on top of the filters of the stay list.</p><div class="f-fields">' + GC_SEL.map(function (x) {
+            var off = x[0] === 'reminders' && !d.rule.length, s = sel({ f: x[0], label: x[1], options: x[2], value: d[x[0]], multiple: true, disabled: off, attrs: ' data-name="' + x[1].toLowerCase() + '"' });
+            return off ? '<div data-rp-tooltip="Select a communication rule first" data-name="reminders">' + s + '</div>' : s;
+          }).join('') + '</div>';
+          if (ui.tab === 'event') return '<p class="kit-filter-intro">Looks for stays with any of these events, whatever the communication rule, reminders, services and integrations you filter by. With a Last event filter, a stay needs both.</p><div class="f-fields">' + sel({ f: 'event', label: 'Event', options: GC_SEL[0][2], value: d.event, multiple: true }) + '</div>';
+          function cond(c, path, inOr, parent) {
+            var t = gcType(c.f), blank = /blank/.test(c.op);
+            return '<div class="kit-filter-card-head"><span class="rp-text-body1">' + esc(c.f) + '</span>' + ib('condDel', 'delete', 'Delete ' + c.f, ' data-id="' + c.id + '"' + (parent ? ' data-parent="' + parent.id + '"' : '')) + '</div>' +
+              '<div class="kit-filter-card-body">' + sel({ f: path + '.op', label: 'Operator', options: GC_OPS[t], value: c.op }) + tf(path + '.v', c.f, blank ? '' : c.v, { type: t === 'number' ? 'number' : 'text', disabled: blank, placeholder: c.f }) +
+              (inOr ? '' : '<button type="button" class="rp-ghost-button" data-rp-menu="fieldMenu" data-field-mode="or:' + c.id + '" aria-label="Add an OR condition to ' + esc(c.f) + '"><span class="rp-icon rp-icon-add"></span>OR</button>') + '</div>';
+          }
+          var h = '<p class="kit-filter-intro">Select the PMS fields you want to filter by</p>';
+          h += d.pms.map(function (c) {
+            var open = !ui.folded || !ui.folded[c.id];
+            return '<div class="kit-filter-card" data-name="' + esc(c.f.toLowerCase()) + '">' + cond(c, 'pms.#' + c.id) + (c.or.length ? '<div class="kit-filter-card-or"><button type="button" class="kit-filter-card-or-head" data-act="orFold" data-id="' + c.id + '" aria-expanded="' + open + '"><span class="rp-icon rp-icon-down"></span>OR (' + (c.or.length === 1 ? '1 condition' : c.or.length + ' conditions') + ')</button>' +
+              (open ? c.or.map(function (o) { return cond(o, 'pms.#' + c.id + '.or.#' + o.id, true, c); }).join('') : '') + '</div>' : '') + '</div>';
+          }).join('<div class="kit-filter-and-label">AND</div>');
+          return h + '<div><button type="button" class="rp-default-button rp-default-button-primary rp-default-button-size-small" data-rp-menu="fieldMenu" data-field-mode="and"><span class="rp-icon rp-icon-add"></span>' + (d.pms.length ? 'Add AND PMS filter' : 'Add PMS filter') + '</button></div>';
+        },
+        counts: function (d) { return [['Guest stays', Math.round(27 * Math.pow(0.7, this.chips(d).length)), 27]]; },
+        content: function (c) {
+          var n = Math.max(0, Math.round(27 * Math.pow(0.7, this.chips(c.applied).length) * Math.pow(0.6, Math.max(0, c.viewSel.length - 1)))), rows = STAYS.slice(0, Math.min(8, n));
+          var counts = [['Reserved', 'info', Math.round(n * 0.2)], ['Cancelled', 'error', 0], ['No show', 'error', 0], ['Due in', 'info', 0], ['Checked in', 'warning', 0], ['Due out', 'warning', 0], ['Checked out', 'confirmation', n - Math.round(n * 0.2)]];
+          return (c.viewSel.length > 1 ? '<div class="rp-alert rp-alert-info" role="status"><span class="rp-icon rp-icon-info"></span><div class="rp-alert-content">You selected more than one view. The list shows the stays that are in every view you selected, not in any of them.</div></div>' : '') +
+            '<section class="rp-tile"><div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-tile-title-label">Summary</h2></div></div><div class="rp-tile-content f-status"><div class="kit-label-value"><span class="kit-label-value-label">Total reservations</span><strong class="rp-text-h6">' + n + '</strong></div>' +
+            counts.map(function (x) { return '<div class="kit-label-value"><span class="kit-label-value-label">' + x[0] + '</span><span class="rp-chip rp-chip-size-small rp-chip-' + x[1] + '">' + x[2] + '</span></div>'; }).join('') + '</div></section>' +
+            '<section class="rp-tile" aria-label="Stay list"><div class="rp-tile-table"><table class="rp-table rp-table-density-standard f-stays"><thead><tr><th scope="col">Status</th><th scope="col">Guest</th><th scope="col">Establishment</th><th scope="col">Check-in</th><th scope="col">Check-out</th><th scope="col">Last event</th></tr></thead><tbody>' +
+            (rows.length ? rows.map(function (s) { return '<tr><td><span class="rp-chip rp-chip-size-small rp-chip-' + s[1] + '">' + s[0] + '</span></td><td>' + esc(s[2]) + '<br /><span class="rp-text-caption rp-text-secondary">' + s[3] + '</span></td><td>' + esc(s[4]) + '</td><td>' + s[5] + '</td><td>' + s[6] + '</td><td><span class="rp-icon rp-icon-' + s[7] + '" role="img" aria-label="' + (s[7] === 'refresh' ? 'Scheduled' : s[7] === 'email-open' ? 'Opened' : 'Not delivered') + '"></span></td></tr>'; }).join('')
+              : '<tr><td colspan="6"><div class="rp-placeholder rp-placeholder-show"><span class="rp-icon rp-icon-size-80 rp-icon-not-found"></span><div class="rp-placeholder-content"><span class="rp-placeholder-title">No stays found</span><span>Try fewer views, or clear the filters</span></div></div></td></tr>') +
+            '</tbody></table></div></section>';
+        }
+      };
+
+      /* ═══ case state ═══ */
+      ORDER.forEach(function (id) {
+        var c = CASES[id]; c.id = id; c.el = $('case-' + id); c.applied = c.initial(); c.views = []; c.view = null; c.viewSel = []; c.search = c.startSearch ? copy(c.startSearch) : []; c.recent = c.startSearch ? [copy(c.startSearch)] : []; c.bannerOpen = true;
+        c.views.push({ name: id === 'agcomms' ? 'Returning guests' : id === 'agsor' ? 'Barcelona establishments' : 'Negative feedback', filters: copy(c.applied), pinned: false });
+        if (id === 'agcomms') { c.views.push({ name: 'Stays of 5 nights or more', filters: copy(c.applied) }, { name: 'Spa guests', filters: copy(c.applied) }); }
+      });
+      var cur = CASES.sgsor;
+
+      /* ═══ page: header, toolbar, banner, content ═══ */
+      function viewSelect(c) {
+        if (c.multiView) return sel({ f: 'views', aria: 'View', label: 'View', options: c.views.map(function (v) { return v.name; }), value: c.viewSel, multiple: true, search: 'Search views', placeholder: 'Select', full: false, cls: 'f-select-240', attrs: ' data-views="' + c.id + '"' });
+        var name = c.view || c.base;
+        return '<div class="rp-select rp-select-size-small f-select-240 f-views" data-views="' + c.id + '" data-rp-placeholder="' + esc(c.base) + '"><span class="rp-field-label">View</span><button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="true" aria-expanded="false" aria-label="View"><span class="rp-select-value">' + esc(name) + '</span></button>' +
+          '<div class="rp-menu" role="group" aria-label="Views"><div class="f-view-row"><button type="button" class="rp-menu-item' + (!c.view ? ' rp-menu-item-selected' : '') + '" data-rp-value="' + esc(c.base) + '">' + esc(c.base) + '</button></div>' +
+          c.views.map(function (v) { return '<div class="f-view-row"><button type="button" class="rp-menu-item' + (c.view === v.name ? ' rp-menu-item-selected' : '') + '" data-rp-value="' + esc(v.name) + '">' + esc(v.name) + '</button>' + ib('viewEdit', 'edit', 'Edit ' + v.name, ' data-name="' + esc(v.name) + '"', 'rp-icon-button-size-small') + ib('viewPin', 'pin', v.pinned ? 'Default view' : 'Make default', ' data-name="' + esc(v.name) + '" aria-pressed="' + !!v.pinned + '"', 'rp-icon-button-size-small' + (v.pinned ? ' rp-icon-button-primary' : '')) + '</div>'; }).join('') + '</div></div>';
+      }
+      function renderPage(c) {
+        var n = c.chips(c.applied).length, terms = c.search.filter(function (t) { return t.t === 'term'; }).length, h = '';
+        h += '<div class="rp-page-header"><h1 class="rp-page-header-title">' + c.title + '</h1><div class="rp-page-header-actions">' + (c.id !== 'agsor' ? '<button type="button" class="rp-ghost-button rp-ghost-button-inherit" data-rp-snackbar="Report scheduled"><span class="rp-icon rp-icon-report-schedule"></span><span>Schedule report</span></button>' : '') +
+          '<button type="button" class="rp-ghost-button" data-act="download"><span class="rp-icon rp-icon-download"></span><span>Download report</span></button>' + (c.id === 'agcomms' ? '<button type="button" class="rp-icon-button" data-rp-menu="moreMenu" aria-haspopup="menu" aria-expanded="false" aria-label="More actions"><span class="rp-icon rp-icon-actions"></span></button>' : '') + '</div></div><hr class="rp-divider rp-page-header-divider" />';
+        h += '<div class="kit-toolbar"><div class="kit-toolbar-group">';
+        if (c.id === 'sgsor' || c.id === 'agsor') h += sel({ label: 'Surveys', options: ['Post-Stay', 'In-Stay', 'Pre-Stay'], value: 'Post-Stay', full: false, cls: 'f-select-200' });
+        if (c.semantic) h += '<div class="rp-toggle-button-group rp-toggle-button-group-size-small" role="group" aria-label="Analysis"><button type="button" class="rp-toggle-button rp-toggle-button-selected" aria-pressed="true">Concepts</button><button type="button" class="rp-toggle-button" aria-pressed="false" data-act="stub" data-msg="Topics are not part of this pattern">Topics</button></div>';
+        if (c.id === 'agcomms') h += sel({ label: 'Stay lists', options: ['Long stays · ' + GROUP, 'All stays'], value: 'Long stays · ' + GROUP, full: false, cls: 'f-select-240' }) + sel({ label: 'Communication rule', options: ['Everything', 'Pre-arrival welcome', 'Post-stay survey'], value: 'Everything', full: false, cls: 'f-select-200' }) + sel({ label: 'Dates vs.', options: ['Check-in', 'Check-out', 'Booking'], value: 'Check-in', full: false, cls: 'f-select-200' });
+        h += viewSelect(c);
+        if (c.semantic) h += '<button type="button" class="rp-icon-button f-search-btn" data-act="openSearch" aria-label="Search mentions' + (terms ? ', ' + terms + ' applied' : '') + '" data-rp-tooltip="Search">' + (terms ? '<span class="rp-badge rp-badge-size-small"><span class="rp-icon rp-icon-search"></span><span class="rp-badge-content">' + terms + '</span></span>' : '<span class="rp-icon rp-icon-search"></span>') + '</button>';
+        h += '</div><div class="kit-toolbar-group"><button type="button" class="rp-icon-button" data-act="openFilters" aria-label="Filters' + (n ? ', ' + n + ' applied' : '') + '" data-rp-tooltip="Filters">' + (n ? '<span class="rp-badge rp-badge-size-small"><span class="rp-icon rp-icon-filter"></span><span class="rp-badge-content">' + n + '</span></span>' : '<span class="rp-icon rp-icon-filter"></span>') + '</button>' +
+          (c.id !== 'sgsor' && c.id !== 'agcomms' ? '<button type="button" class="rp-icon-button" data-act="stub" data-msg="Display settings are not part of this pattern" aria-label="Display settings" data-rp-tooltip="Display settings"><span class="rp-icon rp-icon-parameters"></span></button>' : '') + '</div></div>';
+        h += '<div class="kit-stack">' + banner(c) + c.content(c) + '</div>';
+        c.el.innerHTML = h;
+      }
+      function saved(c) { return c.multiView ? null : c.views.filter(function (v) { return v.name === c.view; })[0]; }
+      function banner(c) {
+        var ch = c.chips(c.applied), n = ch.length, v = saved(c); if (!n) return '';
+        var title = n === 1 ? '1 filter applied' : n + ' filters applied';
+        return '<section class="kit-filter-applied kit-filter-banner" aria-label="Applied filters"><button type="button" class="kit-filter-applied-head" data-act="bannerToggle" aria-expanded="' + c.bannerOpen + '"><span class="rp-icon rp-icon-down"></span><span class="rp-icon rp-icon-filter"></span>' + title + '</button>' +
+          '<div class="kit-filter-applied-chips"' + (c.bannerOpen ? '' : ' hidden') + '>' + ch.map(function (x) { return chip(x.label, x.k, 'banner', x.icon); }).join('') + '</div>' +
+          (c.bannerOpen ? '<div class="kit-filter-applied-actions"><button type="button" class="rp-ghost-button" data-act="openFilters"><span class="rp-icon rp-icon-edit"></span>Refine results</button>' + (v && !same(v.filters, c.applied) ? '<button type="button" class="rp-ghost-button" data-act="updateView"><span class="rp-icon rp-icon-refresh"></span>Update view</button>' : '') +
+            '<button type="button" class="rp-ghost-button" data-act="saveView"><span class="rp-icon rp-icon-save"></span>Save as new view</button><button type="button" class="rp-ghost-button" data-act="download"><span class="rp-icon rp-icon-download"></span>Download report</button><button type="button" class="rp-ghost-button" data-act="clear"><span class="rp-icon rp-icon-reset"></span>Clear filters</button></div>' : '') + '</section>';
+      }
+
+      /* ═══ Filters dialog ═══ */
+      var D = null, UI = {};
+      function openFilters(c, editing) {
+        D = copy(c.applied); UI = { tab: c.tabs(D, {}) ? c.tabs(D, {})[0][0] : null, appliedOpen: true, editing: editing || null, q: '' };
+        $('filtersTitle').textContent = c.dialogTitle; renderDialog(); rpOpen('filtersDialog');
+      }
+      function dialogApplied() {
+        var ch = cur.chips(D);
+        return '<section class="kit-filter-applied" aria-label="Applied filters" id="dlgApplied"><button type="button" class="kit-filter-applied-head" data-act="dlgToggle" aria-expanded="' + UI.appliedOpen + '"><span class="rp-icon rp-icon-down"></span><span class="rp-icon rp-icon-filter"></span>Applied filters</button><div class="kit-filter-applied-chips"' + (UI.appliedOpen ? '' : ' hidden') + '>' +
+          (ch.length ? ch.map(function (x) { return chip(x.label, x.k, 'dlg', x.icon); }).join('') : '<span class="rp-text-body2 rp-text-secondary">No filters yet</span>') + '</div></section>';
+      }
+      function renderDialog(keep) {
+        var fk = keep && document.activeElement && document.activeElement.closest('[data-f]') ? document.activeElement.closest('[data-f]').getAttribute('data-f') : null;
+        var t = cur.tabs(D, UI), h = '';
+        if (cur.top) h += cur.top(UI);
+        if (cur.id === 'sgsor' || cur.semantic) h += dialogApplied();
+        if (t) h += tabs(t, UI.tab);
+        h += '<div class="f-panel" role="' + (t ? 'tabpanel' : 'group') + '" aria-label="' + esc(t ? t.filter(function (x) { return x[0] === UI.tab; })[0][1] : 'Filters') + '">' + cur.body(D, UI) + '</div>';
+        $('dlgContent').innerHTML = h;
+        renderMeta();
+        if (UI.q) searchFilter(UI.q);
+        if (fk) setTimeout(function () { var el = document.querySelector('#dlgContent [data-f="' + fk + '"]'); if (el) (el.querySelector('.rp-select-trigger') || el).focus(); }, 0);
+      }
+      function renderMeta() {
+        var a = $('dlgApplied'); if (a) a.outerHTML = dialogApplied();
+        var t = cur.tabs(D, UI); if (t) $$('#dlgContent .rp-tab').forEach(function (b) { var x = t.filter(function (y) { return y[0] === b.getAttribute('data-tab'); })[0]; b.innerHTML = esc(x[1]) + (x[2] ? ' <span class="rp-tab-counter">' + x[2] + '</span>' : ''); });
+        $('dlgCounts').innerHTML = '<div class="kit-filter-counts">' + cur.counts(D, cur).map(function (x) { return '<div class="kit-filter-count">' + x[0] + '<strong aria-live="polite">' + fmt(x[1]) + ' <span>/ ' + fmt(x[2]) + '</span></strong></div>'; }).join('') + '</div>';
+        $('dlgActions').innerHTML = (UI.editing ? '<button type="button" class="rp-default-button rp-default-button-size-small f-actions-start" data-act="deleteView"><span class="rp-icon rp-icon-delete"></span>Delete view</button>' : '') +
+          (cur.id === 'agcomms' || cur.semantic ? '' : '<button type="button" class="rp-default-button rp-default-button-size-small" data-act="reset"><span class="rp-icon rp-icon-reset"></span>Reset filters</button>') +
+          '<button type="button" class="rp-default-button rp-default-button-size-small" data-rp-close>Cancel</button><button type="button" class="rp-main-button rp-main-button-size-small" data-act="apply">Apply filters</button>';
+      }
+      function searchFilter(q) { q = q.trim().toLowerCase(); $$('#dlgContent .f-panel [data-name]').forEach(function (el) { el.hidden = !!q && el.getAttribute('data-name').indexOf(q) < 0; }); }
+      /* the picker of Advanced GSOR: add filters by group, or the field of an OR condition */
+      var PICK = { mode: 'est', q: '' };
+      function renderPicker() {
+        var m = PICK.mode, parts = m.split(':'), secs = m === 'all' ? ['est', 'resp'] : [parts[0] === 'or' ? parts[1] : m], q = (m === 'all' ? ($('agSearch') || {}).value || '' : PICK.q).trim().toLowerCase(), or = parts[0] === 'or';
+        var have = {}; agAllRows(D).forEach(function (x) { have[x[0] + ':' + x[1].f] = true; });
+        var h = m === 'all' ? '' : '<div class="rp-search rp-search-size-small"><div class="rp-field-box"><span class="rp-icon rp-icon-search"></span><input class="rp-field-input" type="search" id="pickSearch" placeholder="Search filters" aria-label="Search filters" value="' + esc(PICK.q) + '" /></div></div>', any = false;
+        secs.forEach(function (sec) {
+          AG_FIELDS[sec].forEach(function (g, gi) {
+            var items = g[1].filter(function (f) { return !q || f[0].toLowerCase().indexOf(q) >= 0; }); if (!items.length) return; any = true;
+            var n = g[1].filter(function (f) { return have[sec + ':' + f[0]]; }).length, open = q || (PICK.open && PICK.open[sec + gi]);
+            h += '<div class="rp-accordion rp-accordion-secondary rp-accordion-show-dividers' + (open ? ' rp-accordion-expanded' : '') + '" data-pg="' + sec + gi + '"><button type="button" class="rp-accordion-summary" aria-expanded="' + !!open + '" aria-controls="pg-' + sec + gi + '"><span class="rp-accordion-title">' + esc(g[0]) + '<span class="kit-filter-picker-count">' + n + ' / ' + g[1].length + '</span></span></button><div class="rp-accordion-details" id="pg-' + sec + gi + '">' +
+              items.map(function (f) { return or ? '<button type="button" class="kit-filter-picker-item" data-act="pickOr" data-sec="' + sec + '" data-field="' + esc(f[0]) + '">' + esc(f[0]) + '</button>' : '<label class="kit-filter-picker-item"><input type="checkbox" class="rp-checkbox" data-pick="' + sec + '" value="' + esc(f[0]) + '"' + (have[sec + ':' + f[0]] ? ' checked' : '') + ' /> ' + esc(f[0]) + '</label>'; }).join('') + '</div></div>';
+          });
+        });
+        if (!any) h += '<p class="kit-filter-picker-empty">No filters found. Try another word.</p>';
+        $('pickerMenu').innerHTML = h;
+        $('pickerMenu').setAttribute('aria-label', or ? 'Field of the OR condition' : 'Add filters');
+      }
+      var FIELD = { mode: 'and' };
+      function renderFieldMenu() {
+        $('fieldMenu').innerHTML = '<div class="rp-select-search"><span class="rp-icon rp-icon-search"></span><input type="search" placeholder="Search fields" aria-label="Search fields" /></div>' + GC_FIELDS.map(function (f) { return '<button type="button" class="rp-menu-item" role="menuitem" data-act="fieldPick" data-field="' + f[0] + '">' + f[0] + '</button>'; }).join('');
+      }
+
+      /* ═══ semantic search ═══ */
+      var CATS = [['Ambience and Decor', 'decoration'], ['Bar and Drinks', 'drinks'], ['Bathroom', 'bathroom'], ['Bed', 'bed'], ['Breakfast', 'breakfast'], ['Cleanliness', 'cleanliness'], ['Entertainment', 'entertainment'], ['Facilities', 'facilities'], ['Food and Dining', 'food-and-drinks'], ['Location', 'location'], ['Maintenance', 'maintenance'], ['Medical and Health', 'medical-and-health-outlined'], ['Pool and Beach', 'pool'], ['Reception', 'reception'], ['Room', 'room'], ['Security', 'security'], ['Service', 'service'], ['Spa', 'gym-and-spa'], ['Staff', 'staff'], ['Value', 'value'], ['WiFi and Technology', 'wifi-technology']];
+      var CONCEPTS = ['activities', 'air conditioning', 'airport', 'animation team', 'assistance', 'bathroom', 'beach', 'bed', 'breakfast', 'buffet', 'check-in', 'cleanliness', 'coffee', 'door', 'dust', 'keycard', 'location', 'noise', 'parking', 'pool', 'pool bar', 'reception', 'renovations', 'restaurant', 'room', 'shower', 'soap', 'staff', 'towel', 'view', 'water', 'wifi', 'window'];
+      var SUBS = ['German language', 'Spanish language', 'TV channels', 'YouTube', 'activities', 'balcony', 'blanket', 'bread', 'breakfast room', 'bus', 'cheese', 'children', 'city centre', 'cleaner', 'cup', 'dinner', 'drink', 'entrance', 'fridge', 'fruit juice', 'garden', 'gym', 'kids club', 'laundry', 'lobby', 'mattress', 'metro', 'pillow', 'safe', 'sauna', 'soundproofing', 'sunbed', 'tea', 'toilet', 'wardrobe', 'yoga'];
+      var KINDS = [['category', 'Categories', CATS.map(function (c) { return c[0]; }), 3], ['concept', 'Concepts', CONCEPTS, 5], ['subconcept', 'Subconcepts', SUBS, 5]];
+      var MAX_TERMS = 3, Q = { tokens: [], at: -1, tab: 'all', more: {}, text: '' };
+      function catIcon(k) { var c = CATS.filter(function (x) { return x[0] === k; })[0]; return c ? c[1] : null; }
+      function terms(tokens) { return tokens.filter(function (t) { return t.t === 'term'; }); }
+      function qValid(tokens) {
+        if (!tokens.length) return true; var depth = 0, prev = null;
+        for (var i = 0; i < tokens.length; i++) { var t = tokens[i].t; if (t === 'open') depth++; if (t === 'close') { depth--; if (prev === 'op' || prev === 'open') return false; } if (t === 'op' && (prev === null || prev === 'op' || prev === 'open')) return false; prev = t; }
+        return depth === 0 && prev !== 'op';
+      }
+      function evalQuery(tokens, tags) {
+        var i = 0; function expr() { var v = term(); while (i < tokens.length && tokens[i].t === 'op') { var op = tokens[i++].v, r = term(); v = op === 'AND' ? v && r : v || r; } return v; }
+        function term() { var t = tokens[i++]; if (!t) return true; if (t.t === 'open') { var v = expr(); i++; return v; } return tags.indexOf(t.key) >= 0; }
+        try { return expr(); } catch (e) { return true; }
+      }
+      function insert(list) { var at = Q.at < 0 ? Q.tokens.length : Q.at; Array.prototype.splice.apply(Q.tokens, [at, 0].concat(list)); if (Q.at >= 0) Q.at += list.length; }
+      function addTerm(kind, key) {
+        if (terms(Q.tokens).length >= MAX_TERMS) return;
+        var at = Q.at < 0 ? Q.tokens.length : Q.at, prev = Q.tokens[at - 1], list = [];
+        if (prev && (prev.t === 'term' || prev.t === 'close')) list.push({ t: 'op', v: 'AND' });
+        list.push({ t: 'term', kind: kind, key: key }); insert(list);
+        if (Q.at >= 0) { var inGroup = 0; for (var j = Q.at - 1; j >= 0 && Q.tokens[j].t !== 'open'; j--) if (Q.tokens[j].t === 'term') inGroup++; if (inGroup >= 2) Q.at = -1; }
+      }
+      function openSearch(c) { Q.tokens = copy(c.search); Q.at = -1; Q.tab = 'all'; Q.more = {}; Q.text = ''; renderSearch(); rpOpen('searchDialog'); setTimeout(function () { var i = $('qInput'); if (i) i.focus(); }, 0); }
+      function renderSearch(focusInput) {
+        var full = terms(Q.tokens).length >= MAX_TERMS, used = {}; terms(Q.tokens).forEach(function (t) { used[t.kind + ':' + t.key] = 1; });
+        var h = '<div class="kit-filter-query"><span class="rp-icon rp-icon-search"></span>' + Q.tokens.map(function (t, i) {
+          if (t.t === 'term') { var ic = t.kind === 'category' ? catIcon(t.key) : null; return '<span class="rp-chip rp-chip-size-small rp-chip-info">' + (ic ? '<span class="rp-icon rp-icon-' + ic + '"></span>' : '') + esc(t.key) + '<button type="button" class="rp-chip-delete" data-act="qDel" data-i="' + i + '" aria-label="Remove ' + esc(t.key) + '"><span class="rp-icon rp-icon-close"></span></button></span>'; }
+          if (t.t === 'op') return '<button type="button" class="kit-filter-query-op" data-rp-menu="opMenu" data-op-at="' + i + '" aria-haspopup="menu" aria-expanded="false" aria-label="Operator ' + t.v + ', change">' + t.v + '<span class="rp-icon rp-icon-down"></span></button>';
+          return '<span class="kit-filter-query-paren">' + (t.t === 'open' ? '(' : ')') + '<button type="button" class="rp-chip-delete" data-act="qParen" data-i="' + i + '" aria-label="Remove the group"><span class="rp-icon rp-icon-close"></span></button></span>';
+        }).join('') + '<input class="kit-filter-query-input" id="qInput" type="search" placeholder="Search by category, concept or subconcept" aria-label="Search by category, concept or subconcept" value="' + esc(Q.text) + '" autocomplete="off" />' +
+          (full ? '<span class="kit-filter-query-tool" data-rp-tooltip="Add up to 3 categories or concepts to your search"><button type="button" class="rp-icon-button" disabled aria-label="Add an operator or a group"><span class="rp-icon rp-icon-logic"></span></button></span>' : '<button type="button" class="rp-icon-button kit-filter-query-tool" data-rp-menu="opMenu" data-op-at="new" aria-haspopup="menu" aria-expanded="false" aria-label="Add an operator or a group" data-rp-tooltip="Add an operator or a group"><span class="rp-icon rp-icon-logic"></span></button>') + '</div>';
+        var total = KINDS.reduce(function (p, k) { return p + k[2].length; }, 0);
+        h += '<div class="rp-tabs" role="tablist" aria-label="Kinds"><button type="button" class="rp-tab' + (Q.tab === 'all' ? ' rp-tab-selected' : '') + '" role="tab" aria-selected="' + (Q.tab === 'all') + '" data-act="qTab" data-tab="all">All ' + total + '</button>' + KINDS.map(function (k) { return '<button type="button" class="rp-tab' + (Q.tab === k[0] ? ' rp-tab-selected' : '') + '" role="tab" aria-selected="' + (Q.tab === k[0]) + '" data-act="qTab" data-tab="' + k[0] + '">' + k[1] + ' ' + k[2].length + '</button>'; }).join('') + '</div><div class="f-panel" role="tabpanel" aria-label="Search terms">';
+        var q = Q.text.trim().toLowerCase();
+        if (Q.tab === 'all' && !q && cur.recent.length) h += '<h3 class="f-sec-title">Recent</h3><div class="kit-filter-chips">' + cur.recent.map(function (r, i) { return '<span class="kit-filter-recent"><button type="button" data-act="qRecent" data-i="' + i + '" aria-label="Use the search ' + esc(r.map(function (t) { return t.t === 'term' ? t.key : t.t === 'op' ? t.v : t.t === 'open' ? '(' : ')'; }).join(' ')) + '">' + r.map(function (t) { return t.t === 'term' ? '<span class="rp-chip rp-chip-size-small rp-chip-info">' + esc(t.key) + '</span>' : '<span>' + (t.t === 'op' ? t.v : t.t === 'open' ? '(' : ')') + '</span>'; }).join('') + '</button>' + ib('qRecentDel', 'close', 'Remove from recent searches', ' data-i="' + i + '"', 'rp-icon-button-size-small') + '</span>'; }).join('') + '</div>';
+        var shown = 0;
+        KINDS.forEach(function (k) {
+          if (Q.tab !== 'all' && Q.tab !== k[0]) return;
+          var list = k[2].filter(function (x) { return !q || x.toLowerCase().indexOf(q) >= 0; }); if (!list.length) return; shown += list.length;
+          var expanded = Q.tab !== 'all' || q || Q.more[k[0]], items = expanded ? list : list.slice(0, k[3]);
+          h += '<h3 class="f-sec-title">' + k[1] + '</h3><div class="kit-filter-chips">' + items.map(function (x) {
+            var off = used[k[0] + ':' + x] || full, ic = k[0] === 'category' ? catIcon(x) : null;
+            return '<button type="button" class="rp-chip ' + (k[0] === 'subconcept' ? 'rp-chip-size-small ' : '') + (off ? 'rp-chip-disabled' : 'rp-chip-info rp-chip-clickable') + '" data-act="qChip" data-kind="' + k[0] + '" data-key="' + esc(x) + '"' + (off ? ' disabled' : '') + '>' + (ic ? '<span class="rp-icon rp-icon-' + ic + '"></span>' : '') + esc(x) + '</button>';
+          }).join('') + (Q.tab === 'all' && !q && list.length > k[3] ? '<button type="button" class="rp-link" data-act="qMore" data-kind="' + k[0] + '">' + (Q.more[k[0]] ? 'Show less' : 'Show all ' + k[1].toLowerCase()) + '</button>' : '') + '</div>';
+        });
+        if (!shown && q) h += '<div class="rp-placeholder rp-placeholder-show"><span class="rp-icon rp-icon-size-80 rp-icon-not-found"></span><div class="rp-placeholder-content"><span class="rp-placeholder-title">No terms found</span><span>Try another word</span></div></div>';
+        h += '</div>';
+        $('searchContent').innerHTML = h;
+        var ok = qValid(Q.tokens);
+        $('searchActions').innerHTML = '<button type="button" class="rp-default-button rp-default-button-size-small" data-rp-close>Cancel</button>' + (ok ? '<button type="button" class="rp-main-button rp-main-button-size-small" data-act="qSearch">Search</button>' : '<span data-rp-tooltip="Finish the search: it ends with an operator or an empty group"><button type="button" class="rp-main-button rp-main-button-size-small" disabled>Search</button></span>');
+        if (focusInput) { var inp = $('qInput'); inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+      }
+
+      /* ═══ save view ═══ */
+      var SV = {};
+      function openSave() {
+        SV = { name: '', strategy: false, def: false, each: false, grp: false, grpMode: 'all', grpUsers: [], est: false, estMode: 'all', estUsers: [] };
+        renderSave(); rpOpen('saveDialog'); setTimeout(function () { $('svName').focus(); }, 0);
+      }
+      function renderSave() {
+        function scope(key, label, allLabel) {
+          return '<label class="rp-form-control-label"><input type="checkbox" class="rp-checkbox" data-sv="' + key + '"' + (SV[key] ? ' checked' : '') + ' /> ' + label + '</label>' + (SV[key] ? '<div class="f-indent" role="radiogroup" aria-label="' + esc(label) + '"><label class="rp-form-control-label"><input type="radio" class="rp-radio" name="sv-' + key + '" value="all" data-sv="' + key + 'Mode"' + (SV[key + 'Mode'] === 'all' ? ' checked' : '') + ' /> ' + allLabel + '</label><label class="rp-form-control-label"><input type="radio" class="rp-radio" name="sv-' + key + '" value="some" data-sv="' + key + 'Mode"' + (SV[key + 'Mode'] === 'some' ? ' checked' : '') + ' /> Specific Reviewpro Reputation users</label>' +
+            (SV[key + 'Mode'] === 'some' ? sel({ label: 'Users', options: PEOPLE, value: SV[key + 'Users'], multiple: true, search: 'Search by name or email', attrs: ' data-sv-users="' + key + 'Users"' }) : '') + '</div>' : '');
+        }
+        $('saveContent').innerHTML = '<div class="rp-text-field rp-text-field-size-small"><label class="rp-field-label rp-field-label-required" for="svName">View name</label><div class="rp-field-box"><input class="rp-field-input" id="svName" type="text" value="' + esc(SV.name) + '" placeholder="Negative feedback in Barcelona" maxlength="60" /></div></div>' +
+          (cur.strategy ? '<label class="rp-form-control-label"><input type="checkbox" class="rp-checkbox" data-sv="strategy"' + (SV.strategy ? ' checked' : '') + ' /> Set as Management Response strategy</label><p class="f-check-help">Every Management Response widget uses the strategy, and the Dashboard opens with it</p>' : '') +
+          '<label class="rp-form-control-label"><input type="checkbox" class="rp-checkbox" data-sv="def"' + (SV.def ? ' checked' : '') + ' /> Mark as default view</label><p class="f-check-help">The page opens with this view. To change it, pin another view in the View list</p>' +
+          '<label class="rp-form-control-label"><input type="checkbox" class="rp-checkbox" data-sv="each"' + (SV.each ? ' checked' : '') + ' /> Apply this view to each establishment in ' + GROUP + '</label>' +
+          '<h3 class="f-sec-title">Save this view for</h3><label class="rp-form-control-label"><input type="checkbox" class="rp-checkbox" checked disabled /> Me</label>' +
+          '<h3 class="f-sec-title">Users with access to</h3>' + scope('grp', GROUP, 'Only users with access to ' + GROUP) + scope('est', GROUP + ' establishments', 'Only users with access to its establishments');
+        saveState();
+      }
+      function saveState() { var ok = !!SV.name.trim(); $('saveBtn').disabled = !ok; $('saveWrap').setAttribute('data-rp-tooltip', ok ? 'Save the view' : 'Write a view name first'); }
+      function commitSave() {
+        var c = cur, name = SV.name.trim();
+        if (c.views.some(function (v) { return v.name.toLowerCase() === name.toLowerCase(); }) || name.toLowerCase() === c.base.toLowerCase()) { snack('A view with this name already exists. Use another name', 'error'); return; }
+        if (SV.def) c.views.forEach(function (v) { v.pinned = false; });
+        c.views.push({ name: name, filters: copy(c.applied), pinned: SV.def });
+        if (c.multiView) c.viewSel = c.viewSel.concat([name]); else c.view = name;
+        rpClose('saveDialog'); rpClose('strategyDialog'); renderPage(c); snack(SV.strategy ? 'View saved as your Management Response strategy' : 'View saved');
+      }
+
+      /* ═══ cases pill: rail and disclaimer follow the case ═══ */
+      function showCase(id) {
+        cur = CASES[id];
+        $$('.rp-side-bar-item[data-rail]').forEach(function (b) { var on = b.getAttribute('data-rail') === cur.rail; b.classList.toggle('rp-side-bar-item-active', on); if (on) b.setAttribute('data-rp-current', ''); else b.removeAttribute('data-rp-current'); });
+        $('semDisclaimer').hidden = !cur.semantic;
+      }
+      document.addEventListener('kit-case-change', function (e) { var el = (e.detail.elements || [])[0]; if (el) setTimeout(function () { showCase(el.getAttribute('data-case')); }, 0); });
+
+      /* ═══ events ═══ */
+      /* popovers get their content before shared.js opens and places them (capture phase) */
+      document.addEventListener('click', function (e) {
+        var t = e.target.closest('[data-picker]'); if (t) { PICK.mode = t.getAttribute('data-picker'); PICK.q = ''; renderPicker(); }
+        t = e.target.closest('[data-field-mode]'); if (t) { FIELD.mode = t.getAttribute('data-field-mode'); renderFieldMenu(); }
+        t = e.target.closest('[data-op-at]'); if (t) { var at = t.getAttribute('data-op-at'); Q.opAt = at; $('opMenu').innerHTML = (at === 'new' ? [['OR', 'OR'], ['AND', 'AND'], ['ANDG', 'AND group'], ['ORG', 'OR group']] : [['OR', 'OR'], ['AND', 'AND']]).map(function (o) { return '<button type="button" class="rp-menu-item" role="menuitem" data-act="qOp" data-op="' + o[0] + '"><span class="rp-icon rp-icon-add"></span> ' + o[1] + '</button>'; }).join(''); }
+      }, true);
+      document.addEventListener('click', function (e) {
+        var t = e.target.closest('[data-act]'); if (!t) return;
+        var a = t.getAttribute('data-act'), c = cur, k = t.getAttribute('data-k');
+        if (a === 'openFilters') openFilters(c);
+        else if (a === 'openSearch') openSearch(c);
+        else if (a === 'download') snack('Report downloaded');
+        else if (a === 'stub') snack(t.getAttribute('data-msg'), 'info');
+        else if (a === 'bannerToggle') { c.bannerOpen = !c.bannerOpen; renderPage(c); c.el.querySelector('.kit-filter-applied-head').focus(); }
+        else if (a === 'bannerRemove') { c.unchip(c.applied, k); renderPage(c); snack('Filter removed'); }
+        else if (a === 'clear') { c.applied = c.defaults(); renderPage(c); snack('Filters cleared'); }
+        else if (a === 'updateView') { saved(c).filters = copy(c.applied); renderPage(c); snack('View updated'); }
+        else if (a === 'saveView') openSave();
+        else if (a === 'viewEdit') { c.view = t.getAttribute('data-name'); c.applied = copy(saved(c).filters); renderPage(c); openFilters(c, c.view); }
+        else if (a === 'viewPin') { var nm = t.getAttribute('data-name'), was = c.views.filter(function (v) { return v.name === nm; })[0].pinned; c.views.forEach(function (v) { v.pinned = !was && v.name === nm; }); renderPage(c); snack(was ? 'Default view removed' : nm + ' is your default view'); }
+        /* dialog */
+        else if (a === 'dlgToggle') { UI.appliedOpen = !UI.appliedOpen; renderMeta(); $('dlgApplied').querySelector('button').focus(); }
+        else if (a === 'dlgRemove') { c.unchip(D, k); renderDialog(); }
+        else if (a === 'tab') { UI.tab = t.getAttribute('data-tab'); UI.pmsPick = UI.respPick = false; renderDialog(); var tb = document.querySelector('#dlgContent .rp-tab-selected'); if (tb) tb.focus(); }
+        else if (a === 'reset') { D = c.defaults(); UI.pmsPick = UI.respPick = false; renderDialog(); snack('Filters reset', 'info'); }
+        else if (a === 'apply') { c.applied = D; rpClose('filtersDialog'); renderPage(c); snack('Filters applied'); }
+        else if (a === 'deleteView') { $('deleteViewText').textContent = 'The view ' + UI.editing + ' and its filters are deleted for everyone who can see it.'; rpOpen('deleteViewDialog'); }
+        else if (a === 'addRange') { D.overall.push([1, 5]); renderDialog(); }
+        else if (a === 'delRange') { D.overall.splice(+t.getAttribute('data-i'), 1); renderDialog(); }
+        else if (a === 'pmsDel') { D.pms = D.pms.filter(function (p) { return p.id !== t.getAttribute('data-id'); }); renderDialog(); }
+        else if (a === 'pmsAdd' || a === 'respAdd') { UI[a === 'pmsAdd' ? 'pmsPick' : 'respPick'] = true; renderDialog(); var tr = document.querySelector('#dlgContent [data-f="' + (a === 'pmsAdd' ? 'pmsPick' : 'respPick') + '"] .rp-select-trigger'); if (tr) tr.click(); }
+        else if (a === 'respDel') { D.resp = D.resp.filter(function (r) { return r.id !== t.getAttribute('data-id'); }); renderDialog(); }
+        else if (a === 'rowDel') { c.unchip(D, 'row.' + t.getAttribute('data-id')); renderDialog(); }
+        else if (a === 'pickOr') { var p = PICK.mode.split(':'), parent = D[p[1]].filter(function (r) { return r.id === p[2]; })[0]; parent.or.push(agRow(t.getAttribute('data-sec'), t.getAttribute('data-field'))); rpCloseMenus(); renderDialog(); }
+        else if (a === 'fieldPick') { var f = t.getAttribute('data-field'); if (FIELD.mode === 'and') D.pms.push(gcCond(f)); else { var pc = D.pms.filter(function (x) { return x.id === FIELD.mode.slice(3); })[0]; pc.or.push(gcCond(f)); UI.folded = UI.folded || {}; UI.folded[pc.id] = false; } renderDialog(); }
+        else if (a === 'condDel') { var id = t.getAttribute('data-id'), par = t.getAttribute('data-parent'); if (par) D.pms.forEach(function (x) { if (x.id === par) x.or = x.or.filter(function (o) { return o.id !== id; }); }); else D.pms = D.pms.filter(function (x) { return x.id !== id; }); renderDialog(); }
+        else if (a === 'orFold') { UI.folded = UI.folded || {}; var fid = t.getAttribute('data-id'); UI.folded[fid] = !UI.folded[fid]; renderDialog(); var fb = document.querySelector('[data-act="orFold"][data-id="' + fid + '"]'); if (fb) fb.focus(); }
+        /* semantic search */
+        else if (a === 'qChip') { addTerm(t.getAttribute('data-kind'), t.getAttribute('data-key')); Q.text = ''; renderSearch(true); }
+        else if (a === 'qDel') { var i = +t.getAttribute('data-i'), tk = Q.tokens; if (tk[i - 1] && tk[i - 1].t === 'op') tk.splice(i - 1, 2); else if (tk[i + 1] && tk[i + 1].t === 'op') tk.splice(i, 2); else tk.splice(i, 1); Q.at = -1; renderSearch(true); }
+        else if (a === 'qParen') { var pi = +t.getAttribute('data-i'), depth = 0, mate = -1, dir = Q.tokens[pi].t === 'open' ? 1 : -1; for (var j = pi; j >= 0 && j < Q.tokens.length; j += dir) { if (Q.tokens[j].t === 'open') depth += dir; if (Q.tokens[j].t === 'close') depth -= dir; if (depth === 0) { mate = j; break; } } Q.tokens = Q.tokens.filter(function (x, n) { return n !== pi && n !== mate; }); Q.at = -1; renderSearch(true); }
+        else if (a === 'qOp') {
+          var op = t.getAttribute('data-op');
+          if (Q.opAt !== 'new') Q.tokens[+Q.opAt].v = op;
+          else { var at = Q.at < 0 ? Q.tokens.length : Q.at, prev = Q.tokens[at - 1], v = op.charAt(0) === 'A' ? 'AND' : 'OR', list = [];
+            if (prev && prev.t === 'op') { prev.v = v; } else if (prev && (prev.t === 'term' || prev.t === 'close')) list.push({ t: 'op', v: v });
+            if (op.length > 3) { list.push({ t: 'open' }, { t: 'close' }); insert(list); Q.at = (Q.at < 0 ? Q.tokens.length : Q.at) - 1; } else insert(list); }
+          renderSearch(true);
+        }
+        else if (a === 'qTab') { Q.tab = t.getAttribute('data-tab'); renderSearch(); var st = document.querySelector('#searchContent .rp-tab-selected'); if (st) st.focus(); }
+        else if (a === 'qMore') { var kd = t.getAttribute('data-kind'); Q.more[kd] = !Q.more[kd]; renderSearch(); var mb = document.querySelector('[data-act="qMore"][data-kind="' + kd + '"]'); if (mb) mb.focus(); }
+        else if (a === 'qRecent') { Q.tokens = copy(c.recent[+t.getAttribute('data-i')]); Q.at = -1; renderSearch(true); }
+        else if (a === 'qRecentDel') { c.recent.splice(+t.getAttribute('data-i'), 1); renderSearch(); }
+        else if (a === 'qSearch') {
+          c.search = copy(Q.tokens);
+          if (Q.tokens.length) { c.recent = [copy(Q.tokens)].concat(c.recent.filter(function (r) { return !same(r, Q.tokens); })).slice(0, 3); }
+          rpClose('searchDialog'); renderPage(c); snack(Q.tokens.length ? 'Search applied' : 'Search cleared');
+        }
+      });
+      function rpCloseMenus() { document.body.click(); }
+      document.addEventListener('input', function (e) {
+        var t = e.target;
+        if (t.id === 'svName') { SV.name = t.value; saveState(); return; }
+        if (t.id === 'qInput') { Q.text = t.value; var pos = t.selectionStart; renderSearch(); var inp = $('qInput'); inp.focus(); inp.setSelectionRange(pos, pos); return; }
+        if (t.id === 'pickSearch') { PICK.q = t.value; var p2 = t.selectionStart; renderPicker(); var ps = $('pickSearch'); ps.focus(); ps.setSelectionRange(p2, p2); return; }
+        if (t.id === 'agSearch') { UI.q = t.value; if (!$('pickerMenu').classList.contains('open')) t.closest('[data-rp-menu]').click(); PICK.mode = 'all'; renderPicker(); t.focus(); return; }
+        if (t.id === 'gcSearch') { UI.q = t.value; searchFilter(t.value); return; }
+        if (D && t.matches('input[data-f]') && t.type !== 'checkbox' && t.type !== 'radio' && t.closest('#filtersDialog')) { var fp = t.getAttribute('data-f'); if (fp.indexOf('rows.') === 0) agSet(fp, t.value); else setPath(D, fp, t.value); renderMeta(); }
+      });
+      /* Advanced GSOR rows are addressed by id across both sections */
+      function agSet(path, val) { var p = path.split('.'), id = p[1], key = p[2]; agAllRows(D).forEach(function (x) { if (x[1].id === id) x[1][key] = val; }); }
+      document.addEventListener('change', function (e) {
+        var t = e.target;
+        if (t.matches && t.matches('[data-sv]')) { var key = t.getAttribute('data-sv'); SV[key] = t.type === 'radio' ? t.value : t.checked; renderSave(); var el = document.querySelector('#saveContent [data-sv="' + key + '"]' + (t.type === 'radio' ? '[value="' + t.value + '"]' : '')); if (el) el.focus(); return; }
+        if (t.matches && t.matches('[data-pick]')) { var sec = t.getAttribute('data-pick'), name = t.value; if (t.checked) D[sec].push(agRow(sec, name)); else D[sec] = D[sec].filter(function (r) { return r.f !== name; }); PICK.open = PICK.open || {}; $$('#pickerMenu [data-pg]').forEach(function (g) { PICK.open[g.getAttribute('data-pg')] = g.classList.contains('rp-accordion-expanded'); }); renderDialog(); renderPicker(); return; }
+        var s = t.closest && t.closest('.rp-select');
+        if (s && s.hasAttribute('data-sv-users')) { SV[s.getAttribute('data-sv-users')] = rpSelectValues(s); return; }
+        if (s && s.hasAttribute('data-views')) {
+          var c = cur;
+          if (c.multiView) { c.viewSel = rpSelectValues(s); renderPage(c); var tr = c.el.querySelector('[data-views] .rp-select-trigger'); if (tr) tr.focus(); return; }
+          var v = rpSelectValues(s)[0]; c.view = v === c.base ? null : v; c.applied = c.view ? copy(saved(c).filters) : c.defaults(); renderPage(c); snack(c.view ? 'View ' + c.view + ' applied' : 'All filters cleared', 'info'); return;
+        }
+        if (!D || !t.closest || !t.closest('#filtersDialog')) return;
+        var f = (s && s.getAttribute('data-f')) || t.getAttribute('data-f'); if (!f) return;
+        var val = s ? (s.classList.contains('rp-select-multiple') ? rpSelectValues(s) : rpSelectValues(s)[0]) : t.type === 'checkbox' ? t.checked : t.matches('.rp-switch') ? t.getAttribute('aria-checked') === 'true' : t.value;
+        if (f === 'pmsPick') { var keep = D.pms.filter(function (p) { return val.indexOf(p.f) >= 0; }); val.forEach(function (n) { if (!keep.some(function (p) { return p.f === n; })) keep.push({ id: nid(), f: n, type: SG_PMS.filter(function (x) { return x[0] === n; })[0][1], a: '', b: '' }); }); D.pms = keep; UI.pmsPick = true; renderDialog(true); reopen('pmsPick'); return; }
+        if (f === 'respPick') { var kr = D.resp.filter(function (r) { return val.indexOf(r.q) >= 0; }); val.forEach(function (n) { if (!kr.some(function (r) { return r.q === n; })) kr.push({ id: nid(), q: n, a: 1, b: 5, skip: true, follow: 'All' }); }); D.resp = kr; UI.respPick = true; renderDialog(true); reopen('respPick'); return; }
+        if (f.indexOf('rows.') === 0) agSet(f, val); else setPath(D, f, val);
+        if (f === 'rule' && !val.length) D.reminders = [];
+        var structural = s && !s.classList.contains('rp-select-multiple') || /^(rule|allQ)$/.test(f) || /\.op$/.test(f);
+        if (structural) renderDialog(true); else renderMeta();
+      });
+      function reopen(f) { setTimeout(function () { var tr = document.querySelector('#dlgContent [data-f="' + f + '"] .rp-select-trigger'); if (tr) tr.click(); }, 10); }
+      $('saveBtn').addEventListener('click', function () { if (!SV.name.trim()) return; if (SV.strategy) rpOpen('strategyDialog'); else commitSave(); });
+      $('strategyBtn').addEventListener('click', commitSave);
+      $('deleteViewBtn').addEventListener('click', function () {
+        var c = cur, nm = UI.editing; c.views = c.views.filter(function (v) { return v.name !== nm; }); if (c.view === nm) c.view = null; c.applied = c.defaults();
+        rpClose('deleteViewDialog'); rpClose('filtersDialog'); renderPage(c); snack('View deleted');
+      });
+
+      ORDER.forEach(function (id) { renderPage(CASES[id]); });
+      showCase('sgsor');
+    })();
+  </script>
+</body>
+</html>

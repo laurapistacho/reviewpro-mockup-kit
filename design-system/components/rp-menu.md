@@ -14,7 +14,7 @@
 | `rp-menu-item-selected` | MenuItem selected |
 | `rp-menu-item-disabled` | MenuItem disabled |
 | `rp-menu-item-danger` | destructive item (red) |
-| `rp-menu-fixed` | positioned at its trigger (runtime) |
+| `rp-menu-fixed` | positioned fixed at its trigger, on top of every layer (runtime: every open menu) |
 | `rp-menu-item-focused` | keyboard focus (runtime) |
 
 **`rp-popover`** = `Popover` · `@reviewpro/ui-components/Popover` · Figma: Popover
@@ -36,6 +36,8 @@ One menu element per kind of action, shared by every trigger that points at it (
 ```
 - Put page menus at the end of `<body>`, after `</main>`.
 - `data-rp-align-right` aligns the menu with the right edge of its trigger (top bar menus).
+- Every menu, select menus too, opens fixed at its trigger and on top of every layer (shared.js, `rp-menu-fixed`): a tile, a table, a drawer or a dialog never clips it or scrolls for it. It opens where it fits: below its trigger and from its left edge; above it when there is no room below; from its right edge when it would pass the right edge of the window, and from its left edge again when a right-aligned menu would pass the left edge. With no room on either side it takes the larger side and scrolls (popovers keep their size). It follows scroll and resize, and its inline style comes back when it closes.
 - `data-rp-selectable` on the menu marks the clicked item selected and copies its text (or `data-rp-value`) into the trigger's `[data-rp-menu-label]` element (establishment and date range selectors).
 - `.rp-menu-search` (an input inside the menu) filters its items. `rp-menu-group-label` titles a group, `rp-menu-header` holds the user name in the account menu.
 - Item labels: a verb or verb + noun in sentence case ("Edit user", "Download report").
+- **Hover popover**: `data-rp-hover` on a `data-rp-menu` trigger opens its `rp-popover` while the pointer is on the trigger. It stays open while the pointer is on the trigger or on the popover (so its links can be reached) and closes 150 ms after it leaves both. A click pins it open, then it closes like any menu. Enter or Space opens it from the keyboard (on a `role="button"` element too), and a popover with nothing to focus takes the focus itself. Use it for read-only information (a KPI breakdown, the filters of a widget); fields and actions open on click. Starter 29, `kit-charts.md`.

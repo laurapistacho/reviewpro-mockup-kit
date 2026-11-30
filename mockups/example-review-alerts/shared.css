@@ -1243,10 +1243,20 @@ img { display: block; max-width: 100%; }
 .kit-version-switch-divider { width: 1px; height: 20px; margin: 0 6px; background: rgba(255, 255, 255, 0.2); }
 .kit-version-switch-tag { display: inline-block; margin-left: 6px; padding: 0 6px; border: 1px solid currentColor; border-radius: 4px; font-size: 10px; line-height: 16px; letter-spacing: 0.06em; text-transform: uppercase; vertical-align: 1px; }
 .kit-version-switch-option:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; }
+/* Handle at the right end of the pill: drag it to move the pill out of the way, click it to send the pill to the other edge,
+   arrow keys nudge it. shared.js sets left / top and keeps the spot per browser, inside the window. */
+.kit-version-switch-handle { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 24px; height: 32px; margin-left: 2px; padding: 0;
+  border: 0; border-radius: 999px; background: transparent; color: rgba(255, 255, 255, 0.56); cursor: grab; touch-action: none; }
+.kit-version-switch-handle:hover { background: rgba(255, 255, 255, 0.1); color: #FFFFFF; }
+.kit-version-switch-handle:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; }
+.kit-version-switch-placed { bottom: auto; transform: none; }
+.kit-version-switch-dragging { box-shadow: 0 12px 32px rgba(12, 16, 36, 0.36); -webkit-user-select: none; user-select: none; }
+.kit-version-switch-dragging .kit-version-switch-handle { cursor: grabbing; }
 @media (max-width: 480px) {
   .kit-version-switch { left: 8px; right: 8px; flex-wrap: wrap; justify-content: center; border-radius: 16px; transform: none; }
   .kit-version-switch-label { display: none; }
   .kit-version-switch-option { padding: 6px 10px; }
+  .kit-version-switch-handle { display: none; }
 }
 @media print { .kit-version-switch { display: none; } }
 /* ═══ TYPOGRAPHY (Typography variant / color) — after the components so a text class wins ═══ */

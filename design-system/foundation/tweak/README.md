@@ -19,7 +19,7 @@ run from `file://`, inside Figma Make and in every mockup folder.
 | `source.js` | HTML tokenizer, live DOM ↔ file alignment, attribute patching (pure) |
 | `file.js` | File System Access: folder grant, resolve file, save, conflict detection |
 | `ops.js` | Undoable operations + history (`T.run(op)`, `T.undo()`, `T.ops.*`) |
-| `ui.js` | Shadow-root shell, toolbar, notifications, `T.probe()` |
+| `ui.js` | Shadow-root shell, toolbar, notifications, `T.probe()`. The toolbar's move handle uses `rpKitMove` from `shared.js` (spot in `localStorage` `rp-tweak-toolbar-spot`); `renderToolbar` redraws only `#barTools`, so the handle survives redraws. Labels, notifications and Save & history open below a toolbar moved near the top |
 | `overlays.js` | Per-frame canvas drawing: hover, selection, spacing, ⌥ redlines, drop line |
 | `fields.js` | Number fields (spacing, gap, font size, radius, stroke): any typed value, written as a token when it is one; token dropdown, ↑↓ stepping, scrubbing |
 | `color-picker.js` | Palette popover (`T.openColorPicker(anchor, opts)`) |
@@ -141,7 +141,7 @@ rebinds them after a reload (`T.carryBehavior` in `ops.js`).
 ## Tests
 The Daylight kit's editor tests (`dnd-test.js`, `tweak-test.py`, `build-tweak-ui.py`) checked Daylight
 components and were not ported. Until ReviewPro versions exist, check an editor change by hand on
-`design-system/examples/01-settings-list.html#edit`: select a button, switch a prop, open the icon
+`design-system/examples/09-settings-list.html#edit`: select a button, switch a prop, open the icon
 picker, insert a snippet from the + panel, save, undo everything and compare the file with git.
 ## Testing saving without the folder dialog
 

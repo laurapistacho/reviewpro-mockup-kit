@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dynamic Dashboard · Reviewpro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../foundation/shared.css" />
+  <link rel="stylesheet" href="../foundation/rp-icons.css" />
+  <style>
+    /* Page layout only (tokens). Pattern 29, KPI interactions: a Dynamic Dashboard with five dashboards (the Dashboard select and
+       the Cases pill switch them): metric cards, evolution charts, charts with a table and more chart types. Hover popovers hold
+       read-only breakdowns and the filters of a widget (data-rp-hover); click popovers edit a goal or open a key driver. The page
+       script draws the SVG charts; shared.js shows the chart tooltip, the legends and the series checkboxes (components/kit-charts.md).
+       A fifth dashboard, Funnels, holds KPI rows, a flow and a conversion funnel. */
+    .dash-title { display: flex; align-items: center; gap: var(--spacing-1); }
+    .dash-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .dash-card { display: flex; flex-direction: column; }
+    .dash-card > .rp-tile-content { display: flex; flex: 1; flex-direction: column; justify-content: center; gap: var(--spacing-2); }
+    .dash-card .kit-kpi-goal { align-self: center; }
+    .dash-card .kit-kpi-ring { max-width: 176px; }
+    .dash-card .rp-volume-bar { flex: none; width: 100%; }
+    .kpi-bar { display: block; width: 100%; height: 8px; }
+    .kpi-head { display: flex; flex-direction: column; }
+    .kpi-ticks { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: right; }
+    .kpi-link { align-self: flex-start; }
+    .rp-menu.open.goal-popover { display: flex; }
+    .goal-popover { flex-direction: column; gap: var(--spacing-2); width: 320px; padding: var(--spacing-2) var(--spacing-3) var(--spacing-3); }
+    .goal-popover .rp-text-field, .goal-popover .rp-date-picker { width: 100%; }
+    .goal-actions { display: flex; align-items: center; gap: var(--spacing-2); }
+    .goal-actions .rp-main-button { flex: 1; }
+    .chart-tools { display: flex; align-items: center; gap: var(--spacing-1); }
+    .series-legend { justify-content: center; gap: var(--spacing-3); }
+    .useful { display: grid; grid-template-columns: auto auto 168px minmax(200px, 320px); align-items: center; justify-content: start; gap: var(--spacing-3) var(--spacing-6); }
+    .useful-pie { width: 168px; height: 168px; overflow: visible; }
+    .word-chips { display: grid; grid-template-columns: repeat(2, max-content); gap: var(--spacing-1) var(--spacing-3); }
+    .str-source { display: flex; align-items: center; gap: var(--spacing-1); padding: var(--spacing-1) var(--spacing-2); }
+    #busyChart .kit-chart-hover { stroke: var(--blue-80); stroke-width: 2; }
+    #flowChart .kit-chart-hover { fill-opacity: 0.32; }
+    .chatbot-chart { margin-top: var(--spacing-3); }
+    @media (max-width: 979px) { .useful { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+</head>
+<body>
+  <header class="rp-top-bar">
+    <div class="rp-top-bar-left">
+      <img class="rp-top-bar-logo" src="../brand/establishment-logo.png" alt="" />
+      <button type="button" class="rp-top-bar-button rp-top-bar-establishment" data-rp-top-bar="establishment" aria-label="Select establishment">
+        <span class="rp-top-bar-establishment-text"><strong>Grand Marina Resort &amp; Spa</strong><span>Establishment view</span></span><span class="rp-icon rp-icon-size-32 rp-icon-down-big"></span>
+      </button>
+      <button type="button" class="rp-top-bar-button rp-top-bar-date-range" data-rp-top-bar="date" aria-label="Date range">
+        <span class="rp-icon rp-icon-size-32 rp-icon-calendar"></span>
+        <span class="rp-top-bar-date-text"><strong>1 Jan 2026 - 31 Mar 2026</strong><span>vs. 1 Oct 2025 - 31 Dec 2025</span></span><span class="rp-icon rp-icon-size-32 rp-icon-down-big"></span>
+      </button>
+    </div>
+    <div class="rp-top-bar-right">
+      <button type="button" class="rp-icon-button" data-rp-top-bar="notifications" aria-label="Notifications" data-rp-tooltip="Notifications" data-rp-tooltip-placement="bottom"><span class="rp-badge rp-badge-error rp-badge-size-small"><span class="rp-icon rp-icon-alert"></span><span class="rp-badge-content">4</span></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="help" aria-label="Help" data-rp-tooltip="Help" data-rp-tooltip-placement="bottom"><span class="rp-icon rp-icon-question-mark"></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="apps" aria-label="App Launcher" data-rp-tooltip="App Launcher" data-rp-tooltip-placement="bottom"><span class="rp-icon rp-icon-size-32 rp-icon-shiji-menu"></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="account" aria-label="Account menu, Gregor Samsa" data-rp-user-name="Gregor Samsa" data-rp-user-email="gregor.samsa@coastalhotels.com"><span class="rp-avatar">GS</span></button>
+    </div>
+  </header>
+  <div class="rp-shell-body">
+    <nav class="rp-side-bar" aria-label="Main navigation">
+      <a class="rp-side-bar-item rp-side-bar-item-active" href="#" data-rp-current data-rp-section="dashboard" aria-label="Dynamic Dashboard" data-rp-tooltip="Dynamic Dashboard" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-dashboard"></span></a>
+      <a class="rp-side-bar-item" href="#" data-rp-section="home" aria-label="My Page" data-rp-tooltip="My Page" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-home"></span></a>
+      <button type="button" class="rp-side-bar-item" data-rp-section="reviews" aria-label="Reviews" data-rp-tooltip="Reviews" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-reviews"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="surveys" aria-label="Surveys" data-rp-tooltip="Surveys" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-survey"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="semantic" aria-label="Semantic" data-rp-tooltip="Semantic" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-semantic"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="cases" aria-label="Cases" data-rp-tooltip="Cases" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-case"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="messaging" aria-label="Messaging" data-rp-tooltip="Messaging" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-messaging"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="guests" aria-label="Guests" data-rp-tooltip="Guests" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-guest"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="revenue" aria-label="Revenue Optimizer" data-rp-tooltip="Revenue Optimizer" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-revenue-optimizer"></span></button>
+      <a class="rp-side-bar-item" href="#" data-rp-section="analytics" aria-label="Analytics" data-rp-tooltip="Analytics" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-analytics"></span></a>
+      <button type="button" class="rp-side-bar-item" data-rp-section="manage" aria-label="Manage" data-rp-tooltip="Manage" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-manage"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="settings" aria-label="Settings" data-rp-tooltip="Settings" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-settings-outlined"></span></button>
+      <button type="button" class="rp-side-bar-item rp-side-bar-knowledge-hub" aria-label="Knowledge Hub" data-rp-tooltip="Knowledge Hub" data-rp-tooltip-placement="right" data-rp-snackbar="Opens the Knowledge Hub" data-rp-snackbar-variant="info"><span class="rp-side-bar-knowledge-hub-glyph"><span class="rp-icon rp-icon-learning"></span></span></button>
+    </nav>
+    <main class="rp-content">
+      <div class="rp-content-wrapper">
+        <div class="rp-page-header">
+          <h1 class="rp-page-header-title">Dynamic Dashboard</h1>
+          <div class="rp-page-header-actions">
+            <button type="button" class="rp-ghost-button rp-ghost-button-inherit" data-rp-snackbar="Opens the dashboard editor" data-rp-snackbar-variant="info"><span class="rp-icon rp-icon-edit"></span><span>Edit</span></button>
+            <button type="button" class="rp-ghost-button" data-rp-snackbar="Opens a new dashboard" data-rp-snackbar-variant="info"><span class="rp-icon rp-icon-add"></span><span>New dashboard</span></button>
+            <span class="rp-divider rp-divider-vertical"></span>
+            <button type="button" class="rp-icon-button" data-rp-menu="dashboardMenu" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for this dashboard" data-rp-tooltip="More actions"><span class="rp-icon rp-icon-actions"></span></button>
+          </div>
+        </div>
+        <hr class="rp-divider rp-page-header-divider" />
+        <div class="kit-toolbar">
+          <div class="kit-toolbar-group">
+            <div class="rp-select rp-select-size-small" style="width: 240px" id="dashboardSelect" data-rp-placeholder="Select">
+              <span class="rp-field-label">Dashboard</span>
+              <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Dashboard"><span class="rp-select-value">Metric cards</span></button>
+              <div class="rp-menu" role="listbox">
+                <button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true" data-dashboard-key="cards">Metric cards</button>
+                <button type="button" class="rp-menu-item" role="option" aria-selected="false" data-dashboard-key="evolution">Evolution charts</button>
+                <button type="button" class="rp-menu-item" role="option" aria-selected="false" data-dashboard-key="tables">Charts with a table</button>
+                <button type="button" class="rp-menu-item" role="option" aria-selected="false" data-dashboard-key="funnels">Funnels</button>
+                <button type="button" class="rp-menu-item" role="option" aria-selected="false" data-dashboard-key="more">More chart types</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1. Metric cards: hover a number (kit-kpi-trigger + data-rp-hover) for its breakdown, hover the filter icon for the filters,
+             click a goal (kit-kpi-goal) to edit it -->
+        <div class="kit-stack" data-dashboard="cards" data-kit-case="Metric cards" data-kit-case-detail="Hover popovers: a breakdown on each number, the filters on the filter icon. Click popovers: the goal editor">
+          <div class="kit-grid" style="--kit-columns: 4">
+            <section class="rp-tile dash-card" aria-labelledby="cardMentionsTitle">
+              <div class="rp-tile-title"><div class="rp-tile-title-text"><div class="dash-title"><h2 class="rp-text-subtitle2" id="cardMentionsTitle">Mentions Volume</h2><button type="button" class="rp-icon-button rp-icon-button-size-small rp-icon-button-primary" data-rp-menu="mentionsFilters" data-rp-hover aria-haspopup="dialog" aria-expanded="false" aria-label="Filters of Mentions Volume"><span class="rp-icon rp-icon-filter"></span></button></div></div></div>
+              <div class="rp-tile-content">
+                <div class="kit-kpi kit-kpi-trigger" role="button" tabindex="0" data-rp-menu="mentionsPopover" data-rp-hover aria-haspopup="dialog" aria-expanded="false" aria-label="Mentions Volume 3,796, +412, show the breakdown">
+                  <div class="kit-kpi-ring"><svg class="kit-kpi-ring-chart" id="ringMentions" viewBox="0 0 200 200" aria-hidden="true"></svg><div class="kit-kpi-ring-text"><span class="kit-kpi-value">3,796</span><span class="rp-text-body2 rp-text-secondary">+412</span></div></div>
+                </div>
+              </div>
+            </section>
+            <section class="rp-tile dash-card" aria-labelledby="cardReviewsTitle">
+              <div class="rp-tile-title"><div class="rp-tile-title-text"><div class="dash-title"><h2 class="rp-text-subtitle2" id="cardReviewsTitle">Reviews Volume</h2><span class="rp-icon rp-icon-size-20 rp-icon-filter rp-text-active" role="img" tabindex="0" aria-label="View: Not neutral" data-rp-tooltip="View: Not neutral"></span></div></div></div>
+              <div class="rp-tile-content">
+                <div class="kit-kpi kit-kpi-trigger" role="button" tabindex="0" data-rp-menu="reviewsPopover" data-rp-hover aria-haspopup="dialog" aria-expanded="false" aria-label="Reviews Volume 660, +38, show the breakdown">
+                  <span class="kit-kpi-value">660</span>
+                  <span class="rp-text-body2 rp-text-secondary">+38</span>
+                  <div class="rp-volume-bar" aria-hidden="true"><div class="rp-volume-bar-value" style="width: 89.4%"></div><div class="rp-volume-bar-value-neutral" style="width: 6.1%"></div></div>
+                </div>
+              </div>
+            </section>
+            <section class="rp-tile dash-card" aria-labelledby="cardGriTitle">
+              <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-text-subtitle2" id="cardGriTitle">Global Review Index™</h2></div></div>
+              <div class="rp-tile-content">
+                <div class="kit-kpi-ring"><svg class="kit-kpi-ring-chart" id="ringGri" viewBox="0 0 200 200" aria-hidden="true"></svg><div class="kit-kpi-ring-text"><span class="kit-kpi-value">87.4%</span><span class="rp-text-body2 rp-text-secondary">+1.2</span></div></div>
+                <button type="button" class="kit-kpi-goal" data-goal="gri" data-rp-menu="goalPopover" aria-haspopup="dialog" aria-expanded="false"><span class="rp-icon rp-icon-goal rp-text-success"></span><span class="kit-kpi-goal-text"><span>Goal 85.0%</span><span class="kit-kpi-goal-date">by 30 Jun 2026</span></span></button>
+              </div>
+            </section>
+            <section class="rp-tile dash-card" aria-labelledby="cardMrTitle">
+              <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-text-subtitle2" id="cardMrTitle">Management Response</h2></div></div>
+              <div class="rp-tile-content">
+                <div class="kit-kpi kit-kpi-trigger" role="button" tabindex="0" data-rp-menu="mrPopover" data-rp-hover aria-haspopup="dialog" aria-expanded="false" aria-label="Management Response 78.6%, -2.4, show the breakdown">
+                  <span class="kit-kpi-value">78.6%</span>
+                  <span class="rp-text-body2 rp-text-secondary">-2.4</span>
+                  <svg class="kpi-bar" id="barMr" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"></svg>
+                </div>
+                <button type="button" class="kit-kpi-goal" data-goal="mr" data-rp-menu="goalPopover" aria-haspopup="dialog" aria-expanded="false"><span class="rp-icon rp-icon-goal rp-text-success"></span><span class="kit-kpi-goal-text"><span>Goal 75.0%</span><span class="kit-kpi-goal-date">by 30 Jun 2026</span></span></button>
+              </div>
+            </section>
+            <section class="rp-tile dash-card" aria-labelledby="cardTimeTitle">
+              <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-text-subtitle2" id="cardTimeTitle">Average Response Time</h2></div></div>
+              <div class="rp-tile-content">
+                <div class="kit-kpi kit-kpi-trigger" role="button" tabindex="0" data-rp-menu="timePopover" data-rp-hover aria-haspopup="dialog" aria-expanded="false" aria-label="Average Response Time 26 h, -4 h, show the breakdown">
+                  <div class="kit-kpi-ring"><svg class="kit-kpi-ring-chart" id="ringTime" viewBox="0 0 200 200" aria-hidden="true"></svg><div class="kit-kpi-ring-text"><span class="kit-kpi-value">26 h</span><span class="rp-text-body2 rp-text-secondary">-4 h</span></div></div>
+                </div>
+                <button type="button" class="kit-kpi-goal" data-goal="time" data-rp-menu="goalPopover" aria-haspopup="dialog" aria-expanded="false"><span class="rp-icon rp-icon-goal rp-text-error"></span><span class="kit-kpi-goal-text"><span>Goal 24 h</span><span class="kit-kpi-goal-date">by 30 Jun 2026</span></span></button>
+              </div>
+            </section>
+            <section class="rp-tile dash-card" aria-labelledby="cardConvTitle">
+              <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-text-subtitle2" id="cardConvTitle">Total Conversations</h2></div></div>
+              <div class="rp-tile-content">
+                <div class="kit-kpi kit-kpi-trigger" role="button" tabindex="0" data-rp-menu="conversationsPopover" data-rp-hover aria-haspopup="dialog" aria-expanded="false" aria-label="Total Conversations 248, +36, show the distribution">
+                  <div class="kit-kpi-ring"><svg class="kit-kpi-ring-chart" id="ringConversations" viewBox="0 0 200 200" aria-hidden="true"></svg><div class="kit-kpi-ring-text"><span class="kit-kpi-value">248</span><span class="rp-text-body2 rp-text-secondary">+36</span></div></div>
+                </div>
+              </div>
+            </section>
+            <section class="rp-tile dash-card" aria-labelledby="cardRespondTitle">
+              <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-text-subtitle2" id="cardRespondTitle">Total to Respond</h2></div></div>
+              <div class="rp-tile-content">
+                <div class="kit-kpi kit-kpi-trigger" role="button" tabindex="0" data-rp-menu="respondPopover" data-rp-hover aria-haspopup="dialog" aria-expanded="false" aria-label="Total to Respond 1,476, +118, show the breakdown">
+                  <div class="kit-kpi-ring"><svg class="kit-kpi-ring-chart" id="ringRespond" viewBox="0 0 200 200" aria-hidden="true"></svg><div class="kit-kpi-ring-text"><span class="kit-kpi-value">1,476</span><span class="rp-text-body2 rp-text-secondary">+118</span></div></div>
+                </div>
+              </div>
+            </section>
+            <section class="rp-tile dash-card" aria-labelledby="cardResponsesTitle">
+              <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-text-subtitle2" id="cardResponsesTitle">Survey Responses</h2></div></div>
+              <div class="rp-tile-content">
+                <div class="kit-kpi kit-kpi-trigger" role="button" tabindex="0" data-rp-menu="responsesPopover" data-rp-hover aria-haspopup="dialog" aria-expanded="false" aria-label="Survey Responses 1,132, +86, show the breakdown">
+                  <span class="kit-kpi-value">1,132</span>
+                  <span class="rp-text-body2 rp-text-secondary">+86</span>
+                  <div class="rp-volume-bar" aria-hidden="true"><div class="rp-volume-bar-value" style="width: 84.6%"></div><div class="rp-volume-bar-value-neutral" style="width: 10.7%"></div></div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- 2. Evolution charts: Data grouping redraws the chart; a legend item shows or hides its series (hover it: the others fade);
+             hover the chart (or focus it and use the arrow keys) for the tooltip -->
+        <div class="kit-stack" data-dashboard="evolution" data-kit-case="Evolution charts" data-kit-case-detail="Data grouping, legends that show and hide a series, tooltips on hover and with the arrow keys" hidden>
+          <section class="rp-tile" data-kit-chart="gri" aria-labelledby="griTitle">
+            <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-text-subtitle2" id="griTitle">Global Review Index™ Evolution</h2></div>
+              <div class="rp-tile-title-actions">
+                <div class="rp-select rp-select-size-small" style="width: 160px" id="griGrouping" data-redraw="gri" data-rp-placeholder="Select">
+                  <span class="rp-field-label">Data grouping</span>
+                  <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Data grouping"><span class="rp-select-value">Daily</span></button>
+                  <div class="rp-menu" role="listbox"><button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">Daily</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">Weekly</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">Monthly</button></div>
+                </div>
+              </div>
+            </div>
+            <div class="rp-tile-content">
+              <svg class="kit-chart" id="griChart" tabindex="0" role="img" aria-label="Global Review Index™ evolution, 1 Jan 2026 - 31 Mar 2026, against the previous period. Arrow keys read each point"></svg>
+              <div class="kit-legend kit-legend-center">
+                <button type="button" class="kit-legend-item" aria-pressed="true" data-kit-series="gri"><span class="kit-legend-mark kit-legend-mark-line" style="--kit-series: var(--kit-chart-berry)"></span>Global Review Index™</button>
+                <button type="button" class="kit-legend-item" aria-pressed="true" data-kit-series="griPrev"><span class="kit-legend-mark kit-legend-mark-dotted" style="--kit-series: var(--kit-chart-berry)"></span>Global Review Index™ (Previous Period)</button>
+              </div>
+            </div>
+          </section>
+          <section class="rp-tile" data-kit-chart="custom" aria-labelledby="customTitle">
+            <div class="rp-tile-title"><div class="rp-tile-title-text"><div class="dash-title"><h2 class="rp-text-subtitle2" id="customTitle">Guest Satisfaction Overview</h2><button type="button" class="rp-icon-button rp-icon-button-size-small rp-icon-button-primary" data-rp-menu="customFilters" data-rp-hover aria-haspopup="dialog" aria-expanded="false" aria-label="Filters of Guest Satisfaction Overview"><span class="rp-icon rp-icon-filter"></span></button></div></div>
+              <div class="rp-tile-title-actions">
+                <div class="rp-select rp-select-size-small" style="width: 160px" id="customGrouping" data-redraw="custom" data-rp-placeholder="Select">
+                  <span class="rp-field-label">Data grouping</span>
+                  <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Data grouping"><span class="rp-select-value">Weekly</span></button>
+                  <div class="rp-menu" role="listbox"><button type="button" class="rp-menu-item" role="option" aria-selected="false">Daily</button><button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">Weekly</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">Monthly</button></div>
+                </div>
+              </div>
+            </div>
+            <div class="rp-tile-content">
+              <svg class="kit-chart" id="customChart" tabindex="0" role="img" aria-label="Guest satisfaction overview: Global Review Index™ and Overall Score against their goals, mentions and reviews volume. Arrow keys read each point"></svg>
+              <div class="kit-legend kit-legend-columns">
+                <button type="button" class="kit-legend-item" aria-pressed="true" data-kit-series="gri"><span class="kit-legend-mark kit-legend-mark-area" style="--kit-series: var(--kit-chart-berry)"></span>Global Review Index™</button>
+                <button type="button" class="kit-legend-item" aria-pressed="true" data-kit-series="overall"><span class="kit-legend-mark kit-legend-mark-line" style="--kit-series: var(--kit-chart-coral)"></span>Overall Score · Post-Stay</button>
+                <button type="button" class="kit-legend-item" aria-pressed="true" data-kit-series="mentions"><span class="kit-legend-mark kit-legend-mark-dot" style="--kit-series: var(--kit-chart-violet)"></span>Mentions Volume</button>
+                <button type="button" class="kit-legend-item" aria-pressed="false" data-kit-series="mentionsPrev"><span class="kit-legend-mark kit-legend-mark-dotted" style="--kit-series: var(--kit-chart-violet)"></span>Mentions Volume (Previous Period)</button>
+                <button type="button" class="kit-legend-item" aria-pressed="true" data-kit-series="reviews"><span class="kit-legend-mark kit-legend-mark-line" style="--kit-series: var(--kit-chart-pink)"></span>Reviews Volume</button>
+              </div>
+            </div>
+          </section>
+          <div class="kit-grid dash-split">
+            <section class="rp-tile" data-kit-chart="mentions" aria-labelledby="mentionsTitle">
+              <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-text-subtitle2" id="mentionsTitle">Mentions Evolution</h2></div>
+                <div class="rp-tile-title-actions">
+                  <div class="rp-select rp-select-size-small" style="width: 160px" id="mentionsGrouping" data-redraw="mentions" data-rp-placeholder="Select">
+                    <span class="rp-field-label">Data grouping</span>
+                    <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Data grouping"><span class="rp-select-value">Daily</span></button>
+                    <div class="rp-menu" role="listbox"><button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">Daily</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">Weekly</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">Monthly</button></div>
+                  </div>
+                </div>
+              </div>
+              <div class="rp-tile-content">
+                <svg class="kit-chart" id="mentionsChart" tabindex="0" role="img" aria-label="Mentions evolution: positive mentions above the line, negative below. Arrow keys read each point"></svg>
+                <div class="kit-legend kit-legend-center">
+                  <button type="button" class="kit-legend-item" aria-pressed="true" data-kit-series="pos"><span class="kit-legend-mark kit-legend-mark-area" style="--kit-series: var(--green-main)"></span>Positive</button>
+                  <button type="button" class="kit-legend-item" aria-pressed="true" data-kit-series="neg"><span class="kit-legend-mark kit-legend-mark-area" style="--kit-series: var(--red-main)"></span>Negative</button>
+                </div>
+              </div>
+            </section>
+            <section class="rp-tile" data-kit-chart="conversations" aria-labelledby="convTitle">
+              <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-text-subtitle2" id="convTitle">Conversations Evolution</h2></div>
+                <div class="rp-tile-title-actions chart-tools">
+                  <div class="rp-select rp-select-size-small rp-select-multiple" style="width: 232px" id="convServices" data-redraw="conversations" data-rp-all-text="All messaging services" data-rp-placeholder="Select">
+                    <span class="rp-field-label">Messaging services</span>
+                    <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Messaging services"><span class="rp-select-value">All messaging services</span></button>
+                    <div class="rp-menu" role="listbox" aria-multiselectable="true">
+                      <button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true" data-service="webchat"><span class="rp-checkbox-glyph"></span>Web Chat</button>
+                      <button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true" data-service="whatsapp"><span class="rp-checkbox-glyph"></span>WhatsApp</button>
+                      <button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true" data-service="telegram"><span class="rp-checkbox-glyph"></span>Telegram</button>
+                      <button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true" data-service="sms"><span class="rp-checkbox-glyph"></span>SMS by Twilio</button>
+                      <button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true" data-service="messenger"><span class="rp-checkbox-glyph"></span>Facebook Messenger</button>
+                      <button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true" data-service="viber"><span class="rp-checkbox-glyph"></span>Viber</button>
+                    </div>
+                  </div>
+                  <div class="rp-select rp-select-size-small" style="width: 140px" id="convGrouping" data-redraw="conversations" data-rp-placeholder="Select">
+                    <span class="rp-field-label">Data grouping</span>
+                    <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Data grouping"><span class="rp-select-value">Weekly</span></button>
+                    <div class="rp-menu" role="listbox"><button type="button" class="rp-menu-item" role="option" aria-selected="false">Daily</button><button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">Weekly</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">Monthly</button></div>
+                  </div>
+                </div>
+              </div>
+              <div class="rp-tile-content">
+                <svg class="kit-chart" id="convChart" tabindex="0" role="img" aria-label="Conversations by messaging service, stacked. Arrow keys read each period"></svg>
+                <div class="kit-legend kit-legend-center" id="convLegend">
+                  <button type="button" class="kit-legend-item" aria-pressed="true" data-kit-series="webchat"><span class="kit-legend-mark" style="--kit-series: var(--kit-chart-steel)"></span>Web Chat</button>
+                  <button type="button" class="kit-legend-item" aria-pressed="true" data-kit-series="whatsapp"><span class="kit-legend-mark" style="--kit-series: var(--kit-chart-mint)"></span>WhatsApp</button>
+                  <button type="button" class="kit-legend-item" aria-pressed="true" data-kit-series="telegram"><span class="kit-legend-mark" style="--kit-series: var(--kit-chart-sky)"></span>Telegram</button>
+                  <button type="button" class="kit-legend-item" aria-pressed="true" data-kit-series="sms"><span class="kit-legend-mark" style="--kit-series: var(--kit-chart-rose)"></span>SMS by Twilio</button>
+                  <button type="button" class="kit-legend-item" aria-pressed="true" data-kit-series="messenger"><span class="kit-legend-mark" style="--kit-series: var(--blue-50)"></span>Facebook Messenger</button>
+                  <button type="button" class="kit-legend-item" aria-pressed="true" data-kit-series="viber"><span class="kit-legend-mark" style="--kit-series: var(--kit-chart-lavender)"></span>Viber</button>
+                </div>
+              </div>
+            </section>
+          </div>
+          <section class="rp-tile" data-kit-chart="completion" aria-labelledby="completionEvoTitle">
+            <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-text-subtitle2" id="completionEvoTitle">Completion Evolution</h2></div>
+              <div class="rp-tile-title-actions chart-tools">
+                <div class="rp-select rp-select-size-small" style="width: 200px" id="completionMetric" data-redraw="completion" data-rp-placeholder="Select">
+                  <span class="rp-field-label">Metric</span>
+                  <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Metric"><span class="rp-select-value">Abandoned rate</span></button>
+                  <div class="rp-menu" role="listbox"><button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true" data-metric="abandoned">Abandoned rate</button><button type="button" class="rp-menu-item" role="option" aria-selected="false" data-metric="completed">Completion rate</button><button type="button" class="rp-menu-item" role="option" aria-selected="false" data-metric="dropoff">Drop-off rate</button></div>
+                </div>
+                <div class="rp-select rp-select-size-small" style="width: 140px" id="completionGrouping" data-redraw="completion" data-rp-placeholder="Select">
+                    <span class="rp-field-label">Data grouping</span>
+                    <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Data grouping"><span class="rp-select-value">Weekly</span></button>
+                    <div class="rp-menu" role="listbox"><button type="button" class="rp-menu-item" role="option" aria-selected="false">Daily</button><button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">Weekly</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">Monthly</button></div>
+                  </div>
+              </div>
+            </div>
+            <div class="rp-tile-content">
+              <svg class="kit-chart" id="completionChart" tabindex="0" role="img" aria-label="Evolution of the metric chosen in Metric, with its volume and the previous period, by device in the tooltip. Arrow keys read each point"></svg>
+              <div class="kit-legend series-legend"><label class="rp-form-control-label"><input type="checkbox" class="rp-checkbox kit-series-checkbox" data-kit-series="rate" style="--kit-series: var(--blue-60)" checked />Rate</label><label class="rp-form-control-label"><input type="checkbox" class="rp-checkbox kit-series-checkbox" data-kit-series="volume" style="--kit-series: var(--blue-20)" checked />Volume</label><label class="rp-form-control-label"><input type="checkbox" class="rp-checkbox kit-series-checkbox" data-kit-series="prevRate" style="--kit-series: var(--blue-40)" checked />Previous period rate</label></div>
+            </div>
+          </section>
+          <section class="rp-tile" data-kit-chart="delivery" aria-labelledby="deliveryTitle">
+            <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-text-subtitle2" id="deliveryTitle">Delivery Evolution</h2></div>
+              <div class="rp-tile-title-actions">
+                <div class="rp-select rp-select-size-small" style="width: 160px" id="deliveryGrouping" data-redraw="delivery" data-rp-placeholder="Select">
+                    <span class="rp-field-label">Data grouping</span>
+                    <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Data grouping"><span class="rp-select-value">Daily</span></button>
+                    <div class="rp-menu" role="listbox"><button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">Daily</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">Weekly</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">Monthly</button></div>
+                  </div>
+              </div>
+            </div>
+            <div class="rp-tile-content">
+              <svg class="kit-chart" id="deliveryChart" tabindex="0" role="img" aria-label="Survey delivery evolution: emails delivered, opened and bounced, surveys responded and the conversion rate for the series checked under the chart. Arrow keys read each point"></svg>
+              <div class="kit-legend kit-legend-columns" style="--kit-columns: 3"><label class="rp-form-control-label"><input type="checkbox" class="rp-checkbox kit-series-checkbox" data-kit-series="delivered" style="--kit-series: var(--green-80)" checked />Emails Delivered (4,376)</label><label class="rp-form-control-label"><input type="checkbox" class="rp-checkbox kit-series-checkbox" data-kit-series="opened" style="--kit-series: var(--kit-chart-teal)" />Emails Opened (2,849)</label><label class="rp-form-control-label"><input type="checkbox" class="rp-checkbox kit-series-checkbox" data-kit-series="responded" style="--kit-series: var(--blue-50)" checked />Surveys Responded (1,132)</label><label class="rp-form-control-label"><input type="checkbox" class="rp-checkbox kit-series-checkbox" data-kit-series="conversion" style="--kit-series: var(--kit-chart-azure)" checked />Conversion Rate (25.87%)</label><label class="rp-form-control-label"><input type="checkbox" class="rp-checkbox kit-series-checkbox" data-kit-series="bounced" style="--kit-series: var(--neutral-50)" />Emails Bounced (136)</label></div>
+            </div>
+          </section>
+        </div>
+
+        <!-- 3. Charts with a table: a checkbox in the colour of its line shows or hides it (kit-series-checkbox); the legend under the chart
+             holds checkboxes too; the goal column opens the goal editor -->
+        <div class="kit-stack" data-dashboard="tables" data-kit-case="Charts with a table" data-kit-case-detail="Checkboxes in the table and under the chart show and hide each line; a goal opens the goal editor" hidden>
+          <section class="rp-tile" data-kit-chart="depts" aria-labelledby="deptTitle">
+            <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-text-subtitle2" id="deptTitle">Indexes Evolution</h2></div>
+              <div class="rp-tile-title-actions">
+                <div class="rp-select rp-select-size-small" style="width: 160px" id="deptGrouping" data-redraw="depts" data-rp-placeholder="Select">
+                  <span class="rp-field-label">Data grouping</span>
+                  <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Data grouping"><span class="rp-select-value">Weekly</span></button>
+                  <div class="rp-menu" role="listbox"><button type="button" class="rp-menu-item" role="option" aria-selected="false">Daily</button><button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">Weekly</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">Monthly</button></div>
+                </div>
+              </div>
+            </div>
+            <div class="rp-tile-content">
+              <svg class="kit-chart" id="deptChart" tabindex="0" role="img" aria-label="Index of each department checked in the table, with the reviews. Arrow keys read each point"></svg>
+              <div class="kit-legend series-legend">
+                <label class="rp-form-control-label"><input type="checkbox" class="rp-checkbox kit-series-checkbox" data-kit-series="reviews" style="--kit-series: var(--blue-30)" checked />Reviews</label>
+                <label class="rp-form-control-label"><input type="checkbox" class="rp-checkbox kit-series-checkbox" data-kit-series="prev" style="--kit-series: var(--blue-50)" checked />Previous period</label>
+              </div>
+            </div>
+            <div class="rp-tile-table">
+              <table class="rp-table rp-table-density-compact" id="deptTable" aria-label="Departments: index, goal, reviews and mentions">
+                <thead><tr><th><button type="button" class="rp-table-sort">Department<span class="rp-icon rp-icon-sort-by"></span></button></th><th class="rp-table-numeric" data-rp-sort-first="descending"><button type="button" class="rp-table-sort">GRI™<span class="rp-icon rp-icon-sort-by"></span></button></th><th class="rp-table-numeric" data-rp-sort-first="descending"><button type="button" class="rp-table-sort" aria-label="Change in GRI™" data-rp-tooltip="Change in GRI™"><span class="rp-icon rp-icon-change"></span><span class="rp-icon rp-icon-sort-by"></span></button></th><th class="rp-table-numeric">Goal</th><th class="rp-table-numeric rp-table-sorted" aria-sort="descending" data-rp-sort-first="descending"><button type="button" class="rp-table-sort rp-table-sort-active" data-rp-sorted="descending">Reviews<span class="rp-icon rp-icon-arrow-down"></span></button></th><th class="rp-table-numeric" data-rp-sort-first="descending"><button type="button" class="rp-table-sort" aria-label="Change in reviews" data-rp-tooltip="Change in reviews"><span class="rp-icon rp-icon-change"></span><span class="rp-icon rp-icon-sort-by"></span></button></th><th><span class="rp-visually-hidden">Reviews by sentiment</span></th><th class="rp-table-numeric" data-rp-sort-first="descending"><button type="button" class="rp-table-sort">Mentions<span class="rp-icon rp-icon-sort-by"></span></button></th><th class="rp-table-numeric" data-rp-sort-first="descending"><button type="button" class="rp-table-sort" aria-label="Change in mentions" data-rp-tooltip="Change in mentions"><span class="rp-icon rp-icon-change"></span><span class="rp-icon rp-icon-sort-by"></span></button></th><th><span class="rp-visually-hidden">Mentions by sentiment</span></th></tr></thead>
+                <tbody>
+                  <tr><td><label class="rp-form-control-label"><input type="checkbox" class="rp-checkbox kit-series-checkbox" data-kit-series="gri" style="--kit-series: var(--blue-main)" checked aria-label="Show GRI™ in the chart" />GRI™</label></td><td class="rp-table-numeric">87.4%</td><td class="rp-table-numeric"><span class="rp-table-delta">+1.2</span></td><td class="rp-table-numeric" data-goal-cell="gri"><button type="button" class="kit-kpi-goal" data-goal="gri" data-rp-menu="goalPopover" aria-haspopup="dialog" aria-expanded="false" aria-label="Goal of GRI™ 85.0%, edit">85.0%</button></td><td class="rp-table-numeric">660</td><td class="rp-table-numeric"><span class="rp-table-delta">+38</span></td><td><div class="rp-volume-bar" role="img" aria-label="Reviews: 89% positive, 6% neutral, 5% negative"><div class="rp-volume-bar-value" style="width: 89%"></div><div class="rp-volume-bar-value-neutral" style="width: 6%"></div></div></td><td class="rp-table-numeric">72.4%</td><td class="rp-table-numeric"><span class="rp-table-delta">+1.8</span></td><td><div class="rp-volume-bar" role="img" aria-label="Mentions: 72.4% positive"><div class="rp-volume-bar-value" style="width: 72%"></div></div></td></tr>
+                  <tr><td><label class="rp-form-control-label"><input type="checkbox" class="rp-checkbox kit-series-checkbox" data-kit-series="service" style="--kit-series: var(--kit-chart-teal)" aria-label="Show Service in the chart" />Service</label></td><td class="rp-table-numeric">89.1%</td><td class="rp-table-numeric"><span class="rp-table-delta">+0.8</span></td><td class="rp-table-numeric" data-goal-cell="service"><button type="button" class="kit-kpi-goal" data-goal="service" data-rp-menu="goalPopover" aria-haspopup="dialog" aria-expanded="false" aria-label="Goal of Service 88.0%, edit">88.0%</button></td><td class="rp-table-numeric">412</td><td class="rp-table-numeric"><span class="rp-table-delta">+22</span></td><td><div class="rp-volume-bar" role="img" aria-label="Reviews: 91% positive, 5% neutral, 4% negative"><div class="rp-volume-bar-value" style="width: 91%"></div><div class="rp-volume-bar-value-neutral" style="width: 5%"></div></div></td><td class="rp-table-numeric">78.2%</td><td class="rp-table-numeric"><span class="rp-table-delta">+0.6</span></td><td><div class="rp-volume-bar" role="img" aria-label="Mentions: 78.2% positive"><div class="rp-volume-bar-value" style="width: 78%"></div></div></td></tr>
+                  <tr><td><label class="rp-form-control-label"><input type="checkbox" class="rp-checkbox kit-series-checkbox" data-kit-series="room" style="--kit-series: var(--kit-chart-lime)" checked aria-label="Show Room in the chart" />Room</label></td><td class="rp-table-numeric">84.6%</td><td class="rp-table-numeric"><span class="rp-table-delta">-1.0</span></td><td class="rp-table-numeric" data-goal-cell="room"><button type="button" class="rp-icon-button rp-icon-button-size-small" data-goal="room" data-rp-menu="goalPopover" aria-haspopup="dialog" aria-expanded="false" aria-label="Set a goal for Room" data-rp-tooltip="Set goal"><span class="rp-icon rp-icon-goal"></span></button></td><td class="rp-table-numeric">388</td><td class="rp-table-numeric"><span class="rp-table-delta">+12</span></td><td><div class="rp-volume-bar" role="img" aria-label="Reviews: 85% positive, 8% neutral, 7% negative"><div class="rp-volume-bar-value" style="width: 85%"></div><div class="rp-volume-bar-value-neutral" style="width: 8%"></div></div></td><td class="rp-table-numeric">66.8%</td><td class="rp-table-numeric"><span class="rp-table-delta">-0.9</span></td><td><div class="rp-volume-bar" role="img" aria-label="Mentions: 66.8% positive"><div class="rp-volume-bar-value" style="width: 67%"></div></div></td></tr>
+                  <tr><td><label class="rp-form-control-label"><input type="checkbox" class="rp-checkbox kit-series-checkbox" data-kit-series="location" style="--kit-series: var(--kit-chart-purple)" checked aria-label="Show Location in the chart" />Location</label></td><td class="rp-table-numeric">93.5%</td><td class="rp-table-numeric"><span class="rp-table-delta">+0.3</span></td><td class="rp-table-numeric" data-goal-cell="location"><button type="button" class="kit-kpi-goal" data-goal="location" data-rp-menu="goalPopover" aria-haspopup="dialog" aria-expanded="false" aria-label="Goal of Location 90.0%, edit">90.0%</button></td><td class="rp-table-numeric">356</td><td class="rp-table-numeric"><span class="rp-table-delta">+20</span></td><td><div class="rp-volume-bar" role="img" aria-label="Reviews: 95% positive, 3% neutral, 2% negative"><div class="rp-volume-bar-value" style="width: 95%"></div><div class="rp-volume-bar-value-neutral" style="width: 3%"></div></div></td><td class="rp-table-numeric">88.1%</td><td class="rp-table-numeric"><span class="rp-table-delta">+0.4</span></td><td><div class="rp-volume-bar" role="img" aria-label="Mentions: 88.1% positive"><div class="rp-volume-bar-value" style="width: 88%"></div></div></td></tr>
+                  <tr><td><label class="rp-form-control-label"><input type="checkbox" class="rp-checkbox kit-series-checkbox" data-kit-series="cleanliness" style="--kit-series: var(--kit-chart-deep-orange)" aria-label="Show Cleanliness in the chart" />Cleanliness</label></td><td class="rp-table-numeric">86.2%</td><td class="rp-table-numeric"><span class="rp-table-delta">-0.4</span></td><td class="rp-table-numeric" data-goal-cell="cleanliness"><button type="button" class="rp-icon-button rp-icon-button-size-small" data-goal="cleanliness" data-rp-menu="goalPopover" aria-haspopup="dialog" aria-expanded="false" aria-label="Set a goal for Cleanliness" data-rp-tooltip="Set goal"><span class="rp-icon rp-icon-goal"></span></button></td><td class="rp-table-numeric">298</td><td class="rp-table-numeric"><span class="rp-table-delta">+15</span></td><td><div class="rp-volume-bar" role="img" aria-label="Reviews: 87% positive, 7% neutral, 6% negative"><div class="rp-volume-bar-value" style="width: 87%"></div><div class="rp-volume-bar-value-neutral" style="width: 7%"></div></div></td><td class="rp-table-numeric">69.5%</td><td class="rp-table-numeric"><span class="rp-table-delta">-1.1</span></td><td><div class="rp-volume-bar" role="img" aria-label="Mentions: 69.5% positive"><div class="rp-volume-bar-value" style="width: 70%"></div></div></td></tr>
+                  <tr><td><label class="rp-form-control-label"><input type="checkbox" class="rp-checkbox kit-series-checkbox" data-kit-series="fnb" style="--kit-series: var(--kit-chart-pink)" aria-label="Show F&amp;B in the chart" />F&amp;B</label></td><td class="rp-table-numeric">80.9%</td><td class="rp-table-numeric"><span class="rp-table-delta">+0.5</span></td><td class="rp-table-numeric" data-goal-cell="fnb"><button type="button" class="kit-kpi-goal" data-goal="fnb" data-rp-menu="goalPopover" aria-haspopup="dialog" aria-expanded="false" aria-label="Goal of F&amp;B 82.0%, edit">82.0%</button></td><td class="rp-table-numeric">274</td><td class="rp-table-numeric"><span class="rp-table-delta">+9</span></td><td><div class="rp-volume-bar" role="img" aria-label="Reviews: 80% positive, 11% neutral, 9% negative"><div class="rp-volume-bar-value" style="width: 80%"></div><div class="rp-volume-bar-value-neutral" style="width: 11%"></div></div></td><td class="rp-table-numeric">63.7%</td><td class="rp-table-numeric"><span class="rp-table-delta">+0.2</span></td><td><div class="rp-volume-bar" role="img" aria-label="Mentions: 63.7% positive"><div class="rp-volume-bar-value" style="width: 64%"></div></div></td></tr>
+                  <tr><td><label class="rp-form-control-label"><input type="checkbox" class="rp-checkbox kit-series-checkbox" data-kit-series="value" style="--kit-series: var(--kit-chart-indigo)" checked aria-label="Show Value in the chart" />Value</label></td><td class="rp-table-numeric">81.7%</td><td class="rp-table-numeric"><span class="rp-table-delta">+2.1</span></td><td class="rp-table-numeric" data-goal-cell="value"><button type="button" class="kit-kpi-goal" data-goal="value" data-rp-menu="goalPopover" aria-haspopup="dialog" aria-expanded="false" aria-label="Goal of Value 80.0%, edit">80.0%</button></td><td class="rp-table-numeric">245</td><td class="rp-table-numeric"><span class="rp-table-delta">+31</span></td><td><div class="rp-volume-bar" role="img" aria-label="Reviews: 82% positive, 10% neutral, 8% negative"><div class="rp-volume-bar-value" style="width: 82%"></div><div class="rp-volume-bar-value-neutral" style="width: 10%"></div></div></td><td class="rp-table-numeric">61.3%</td><td class="rp-table-numeric"><span class="rp-table-delta">+3.2</span></td><td><div class="rp-volume-bar" role="img" aria-label="Mentions: 61.3% positive"><div class="rp-volume-bar-value" style="width: 61%"></div></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="rp-table-pagination" data-rp-table="deptTable" data-rp-total="7">
+              <div class="rp-table-pagination-rows"><span>Rows per page:</span>
+                <div class="rp-select rp-select-inline" data-rp-placeholder="Select">
+                  <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Rows per page"><span class="rp-select-value">5</span></button>
+                  <div class="rp-menu" role="listbox"><button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">5</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">10</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">25</button></div>
+                </div>
+              </div>
+              <span class="rp-table-pagination-range">1-5 of 7</span>
+              <div class="rp-table-pagination-actions">
+                <button type="button" class="rp-icon-button" data-rp-page="prev" aria-label="Previous page"><span class="rp-icon rp-icon-left"></span></button>
+                <button type="button" class="rp-icon-button" data-rp-page="next" aria-label="Next page"><span class="rp-icon rp-icon-right"></span></button>
+              </div>
+            </div>
+          </section>
+          <section class="rp-tile" data-kit-chart="str" aria-labelledby="strTitle">
+            <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-text-subtitle2" id="strTitle">STR Indexes Evolution</h2></div></div>
+            <div class="rp-tile-content">
+              <svg class="kit-chart" id="strChart" tabindex="0" role="img" aria-label="STR indexes in March 2024, 2025 and 2026 for each index checked in the table. Arrow keys read each period"></svg>
+            </div>
+            <div class="rp-tile-table">
+              <table class="rp-table rp-table-density-compact" aria-label="STR indexes by period: score, ranking and change in ranking">
+                <thead>
+                  <tr><th rowspan="2">Index</th><th class="rp-table-head-group" colspan="3" scope="colgroup">March 2024</th><th class="rp-table-head-group" colspan="3" scope="colgroup">March 2025</th><th class="rp-table-head-group" colspan="3" scope="colgroup">March 2026</th></tr>
+                  <tr><th class="rp-table-numeric">Score</th><th class="rp-table-numeric">Ranking</th><th class="rp-table-numeric"><span class="rp-icon rp-icon-change" role="img" aria-label="Change in ranking"></span></th><th class="rp-table-numeric">Score</th><th class="rp-table-numeric">Ranking</th><th class="rp-table-numeric"><span class="rp-icon rp-icon-change" role="img" aria-label="Change in ranking"></span></th><th class="rp-table-numeric">Score</th><th class="rp-table-numeric">Ranking</th><th class="rp-table-numeric"><span class="rp-icon rp-icon-change" role="img" aria-label="Change in ranking"></span></th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><label class="rp-form-control-label"><input type="checkbox" class="rp-checkbox kit-series-checkbox" data-kit-series="cqi" style="--kit-series: var(--kit-chart-azure)" checked aria-label="Show CQI™ in the chart" />CQI™</label></td><td class="rp-table-numeric">97.5%</td><td class="rp-table-numeric">11 / 15</td><td class="rp-table-numeric"><span class="rp-table-delta"><span class="rp-icon rp-icon-arrow-up rp-text-success" role="img" aria-label="Up"></span>1</span></td><td class="rp-table-numeric">95.8%</td><td class="rp-table-numeric">11 / 15</td><td class="rp-table-numeric"><span class="rp-table-delta">=</span></td><td class="rp-table-numeric">99.2%</td><td class="rp-table-numeric">9 / 15</td><td class="rp-table-numeric"><span class="rp-table-delta"><span class="rp-icon rp-icon-arrow-up rp-text-success" role="img" aria-label="Up"></span>2</span></td></tr>
+                  <tr><td><label class="rp-form-control-label"><input type="checkbox" class="rp-checkbox kit-series-checkbox" data-kit-series="rgi" style="--kit-series: var(--kit-chart-berry)" checked aria-label="Show RGI in the chart" />RGI</label></td><td class="rp-table-numeric">98.7</td><td class="rp-table-numeric">-</td><td class="rp-table-numeric"><span class="rp-table-delta">-</span></td><td class="rp-table-numeric">103.5</td><td class="rp-table-numeric">-</td><td class="rp-table-numeric"><span class="rp-table-delta">-</span></td><td class="rp-table-numeric">110.4</td><td class="rp-table-numeric">-</td><td class="rp-table-numeric"><span class="rp-table-delta">-</span></td></tr>
+                  <tr><td><label class="rp-form-control-label"><input type="checkbox" class="rp-checkbox kit-series-checkbox" data-kit-series="ari" style="--kit-series: var(--kit-chart-purple)" checked aria-label="Show ARI in the chart" />ARI</label></td><td class="rp-table-numeric">96.2</td><td class="rp-table-numeric">-</td><td class="rp-table-numeric"><span class="rp-table-delta">-</span></td><td class="rp-table-numeric">99.4</td><td class="rp-table-numeric">-</td><td class="rp-table-numeric"><span class="rp-table-delta">-</span></td><td class="rp-table-numeric">103.8</td><td class="rp-table-numeric">-</td><td class="rp-table-numeric"><span class="rp-table-delta">-</span></td></tr>
+                  <tr><td><label class="rp-form-control-label"><input type="checkbox" class="rp-checkbox kit-series-checkbox" data-kit-series="mpi" style="--kit-series: var(--kit-chart-coral)" checked aria-label="Show MPI in the chart" />MPI</label></td><td class="rp-table-numeric">102.6</td><td class="rp-table-numeric">-</td><td class="rp-table-numeric"><span class="rp-table-delta">-</span></td><td class="rp-table-numeric">104.1</td><td class="rp-table-numeric">-</td><td class="rp-table-numeric"><span class="rp-table-delta">-</span></td><td class="rp-table-numeric">106.3</td><td class="rp-table-numeric">-</td><td class="rp-table-numeric"><span class="rp-table-delta">-</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <hr class="rp-divider" />
+            <div class="str-source"><span class="rp-icon rp-icon-str" role="img" aria-label="STR"></span><em class="rp-text-caption rp-text-secondary">Source: STR Global, Ltd. Republication or other re-use of this data without express written permission is strictly prohibited</em></div>
+          </section>
+          <section class="rp-tile rp-tile-expanded" data-kit-chart="chatbot" aria-labelledby="chatbotTitle">
+            <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-text-subtitle2" id="chatbotTitle">Chatbot Summary</h2></div>
+              <div class="rp-tile-title-actions">
+                <div class="rp-select rp-select-size-small" style="width: 140px" id="chatbotGrouping" data-redraw="chatbot" data-rp-placeholder="Select">
+                    <span class="rp-field-label">Data grouping</span>
+                    <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Data grouping"><span class="rp-select-value">Weekly</span></button>
+                    <div class="rp-menu" role="listbox"><button type="button" class="rp-menu-item" role="option" aria-selected="false">Daily</button><button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">Weekly</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">Monthly</button></div>
+                  </div>
+              </div>
+            </div>
+            <div class="rp-tile-content">
+              <div class="kit-grid" style="--kit-columns: 5">
+                <div class="kit-kpi"><span class="kit-kpi-label">Answered by chatbot</span><span class="kit-kpi-value">91.4%</span><span class="rp-text-caption rp-text-secondary">+1.2</span><span class="kit-breakdown-bar" aria-hidden="true"><span style="width: 91.4%; background: var(--green-40)"></span><span style="flex: 1; background: var(--blue-main)"></span></span></div>
+                <div class="kit-kpi"><span class="kit-kpi-label">Escalated to agent</span><span class="kit-kpi-value">8.6%</span><span class="rp-text-caption rp-text-secondary">-1.2</span></div>
+                <div class="kit-kpi"><span class="kit-kpi-label">Queries</span><span class="kit-kpi-value">1,846</span><span class="rp-text-caption rp-text-secondary">+212</span></div>
+                <div class="kit-kpi"><span class="kit-kpi-label">Users</span><span class="kit-kpi-value">412</span><span class="rp-text-caption rp-text-secondary">+38</span></div>
+                <div class="kit-kpi"><span class="kit-kpi-label">Conversations</span><span class="kit-kpi-value">538</span><span class="rp-text-caption rp-text-secondary">+61</span></div>
+              </div>
+              <svg class="kit-chart chatbot-chart" id="chatbotChart" tabindex="0" role="img" aria-label="Queries answered by the chatbot and escalated to an agent. Arrow keys read each period"></svg>
+              <div class="kit-legend kit-legend-center">
+                <button type="button" class="kit-legend-item" aria-pressed="true" data-kit-series="answered"><span class="kit-legend-mark" style="--kit-series: var(--green-40)"></span>Answered by chatbot</button>
+                <button type="button" class="kit-legend-item" aria-pressed="true" data-kit-series="escalated"><span class="kit-legend-mark" style="--kit-series: var(--blue-main)"></span>Escalated to agent</button>
+              </div>
+            </div>
+            <div class="rp-tile-table">
+              <table class="rp-table rp-table-density-compact" id="chatbotTable" aria-label="Chatbot by messaging service">
+                <thead><tr><th><button type="button" class="rp-table-sort">Services<span class="rp-icon rp-icon-sort-by"></span></button></th><th class="rp-table-numeric" data-rp-sort-first="descending"><button type="button" class="rp-table-sort">% handled by chatbot<span class="rp-icon rp-icon-sort-by"></span></button></th><th><span class="rp-visually-hidden">Handled by the chatbot or escalated</span></th><th class="rp-table-numeric" data-rp-sort-first="descending"><button type="button" class="rp-table-sort" aria-label="Change in % handled by chatbot" data-rp-tooltip="Change in % handled by chatbot"><span class="rp-icon rp-icon-change"></span><span class="rp-icon rp-icon-sort-by"></span></button></th><th class="rp-table-numeric rp-table-sorted" aria-sort="descending" data-rp-sort-first="descending"><button type="button" class="rp-table-sort rp-table-sort-active" data-rp-sorted="descending">Volume handled by chatbot<span class="rp-icon rp-icon-arrow-down"></span></button></th><th class="rp-table-numeric" data-rp-sort-first="descending"><button type="button" class="rp-table-sort" aria-label="Change in volume handled by chatbot" data-rp-tooltip="Change in volume handled by chatbot"><span class="rp-icon rp-icon-change"></span><span class="rp-icon rp-icon-sort-by"></span></button></th><th class="rp-table-numeric" data-rp-sort-first="descending"><button type="button" class="rp-table-sort">Conversations<span class="rp-icon rp-icon-sort-by"></span></button></th><th class="rp-table-numeric" data-rp-sort-first="descending"><button type="button" class="rp-table-sort" aria-label="Change in conversations" data-rp-tooltip="Change in conversations"><span class="rp-icon rp-icon-change"></span><span class="rp-icon rp-icon-sort-by"></span></button></th></tr></thead>
+                <tbody>
+                  <tr class="rp-table-row-highlighted" data-rp-static><td><strong>All services</strong></td><td class="rp-table-numeric">91.4%</td><td><span class="kit-breakdown-bar" role="img" aria-label="91.4% handled by the chatbot"><span style="width: 91.4%; background: var(--green-40)"></span><span style="flex: 1; background: var(--blue-main)"></span></span></td><td class="rp-table-numeric"><span class="rp-table-delta">+1.2</span></td><td class="rp-table-numeric">1,687</td><td class="rp-table-numeric"><span class="rp-table-delta">+205</span></td><td class="rp-table-numeric">538</td><td class="rp-table-numeric"><span class="rp-table-delta">+61</span></td></tr>
+                  <tr class="rp-tile-expand-content"><td><span class="rp-form-control-label"><span class="rp-icon rp-icon-chat rp-text-active" aria-hidden="true"></span>Web Chat</span></td><td class="rp-table-numeric">94.2%</td><td><span class="kit-breakdown-bar" role="img" aria-label="94.2% handled by the chatbot"><span style="width: 94.2%; background: var(--green-40)"></span><span style="flex: 1; background: var(--blue-main)"></span></span></td><td class="rp-table-numeric"><span class="rp-table-delta">+0.9</span></td><td class="rp-table-numeric">1,124</td><td class="rp-table-numeric"><span class="rp-table-delta">+143</span></td><td class="rp-table-numeric">352</td><td class="rp-table-numeric"><span class="rp-table-delta">+40</span></td></tr>
+                  <tr class="rp-tile-expand-content"><td><span class="rp-form-control-label"><span class="rp-icon rp-icon-whatsapp-color" aria-hidden="true"></span>WhatsApp</span></td><td class="rp-table-numeric">89.6%</td><td><span class="kit-breakdown-bar" role="img" aria-label="89.6% handled by the chatbot"><span style="width: 89.6%; background: var(--green-40)"></span><span style="flex: 1; background: var(--blue-main)"></span></span></td><td class="rp-table-numeric"><span class="rp-table-delta">+1.8</span></td><td class="rp-table-numeric">482</td><td class="rp-table-numeric"><span class="rp-table-delta">+67</span></td><td class="rp-table-numeric">142</td><td class="rp-table-numeric"><span class="rp-table-delta">+19</span></td></tr>
+                  <tr class="rp-tile-expand-content"><td><span class="rp-form-control-label"><span class="rp-icon rp-icon-viber-color" aria-hidden="true"></span>Viber</span></td><td class="rp-table-numeric">72.3%</td><td><span class="kit-breakdown-bar" role="img" aria-label="72.3% handled by the chatbot"><span style="width: 72.3%; background: var(--green-40)"></span><span style="flex: 1; background: var(--blue-main)"></span></span></td><td class="rp-table-numeric"><span class="rp-table-delta">-3.5</span></td><td class="rp-table-numeric">81</td><td class="rp-table-numeric"><span class="rp-table-delta">-5</span></td><td class="rp-table-numeric">44</td><td class="rp-table-numeric"><span class="rp-table-delta">+2</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <button type="button" class="rp-tile-expand" aria-expanded="true" data-rp-label-expanded="Hide services" data-rp-label-collapsed="Show services"><span class="rp-tile-expand-label">Hide services</span><span class="rp-icon rp-icon-down"></span></button>
+          </section>
+          <section class="rp-tile" data-kit-chart="articles" aria-labelledby="articlesTitle">
+            <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-text-subtitle2" id="articlesTitle">Missing Information Chatbot Articles</h2><p class="rp-tile-title-secondary">The chatbot can't answer guests when this information is missing, so it hands them to an agent. Fill it in under <a class="rp-link" href="#" data-rp-snackbar="Opens Establishment Profile" data-rp-snackbar-variant="info">Establishment Profile</a>.</p></div></div>
+            <div class="rp-tile-content">
+              <svg class="kit-chart" id="articlesChart" tabindex="0" role="img" aria-label="Share of the undefined chatbot answers per article. Arrow keys read each article"></svg>
+            </div>
+            <div class="rp-tile-table">
+              <table class="rp-table rp-table-density-compact" id="articlesTable" aria-label="Chatbot articles with missing information">
+                <thead><tr><th><button type="button" class="rp-table-sort">Articles<span class="rp-icon rp-icon-sort-by"></span></button></th><th class="rp-table-numeric rp-table-sorted" aria-sort="descending" data-rp-sort-first="descending"><button type="button" class="rp-table-sort rp-table-sort-active" data-rp-sorted="descending">Total undefined<span class="rp-icon rp-icon-arrow-down"></span></button></th><th class="rp-table-numeric" data-rp-sort-first="descending"><button type="button" class="rp-table-sort" aria-label="Change in total undefined" data-rp-tooltip="Change in total undefined"><span class="rp-icon rp-icon-change"></span><span class="rp-icon rp-icon-sort-by"></span></button></th><th class="rp-table-numeric" data-rp-sort-first="descending"><button type="button" class="rp-table-sort">% of undefined<span class="rp-icon rp-icon-sort-by"></span></button></th><th><span class="rp-visually-hidden">Share of undefined</span></th><th class="rp-table-numeric" data-rp-sort-first="descending"><button type="button" class="rp-table-sort" aria-label="Change in % of undefined" data-rp-tooltip="Change in % of undefined"><span class="rp-icon rp-icon-change"></span><span class="rp-icon rp-icon-sort-by"></span></button></th></tr></thead>
+                <tbody>
+                  <tr class="rp-table-row-highlighted" data-rp-static><td><strong>All</strong></td><td class="rp-table-numeric">50</td><td class="rp-table-numeric"><span class="rp-table-delta">-6</span></td><td class="rp-table-numeric">100%</td><td><span class="kit-breakdown-bar" role="img" aria-label="100% of undefined"><span style="width: 100%; background: var(--red-main)"></span><span style="flex: 1; background: var(--neutral-50)"></span></span></td><td class="rp-table-numeric"><span class="rp-table-delta">0</span></td></tr>
+                  <tr><td><a class="rp-link" href="#" data-rp-snackbar="Opens Establishment Profile › Breakfast Included" data-rp-snackbar-variant="info">Breakfast Included</a></td><td class="rp-table-numeric">14</td><td class="rp-table-numeric"><span class="rp-table-delta">+2</span></td><td class="rp-table-numeric">28%</td><td><span class="kit-breakdown-bar" role="img" aria-label="28% of undefined"><span style="width: 28%; background: var(--red-main)"></span><span style="flex: 1; background: var(--neutral-50)"></span></span></td><td class="rp-table-numeric"><span class="rp-table-delta">+6.6</span></td></tr>
+                  <tr><td><a class="rp-link" href="#" data-rp-snackbar="Opens Establishment Profile › Restaurant Kids" data-rp-snackbar-variant="info">Restaurant Kids</a></td><td class="rp-table-numeric">11</td><td class="rp-table-numeric"><span class="rp-table-delta">-2</span></td><td class="rp-table-numeric">22%</td><td><span class="kit-breakdown-bar" role="img" aria-label="22% of undefined"><span style="width: 22%; background: var(--red-main)"></span><span style="flex: 1; background: var(--neutral-50)"></span></span></td><td class="rp-table-numeric"><span class="rp-table-delta">-1.2</span></td></tr>
+                  <tr><td><a class="rp-link" href="#" data-rp-snackbar="Opens Establishment Profile › TV Instructions" data-rp-snackbar-variant="info">TV Instructions</a></td><td class="rp-table-numeric">9</td><td class="rp-table-numeric"><span class="rp-table-delta">+1</span></td><td class="rp-table-numeric">18%</td><td><span class="kit-breakdown-bar" role="img" aria-label="18% of undefined"><span style="width: 18%; background: var(--red-main)"></span><span style="flex: 1; background: var(--neutral-50)"></span></span></td><td class="rp-table-numeric"><span class="rp-table-delta">+3.7</span></td></tr>
+                  <tr><td><a class="rp-link" href="#" data-rp-snackbar="Opens Establishment Profile › Restaurant Special Diets" data-rp-snackbar-variant="info">Restaurant Special Diets</a></td><td class="rp-table-numeric">7</td><td class="rp-table-numeric"><span class="rp-table-delta">-2</span></td><td class="rp-table-numeric">14%</td><td><span class="kit-breakdown-bar" role="img" aria-label="14% of undefined"><span style="width: 14%; background: var(--red-main)"></span><span style="flex: 1; background: var(--neutral-50)"></span></span></td><td class="rp-table-numeric"><span class="rp-table-delta">-2.1</span></td></tr>
+                  <tr><td><a class="rp-link" href="#" data-rp-snackbar="Opens Establishment Profile › Express Check-Out Info" data-rp-snackbar-variant="info">Express Check-Out Info</a></td><td class="rp-table-numeric">4</td><td class="rp-table-numeric"><span class="rp-table-delta">-2</span></td><td class="rp-table-numeric">8%</td><td><span class="kit-breakdown-bar" role="img" aria-label="8% of undefined"><span style="width: 8%; background: var(--red-main)"></span><span style="flex: 1; background: var(--neutral-50)"></span></span></td><td class="rp-table-numeric"><span class="rp-table-delta">-2.7</span></td></tr>
+                  <tr><td><a class="rp-link" href="#" data-rp-snackbar="Opens Establishment Profile › Parking Prices" data-rp-snackbar-variant="info">Parking Prices</a></td><td class="rp-table-numeric">3</td><td class="rp-table-numeric"><span class="rp-table-delta">-1</span></td><td class="rp-table-numeric">6%</td><td><span class="kit-breakdown-bar" role="img" aria-label="6% of undefined"><span style="width: 6%; background: var(--red-main)"></span><span style="flex: 1; background: var(--neutral-50)"></span></span></td><td class="rp-table-numeric"><span class="rp-table-delta">-1.1</span></td></tr>
+                  <tr><td><a class="rp-link" href="#" data-rp-snackbar="Opens Establishment Profile › Spa Opening Hours" data-rp-snackbar-variant="info">Spa Opening Hours</a></td><td class="rp-table-numeric">2</td><td class="rp-table-numeric"><span class="rp-table-delta">-2</span></td><td class="rp-table-numeric">4%</td><td><span class="kit-breakdown-bar" role="img" aria-label="4% of undefined"><span style="width: 4%; background: var(--red-main)"></span><span style="flex: 1; background: var(--neutral-50)"></span></span></td><td class="rp-table-numeric"><span class="rp-table-delta">-3.1</span></td></tr>
+                  <tr><td><a class="rp-link" href="#" data-rp-snackbar="Opens Establishment Profile › Pet Policy" data-rp-snackbar-variant="info">Pet Policy</a></td><td class="rp-table-numeric">0</td><td class="rp-table-numeric"><span class="rp-table-delta">0</span></td><td class="rp-table-numeric">0%</td><td><span class="kit-breakdown-bar" role="img" aria-label="0% of undefined"><span style="width: 0%; background: var(--red-main)"></span><span style="flex: 1; background: var(--neutral-50)"></span></span></td><td class="rp-table-numeric"><span class="rp-table-delta">0</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- 5. Funnels: KPI rows, a flow from opened to completed (hover a band or a step), the conversion funnel (hover a step: the dark
+             tooltip) with its distribution table; choosing a group in the top bar shows the establishments instead -->
+        <div class="kit-stack" data-dashboard="funnels" data-kit-case="Funnels" data-kit-case-detail="KPI rows with rate bars, a flow chart, a funnel with a dark tooltip and its tables (choose a group in the top bar for the establishments)" hidden>
+          <section class="rp-tile" aria-labelledby="completionTitle">
+            <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-text-subtitle2" id="completionTitle">Completion</h2></div></div>
+            <div class="rp-tile-content"><div class="kit-grid" style="--kit-columns: 3">
+              <div class="kit-kpi"><span class="kit-kpi-label">Completed</span><span class="kit-kpi-value">642</span><span class="rp-text-caption rp-text-secondary">+58</span></div>
+              <div class="kit-kpi"><span class="kit-kpi-label">Completion rate</span><span class="kit-kpi-value">51.77%</span><span class="rp-text-caption rp-text-secondary">+2.10</span><svg class="kpi-bar" id="barCompletion" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+              <div class="kit-kpi"><span class="kit-kpi-label">Average completion time</span><span class="kit-kpi-value">4m 12s</span><span class="rp-text-caption rp-text-secondary">-18s</span></div>
+            </div></div>
+          </section>
+          <section class="rp-tile" aria-labelledby="dropoffTitle">
+            <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-text-subtitle2" id="dropoffTitle">Drop-Off</h2></div></div>
+            <div class="rp-tile-content"><div class="kit-grid" style="--kit-columns: 3">
+              <div class="kit-kpi"><span class="kit-kpi-label">Drop-off</span><span class="kit-kpi-value">226</span><span class="rp-text-caption rp-text-secondary">+13</span></div>
+              <div class="kit-kpi"><span class="kit-kpi-label">Drop-off rate</span><span class="kit-kpi-value">18.23%</span><span class="rp-text-caption rp-text-secondary">-0.86</span><svg class="kpi-bar" id="barDropoff" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+              <div class="kit-kpi"><span class="kit-kpi-label">Average drop-off time</span><span class="kit-kpi-value">1h 05m 40s</span><span class="rp-text-caption rp-text-secondary">+2m 10s</span></div>
+            </div></div>
+          </section>
+          <section class="rp-tile" data-kit-chart="flow" aria-labelledby="flowTitle">
+            <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-text-subtitle2" id="flowTitle">Completion Funnel</h2></div></div>
+            <div class="rp-tile-content">
+              <svg class="kit-chart" id="flowChart" tabindex="0" role="img" aria-label="Completion funnel: 1,240 opened, 868 started and 372 abandoned, 642 completed and 226 dropped off. Arrow keys read each step"></svg>
+            </div>
+          </section>
+          <section class="rp-tile" aria-labelledby="deliverySummaryTitle">
+            <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-text-subtitle2" id="deliverySummaryTitle">Delivery Summary</h2></div></div>
+            <div class="rp-tile-content"><div class="kit-grid" style="--kit-columns: 3">
+              <div class="kit-kpi"><span class="kit-kpi-label">Emails delivered</span><span class="kit-kpi-value">4,376</span><span class="rp-text-caption rp-text-secondary">+212</span></div>
+              <div class="kit-kpi"><span class="kit-kpi-label">Surveys responded</span><span class="kit-kpi-value">1,132</span><span class="rp-text-caption rp-text-secondary">+86</span></div>
+              <div class="kit-kpi"><span class="kit-kpi-label">Conversion rate</span><span class="kit-kpi-value">25.87%</span><span class="rp-text-caption rp-text-secondary">+0.92</span><svg class="kpi-bar" id="barConversion" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+            </div></div>
+          </section>
+          <section class="rp-tile" data-kit-chart="funnel" aria-labelledby="funnelTitle">
+            <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-text-subtitle2" id="funnelTitle">Conversion Funnel</h2></div></div>
+            <div class="rp-tile-content">
+              <svg class="kit-chart" id="funnelChart" tabindex="0" role="img" aria-label="Conversion funnel: 4,820 guests uploaded, 4,512 emails sent, 4,376 delivered, 2,849 opened, 1,132 surveys responded. Arrow keys read each step"></svg>
+            </div>
+            <div class="rp-tile-table" data-funnel-view="establishment">
+              <table class="rp-table rp-table-density-compact" aria-label="Distribution of the survey emails, first delivery and reminder">
+                <thead><tr><th>Distribution</th><th class="rp-table-numeric">1st delivery</th><th class="rp-table-numeric">Reminder</th><th class="rp-table-numeric">Total</th></tr></thead>
+                <tbody>
+                  <tr class="rp-table-row-highlighted"><td>Guests Uploaded</td><td class="rp-table-numeric">4,820</td><td class="rp-table-numeric"></td><td class="rp-table-numeric">4,820</td></tr>
+                  <tr class="rp-table-row-highlighted"><td>Emails Sent</td><td class="rp-table-numeric">3,708</td><td class="rp-table-numeric">804</td><td class="rp-table-numeric">4,512</td></tr>
+                  <tr><td>Collection Rate (Sent / Guests Uploaded)</td><td class="rp-table-numeric">76.93%</td><td class="rp-table-numeric">16.68%</td><td class="rp-table-numeric">93.61%</td></tr>
+                  <tr><td><span class="rp-text-secondary">Emails Bounced</span></td><td class="rp-table-numeric"><span class="rp-text-secondary">112</span></td><td class="rp-table-numeric"><span class="rp-text-secondary">24</span></td><td class="rp-table-numeric"><span class="rp-text-secondary">136</span></td></tr>
+                  <tr><td><span class="rp-text-secondary">Bounced Rate (Bounced / Sent)</span></td><td class="rp-table-numeric"><span class="rp-text-secondary">3.02%</span></td><td class="rp-table-numeric"><span class="rp-text-secondary">2.99%</span></td><td class="rp-table-numeric"><span class="rp-text-secondary">3.01%</span></td></tr>
+                  <tr class="rp-table-row-highlighted"><td>Emails Delivered</td><td class="rp-table-numeric">3,596</td><td class="rp-table-numeric">780</td><td class="rp-table-numeric">4,376</td></tr>
+                  <tr><td>Email Quality Rate ((Delivered + Soft Bounced) / Guests Uploaded)</td><td class="rp-table-numeric">75.15%</td><td class="rp-table-numeric"></td><td class="rp-table-numeric">91.20%</td></tr>
+                  <tr><td>Delivered Rate (Delivered / Sent)</td><td class="rp-table-numeric">96.98%</td><td class="rp-table-numeric">97.01%</td><td class="rp-table-numeric">96.99%</td></tr>
+                  <tr class="rp-table-row-highlighted"><td>Emails Opened</td><td class="rp-table-numeric">2,377</td><td class="rp-table-numeric">472</td><td class="rp-table-numeric">2,849</td></tr>
+                  <tr><td>Emails Opened Rate (Opened / Delivered)</td><td class="rp-table-numeric">66.10%</td><td class="rp-table-numeric">60.51%</td><td class="rp-table-numeric">65.11%</td></tr>
+                  <tr class="rp-table-row-highlighted"><td>Surveys Responded</td><td class="rp-table-numeric"></td><td class="rp-table-numeric"></td><td class="rp-table-numeric">1,132</td></tr>
+                  <tr><td>Conversion Rate (Answered / Delivered)</td><td class="rp-table-numeric"></td><td class="rp-table-numeric"></td><td class="rp-table-numeric">25.87%</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="rp-tile-table" data-funnel-view="group" hidden>
+              <table class="rp-table rp-table-density-compact" id="funnelEstablishments" aria-label="Conversion funnel by establishment">
+                <thead><tr><th><button type="button" class="rp-table-sort">Establishment<span class="rp-icon rp-icon-sort-by"></span></button></th><th class="rp-table-numeric" data-rp-sort-first="descending"><button type="button" class="rp-table-sort">Sent<span class="rp-icon rp-icon-sort-by"></span></button></th><th class="rp-table-numeric" data-rp-sort-first="descending"><button type="button" class="rp-table-sort">Bounced<span class="rp-icon rp-icon-sort-by"></span></button></th><th class="rp-table-numeric" data-rp-sort-first="descending"><button type="button" class="rp-table-sort">Delivered<span class="rp-icon rp-icon-sort-by"></span></button></th><th class="rp-table-numeric" data-rp-sort-first="descending"><button type="button" class="rp-table-sort">Opened<span class="rp-icon rp-icon-sort-by"></span></button></th><th class="rp-table-numeric" data-rp-sort-first="descending"><button type="button" class="rp-table-sort">Responded<span class="rp-icon rp-icon-sort-by"></span></button></th><th class="rp-table-numeric rp-table-sorted" aria-sort="descending" data-rp-sort-first="descending"><button type="button" class="rp-table-sort rp-table-sort-active" data-rp-sorted="descending">Conversion rate<span class="rp-icon rp-icon-arrow-down"></span></button></th><th><span class="rp-visually-hidden">Conversion rate bar</span></th></tr></thead>
+                <tbody>
+                  <tr class="rp-table-row-highlighted" data-rp-static><td>Coastal Hotels Group</td><td class="rp-table-numeric">18,426</td><td class="rp-table-numeric">3.12%</td><td class="rp-table-numeric">17,851</td><td class="rp-table-numeric">11,284</td><td class="rp-table-numeric">4,402</td><td class="rp-table-numeric">24.66%</td><td><span class="kit-breakdown-bar" aria-hidden="true"><span style="width: 82%; background: var(--blue-80)"></span></span></td></tr>
+                  <tr><td>Azure Bay Hotel</td><td class="rp-table-numeric">5,214</td><td class="rp-table-numeric">2.88%</td><td class="rp-table-numeric">5,064</td><td class="rp-table-numeric">3,262</td><td class="rp-table-numeric">1,368</td><td class="rp-table-numeric">27.01%</td><td><span class="kit-breakdown-bar" aria-hidden="true"><span style="width: 90%; background: var(--blue-80)"></span></span></td></tr>
+                  <tr><td>Grand Marina Resort &amp; Spa</td><td class="rp-table-numeric">4,512</td><td class="rp-table-numeric">3.01%</td><td class="rp-table-numeric">4,376</td><td class="rp-table-numeric">2,849</td><td class="rp-table-numeric">1,132</td><td class="rp-table-numeric">25.87%</td><td><span class="kit-breakdown-bar" aria-hidden="true"><span style="width: 86%; background: var(--blue-80)"></span></span></td></tr>
+                  <tr><td>Seaside Palace</td><td class="rp-table-numeric">3,870</td><td class="rp-table-numeric">3.41%</td><td class="rp-table-numeric">3,738</td><td class="rp-table-numeric">2,301</td><td class="rp-table-numeric">851</td><td class="rp-table-numeric">22.77%</td><td><span class="kit-breakdown-bar" aria-hidden="true"><span style="width: 76%; background: var(--blue-80)"></span></span></td></tr>
+                  <tr><td>Harbor View Suites</td><td class="rp-table-numeric">2,742</td><td class="rp-table-numeric">3.28%</td><td class="rp-table-numeric">2,652</td><td class="rp-table-numeric">1,640</td><td class="rp-table-numeric">598</td><td class="rp-table-numeric">22.55%</td><td><span class="kit-breakdown-bar" aria-hidden="true"><span style="width: 75%; background: var(--blue-80)"></span></span></td></tr>
+                  <tr><td>Cliff Edge Resort</td><td class="rp-table-numeric">2,088</td><td class="rp-table-numeric">3.21%</td><td class="rp-table-numeric">2,021</td><td class="rp-table-numeric">1,232</td><td class="rp-table-numeric">453</td><td class="rp-table-numeric">22.41%</td><td><span class="kit-breakdown-bar" aria-hidden="true"><span style="width: 75%; background: var(--blue-80)"></span></span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- 4. More chart types: a pie with its answers, the key drivers (click a word), the quadrant (Display picks the index) and the
+             busy hours heat map (Messaging services filters it) -->
+        <div class="kit-stack" data-dashboard="more" data-kit-case="More chart types" data-kit-case-detail="Pie, word cloud with a click popover, quadrant with a Display select, heat map with a filter" hidden>
+          <section class="rp-tile" aria-labelledby="usefulTitle">
+            <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-text-subtitle2" id="usefulTitle">Did Guests Find Your Response Useful?</h2></div></div>
+            <div class="rp-tile-content useful">
+              <div class="kit-kpi"><span class="kit-kpi-label">Common answer</span><span class="kit-kpi-value"><span class="rp-text-success">Yes</span> 72.3%</span><span class="rp-text-caption rp-text-secondary">+4.1</span></div>
+              <div class="kit-kpi"><span class="kit-kpi-label">Answers</span><span class="kit-kpi-value">1,084 <span class="rp-text-body1 rp-text-secondary">/ 1,500</span></span><span class="rp-text-caption rp-text-secondary">+152</span></div>
+              <svg class="kit-chart useful-pie" id="usefulPie" viewBox="0 0 200 200" tabindex="0" role="img" aria-label="Answers: Yes 72.3%, No 27.7%. Arrow keys read each answer"></svg>
+              <div class="kit-breakdown" style="grid-template-columns: minmax(0, 1fr) auto">
+                <span class="kit-legend-item"><span class="kit-legend-mark kit-legend-mark-dot" style="--kit-series: var(--green-main)"></span>Yes</span><strong>72.3%</strong>
+                <span class="kit-legend-item"><span class="kit-legend-mark kit-legend-mark-dot" style="--kit-series: var(--red-main)"></span>No</span><strong>27.7%</strong>
+              </div>
+            </div>
+          </section>
+          <section class="rp-tile" aria-labelledby="driversTitle">
+            <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-text-subtitle2" id="driversTitle">GRI™ Key Drivers</h2><p class="rp-tile-title-secondary">The bigger the word, the more it weighs on the GRI™: green raises it, orange lowers it</p></div></div>
+            <div class="rp-tile-content"><div class="kit-word-cloud" id="wordCloud" role="group" aria-labelledby="driversTitle"></div></div>
+          </section>
+          <section class="rp-tile" data-kit-chart="quadrant" aria-labelledby="quadTitle">
+            <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-text-subtitle2" id="quadTitle">Quadrant</h2></div>
+              <div class="rp-tile-title-actions">
+                <div class="rp-select rp-select-size-small" style="width: 280px" id="quadDisplay" data-redraw="quadrant" data-rp-placeholder="Select">
+                  <span class="rp-field-label">Display</span>
+                  <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Display"><span class="rp-select-value">CQI™ vs Occupancy Index (MPI)</span></button>
+                  <div class="rp-menu" role="listbox"><button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true" data-index="mpi">CQI™ vs Occupancy Index (MPI)</button><button type="button" class="rp-menu-item" role="option" aria-selected="false" data-index="ari">CQI™ vs ADR Index (ARI)</button><button type="button" class="rp-menu-item" role="option" aria-selected="false" data-index="rgi">CQI™ vs RevPAR Index (RGI)</button></div>
+                </div>
+              </div>
+            </div>
+            <div class="rp-tile-content">
+              <svg class="kit-chart" id="quadChart" tabindex="0" role="img" aria-label="Quadrant of the Competitive Quality Index™ against the selected STR index, March 2024 to March 2026. Arrow keys read each period"></svg>
+            </div>
+            <hr class="rp-divider" />
+            <div class="str-source"><span class="rp-icon rp-icon-str" role="img" aria-label="STR"></span><em class="rp-text-caption rp-text-secondary">Source: STR Global, Ltd. Republication or other re-use of this data without express written permission is strictly prohibited</em></div>
+          </section>
+          <section class="rp-tile" data-kit-chart="busy" aria-labelledby="busyTitle">
+            <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-text-subtitle2" id="busyTitle">Busy Hours</h2><p class="rp-tile-title-secondary">Each block holds the messages and conversations at that hour and weekday in the selected dates</p></div>
+              <div class="rp-tile-title-actions">
+                <div class="rp-select rp-select-size-small rp-select-multiple" style="width: 220px" id="busyServices" data-redraw="busy" data-rp-all-text="All messaging services" data-rp-placeholder="Select">
+                  <span class="rp-field-label">Messaging services</span>
+                  <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Messaging services"><span class="rp-select-value">All messaging services</span></button>
+                  <div class="rp-menu" role="listbox" aria-multiselectable="true">
+                    <button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true" data-service="webchat"><span class="rp-checkbox-glyph"></span>Web Chat</button>
+                    <button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true" data-service="whatsapp"><span class="rp-checkbox-glyph"></span>WhatsApp</button>
+                    <button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true" data-service="telegram"><span class="rp-checkbox-glyph"></span>Telegram</button>
+                    <button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true" data-service="sms"><span class="rp-checkbox-glyph"></span>SMS by Twilio</button>
+                    <button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true" data-service="messenger"><span class="rp-checkbox-glyph"></span>Facebook Messenger</button>
+                    <button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true" data-service="viber"><span class="rp-checkbox-glyph"></span>Viber</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="rp-tile-content">
+              <svg class="kit-chart" id="busyChart" tabindex="0" role="img" aria-label="Busy hours: messages per weekday and hour, darker blocks are busier. Arrow keys read each block"></svg>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="rp-menu" id="dashboardMenu" role="menu" aria-label="Dashboard actions" data-rp-align-right>
+    <button type="button" class="rp-menu-item" role="menuitem" data-rp-snackbar="Dashboard duplicated"><span class="rp-icon rp-icon-copy"></span> Duplicate</button>
+    <button type="button" class="rp-menu-item" role="menuitem" data-rp-snackbar="Opens the sharing settings" data-rp-snackbar-variant="info"><span class="rp-icon rp-icon-share"></span> Share</button>
+    <button type="button" class="rp-menu-item" role="menuitem" data-rp-snackbar="Report downloaded"><span class="rp-icon rp-icon-download"></span> Download report</button>
+  </div>
+
+  <!-- Hover popovers: the filters of a widget -->
+  <div class="rp-menu rp-popover kit-filter-summary" id="mentionsFilters" role="dialog" aria-label="Filters of Mentions Volume">
+    <div class="kit-filter-summary-chips"><span class="rp-chip rp-chip-info">Flagged mentions</span></div>
+  </div>
+  <div class="rp-menu rp-popover kit-filter-summary" id="customFilters" role="dialog" aria-labelledby="customFiltersTitle">
+    <span class="kit-filter-summary-title" id="customFiltersTitle">Metrics with applied filters</span>
+    <div class="kit-filter-summary-metric"><span class="kit-filter-summary-name"><span class="kit-legend-mark kit-legend-mark-dot" style="--kit-series: var(--kit-chart-coral)"></span>Overall Score</span><div class="kit-filter-summary-chips"><span class="rp-chip rp-chip-info">Flagged responses</span></div></div>
+    <div class="kit-filter-summary-metric"><span class="kit-filter-summary-name"><span class="kit-legend-mark kit-legend-mark-dot" style="--kit-series: var(--kit-chart-violet)"></span>Mentions Volume</span><div class="kit-filter-summary-chips"><span class="rp-chip rp-chip-info">Flagged mentions</span><span class="rp-chip rp-chip-info">Staff</span></div></div>
+    <div class="kit-filter-summary-metric"><span class="kit-filter-summary-name"><span class="kit-legend-mark kit-legend-mark-dot" style="--kit-series: var(--kit-chart-pink)"></span>Reviews Volume</span><span class="rp-text-body2">View: Not neutral</span></div>
+  </div>
+
+  <!-- Hover popovers: the breakdown of a number -->
+  <div class="rp-menu rp-popover kit-kpi-popover" id="mentionsPopover" role="dialog" aria-label="Total Mentions">
+    <div class="kpi-head"><span class="rp-text-body2 rp-text-secondary">Total Mentions</span><span class="kit-kpi-value">3,796</span><span class="rp-text-body2 rp-text-secondary">+412</span></div>
+    <div class="kit-breakdown" style="grid-template-columns: minmax(0, 1fr) auto 104px auto">
+      <span class="rp-text-success">Positive</span><span>3,491</span><span class="kit-breakdown-bar"><span style="width: 92%; background: var(--green-main)"></span></span><span>92%</span>
+      <span class="rp-text-error">Negative</span><span>305</span><span class="kit-breakdown-bar"><span style="width: 8%; background: var(--red-main)"></span></span><span>8%</span>
+    </div>
+    <a class="rp-link rp-text-body2 kpi-link" href="#" data-rp-snackbar="Opens Semantic › Mentions" data-rp-snackbar-variant="info">Go to Mentions</a>
+  </div>
+  <div class="rp-menu rp-popover kit-kpi-popover kit-kpi-popover-wide" id="reviewsPopover" role="dialog" aria-label="Total Reviews">
+    <div class="kpi-head"><span class="rp-text-body2 rp-text-secondary">Total Reviews</span><span class="kit-kpi-value">660</span><span class="rp-text-body2 rp-text-secondary">+38</span></div>
+    <div class="kit-breakdown" style="grid-template-columns: minmax(0, 1fr) auto auto auto auto 64px">
+      <span class="rp-text-success">Positive</span><span>590</span><span class="kit-breakdown-change">+31</span><span>89.4%</span><span class="kit-breakdown-change">-0.5%</span><span class="kit-breakdown-bar"><span style="width: 89.4%; background: var(--green-main)"></span></span>
+      <span class="kit-text-sentiment-neutral">Neutral</span><span>40</span><span class="kit-breakdown-change">+4</span><span>6.1%</span><span class="kit-breakdown-change">+0.3%</span><span class="kit-breakdown-bar"><span style="width: 6.1%; background: var(--orange-main)"></span></span>
+      <span class="rp-text-error">Negative</span><span>30</span><span class="kit-breakdown-change">+3</span><span>4.5%</span><span class="kit-breakdown-change">+0.2%</span><span class="kit-breakdown-bar"><span style="width: 4.5%; background: var(--red-main)"></span></span>
+      <span class="rp-text-secondary">Not rated</span><span>0</span><span class="kit-breakdown-change">0</span><span>0%</span><span class="kit-breakdown-change">0%</span><span class="kit-breakdown-bar"></span>
+    </div>
+    <a class="rp-link rp-text-body2 kpi-link" href="#" data-rp-snackbar="Opens Reviews › Tracking" data-rp-snackbar-variant="info">Go to Reviews Tracking</a>
+  </div>
+  <div class="rp-menu rp-popover kit-kpi-popover" id="mrPopover" role="dialog" aria-label="Management Response">
+    <div class="kpi-head"><span class="rp-text-body2 rp-text-secondary">Management Response</span><span class="kit-kpi-value">78.6%</span><span class="rp-text-body2 rp-text-secondary">-2.4</span></div>
+    <svg class="kpi-bar" id="barMrPopover" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div class="kit-kpi-goal" data-goal-view="mr"><span class="rp-icon rp-icon-goal rp-text-success"></span><span class="kit-kpi-goal-text"><span>Goal 75.0%</span><span class="kit-kpi-goal-date">by 30 Jun 2026</span></span></div>
+    <div class="kit-breakdown" style="grid-template-columns: minmax(0, 1fr) auto auto 24px 56px">
+      <span class="rp-text-success">Positive</span><span>74.2%</span><span class="kit-breakdown-change">-3.1</span><span class="rp-icon rp-icon-size-20 rp-icon-goal rp-text-success" role="img" aria-label="Goal reached"></span><span>70.0%</span>
+      <span class="kit-text-sentiment-neutral">Neutral</span><span>82.5%</span><span class="kit-breakdown-change">-0.8</span><span class="rp-icon rp-icon-size-20 rp-icon-goal rp-text-secondary" role="img" aria-label="No goal"></span><span>-</span>
+      <span class="rp-text-error">Negative</span><span>91.3%</span><span class="kit-breakdown-change">+1.2</span><span class="rp-icon rp-icon-size-20 rp-icon-goal rp-text-success" role="img" aria-label="Goal reached"></span><span>90.0%</span>
+    </div>
+    <a class="rp-link rp-text-body2 kpi-link" href="#" data-rp-snackbar="Opens Reviews › Management Response" data-rp-snackbar-variant="info">Go to Management Response</a>
+  </div>
+  <div class="rp-menu rp-popover kit-kpi-popover" id="timePopover" role="dialog" aria-label="Average Response Time">
+    <div class="kpi-head"><span class="rp-text-body2 rp-text-secondary">Average Response Time</span><span class="kit-kpi-value">26 h</span><span class="rp-text-body2 rp-text-secondary">-4 h</span></div>
+    <div class="kit-breakdown-bar" id="timeBar" aria-hidden="true"></div>
+    <div class="kpi-ticks rp-text-caption rp-text-secondary" aria-hidden="true"><span>12 h</span><span>24 h</span><span>36 h</span><span>48 h</span><span>60 h</span><span>72 h</span><span>&gt; 72 h</span></div>
+    <div class="kit-kpi-goal" data-goal-view="time"><span class="rp-icon rp-icon-goal rp-text-error"></span><span class="kit-kpi-goal-text"><span>Goal 24 h</span><span class="kit-kpi-goal-date">by 30 Jun 2026</span></span></div>
+    <div class="kit-breakdown" style="grid-template-columns: minmax(0, 1fr) auto 64px">
+      <span class="rp-text-success">≤ 24 h</span><span>412</span><span>48.2%</span>
+      <span class="kit-text-sentiment-neutral">24-72 h</span><span>301</span><span>35.2%</span>
+      <span class="rp-text-error">&gt; 72 h</span><span>142</span><span>16.6%</span>
+    </div>
+  </div>
+  <div class="rp-menu rp-popover kit-kpi-popover" id="conversationsPopover" role="dialog" aria-labelledby="convPopoverTitle">
+    <span class="rp-text-subtitle2" id="convPopoverTitle">Total Conversations</span>
+    <span class="rp-text-body2">All resolved and unresolved conversations. Outbound messages that no guest replied to and no agent was assigned to are left out.</span>
+    <span class="rp-text-subtitle2">Distribution</span>
+    <div class="kit-breakdown" style="grid-template-columns: minmax(0, 1fr) auto 72px auto">
+      <span>Web Chat</span><strong>112</strong><span class="kit-breakdown-bar"><span style="width: 45.2%; background: var(--kit-chart-steel)"></span></span><span>45.2%</span>
+      <span>WhatsApp</span><strong>54</strong><span class="kit-breakdown-bar"><span style="width: 21.8%; background: var(--kit-chart-mint)"></span></span><span>21.8%</span>
+      <span>Telegram</span><strong>31</strong><span class="kit-breakdown-bar"><span style="width: 12.5%; background: var(--kit-chart-sky)"></span></span><span>12.5%</span>
+      <span>SMS by Twilio</span><strong>24</strong><span class="kit-breakdown-bar"><span style="width: 9.7%; background: var(--kit-chart-rose)"></span></span><span>9.7%</span>
+      <span>Facebook Messenger</span><strong>17</strong><span class="kit-breakdown-bar"><span style="width: 6.9%; background: var(--blue-50)"></span></span><span>6.9%</span>
+      <span>Viber</span><strong>10</strong><span class="kit-breakdown-bar"><span style="width: 4%; background: var(--kit-chart-lavender)"></span></span><span>4.0%</span>
+    </div>
+  </div>
+  <div class="rp-menu rp-popover kit-kpi-popover" id="respondPopover" role="dialog" aria-label="Total to Respond">
+    <div class="kpi-head"><span class="rp-text-body2 rp-text-secondary">Total to Respond</span><span class="kit-kpi-value">1,476</span><span class="rp-text-body2 rp-text-secondary">+118</span></div>
+    <div class="kit-breakdown" style="grid-template-columns: minmax(0, 1fr) auto auto 104px">
+      <span class="rp-text-success">Positive</span><span>1,124</span><span>76.2%</span><span class="kit-breakdown-bar"><span style="width: 76.2%; background: var(--green-main)"></span></span>
+      <span class="kit-text-sentiment-neutral">Neutral</span><span>249</span><span>16.9%</span><span class="kit-breakdown-bar"><span style="width: 16.9%; background: var(--orange-main)"></span></span>
+      <span class="rp-text-error">Negative</span><span>103</span><span>7.0%</span><span class="kit-breakdown-bar"><span style="width: 7%; background: var(--red-main)"></span></span>
+    </div>
+  </div>
+  <div class="rp-menu rp-popover kit-kpi-popover" id="responsesPopover" role="dialog" aria-label="Total Responses">
+    <div class="kpi-head"><span class="rp-text-body2 rp-text-secondary">Total Responses</span><span class="kit-kpi-value">1,132</span><span class="rp-text-body2 rp-text-secondary">+86</span></div>
+    <div class="kit-breakdown" style="grid-template-columns: minmax(0, 1fr) auto auto 104px">
+      <span class="rp-text-success">Positive</span><span>958</span><span>84.6%</span><span class="kit-breakdown-bar"><span style="width: 84.6%; background: var(--green-main)"></span></span>
+      <span class="kit-text-sentiment-neutral">Neutral</span><span>121</span><span>10.7%</span><span class="kit-breakdown-bar"><span style="width: 10.7%; background: var(--orange-main)"></span></span>
+      <span class="rp-text-error">Negative</span><span>48</span><span>4.2%</span><span class="kit-breakdown-bar"><span style="width: 4.2%; background: var(--red-main)"></span></span>
+      <span class="rp-text-secondary">Not rated</span><span>5</span><span>0.4%</span><span class="kit-breakdown-bar"><span style="width: 0.4%; background: var(--neutral-40)"></span></span>
+    </div>
+    <a class="rp-link rp-text-body2 kpi-link" href="#" data-rp-snackbar="Opens Surveys › Responses" data-rp-snackbar-variant="info">Go to Responses</a>
+  </div>
+
+  <!-- Click popovers: the goal editor (one for every goal on the page) and a key driver -->
+  <div class="rp-menu rp-popover goal-popover" id="goalPopover" role="dialog" aria-labelledby="goalTitle">
+    <h3 class="rp-text-h6" id="goalTitle">Global Review Index™ Goal</h3>
+    <div class="rp-text-field" id="goalField">
+      <label class="rp-field-label rp-field-label-required" for="goalValue">Goal</label>
+      <div class="rp-field-box"><input class="rp-field-input" id="goalValue" type="text" inputmode="decimal" value="85.0" /><span class="rp-field-adornment" id="goalUnit">%</span></div>
+      <span class="rp-field-helper" id="goalHelper">Range: 0% to 100%</span>
+    </div>
+    <div class="rp-date-picker" id="goalDateField">
+      <label class="rp-field-label rp-field-label-required" for="goalDeadline">Deadline</label>
+      <div class="rp-field-box"><span class="rp-icon rp-icon-calendar"></span><input class="rp-field-input" id="goalDeadline" type="text" value="30/06/2026" placeholder="DD/MM/YYYY" /></div>
+      <span class="rp-field-helper" id="goalDateHelper" hidden></span>
+    </div>
+    <div class="goal-actions">
+      <button type="button" class="rp-main-button" id="goalSave">Update goal</button>
+      <button type="button" class="rp-icon-button" id="goalDelete" aria-label="Delete goal" data-rp-tooltip="Delete goal"><span class="rp-icon rp-icon-delete"></span></button>
+    </div>
+  </div>
+  <div class="rp-menu rp-popover kit-kpi-popover" id="wordPopover" role="dialog" aria-labelledby="wordTitle" style="width: 300px">
+    <h3 class="rp-text-h6" id="wordTitle">Spanish</h3>
+    <div class="kpi-head"><span class="rp-text-body2 rp-text-secondary">Index</span><span class="kit-kpi-value" data-word="index">88.4%</span><span class="rp-text-body2 rp-text-secondary" data-word="indexChange">+0.6</span></div>
+    <a class="rp-link rp-text-body2 kpi-link" href="#" data-rp-snackbar="Opens Reviews › Results" data-rp-snackbar-variant="info">Go to Results</a>
+    <div class="kpi-head"><span class="rp-text-body2 rp-text-secondary">Reviews</span><span class="kit-kpi-value" data-word="reviews">230</span><span class="rp-text-body2 rp-text-secondary" data-word="reviewsChange">+12</span></div>
+    <div class="rp-volume-bar" aria-hidden="true" style="flex: none"><div class="rp-volume-bar-value" data-word="reviewsPos" style="width: 82%"></div><div class="rp-volume-bar-value-neutral" data-word="reviewsNeu" style="width: 9%"></div></div>
+    <a class="rp-link rp-text-body2 kpi-link" href="#" data-rp-snackbar="Opens Reviews › Tracking" data-rp-snackbar-variant="info">Go to Tracking</a>
+    <div class="kpi-head"><span class="rp-text-body2 rp-text-secondary">Mentions</span><span class="kit-kpi-value rp-text-success" data-word="mentions">71.1%</span><span class="rp-text-body2 rp-text-secondary" data-word="mentionsChange">+2.4</span></div>
+    <div class="rp-volume-bar" aria-hidden="true" style="flex: none"><div class="rp-volume-bar-value" data-word="mentionsPos" style="width: 71%"></div></div>
+    <a class="rp-link rp-text-body2 kpi-link" href="#" data-rp-snackbar="Opens Semantic › Results" data-rp-snackbar-variant="info">Go to Semantic Results</a>
+    <hr class="rp-divider" />
+    <div class="word-chips" data-word="chips"></div>
+  </div>
+
+  <script src="../foundation/shared.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var doc = document;
+    function $(s, r) { return (r || doc).querySelector(s); }
+    function $$(s, r) { return [].slice.call((r || doc).querySelectorAll(s)); }
+    function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function num(n, d) { return Number(n).toLocaleString('en-GB', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
+    function signed(n, d) { var s = num(Math.abs(n), d); return Number(s.replace(/,/g, '')) === 0 ? s : (n > 0 ? '+' : '-') + s; }
+    function f1(n) { return Math.round(n * 10) / 10; }
+    function pct(v) { return num(v, 2) + '%'; }
+    function count(v) { return num(v); }
+    function pick(id) { var i = $('#' + id + ' .rp-menu-item-selected'); return i ? i.textContent.trim() : ''; }
+    function services(id) { var on = {}; $$('#' + id + ' .rp-menu-item-selected').forEach(function (i) { on[i.getAttribute('data-service')] = true; }); return on; }
+    /* seeded random numbers: the sample data is the same on every load */
+    function rng(seed) {
+      var h = 2166136261;
+      for (var i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+      var a = h >>> 0;
+      return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    }
+
+    /* ── dates: 1 Jan 2026 - 31 Mar 2026 (the top bar), grouped by day, ISO week or month ── */
+    var DAYS = 90, START = Date.UTC(2026, 0, 1);
+    var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    function day(i) { return new Date(START + i * 864e5); }
+    function short(d) { return d.getUTCDate() + ' ' + MON[d.getUTCMonth()]; }
+    function long(d) { return short(d) + ' ' + d.getUTCFullYear(); }
+    function week(d) {
+      var t = new Date(d.getTime());
+      t.setUTCDate(t.getUTCDate() + 3 - (t.getUTCDay() + 6) % 7);
+      var w1 = new Date(Date.UTC(t.getUTCFullYear(), 0, 4));
+      return 1 + Math.round(((t - w1) / 864e5 - 3 + (w1.getUTCDay() + 6) % 7) / 7);
+    }
+    var BUCKETS = {};
+    function buckets(by) {
+      if (BUCKETS[by]) return BUCKETS[by];
+      var out = [];
+      for (var i = 0; i < DAYS; i++) {
+        var d = day(i), key = by === 'Monthly' ? d.getUTCMonth() : by === 'Weekly' ? week(d) : i, last = out[out.length - 1];
+        if (last && last.key === key) { last.to = i; continue; }
+        out.push({ key: key, from: i, to: i, label: by === 'Monthly' ? MON[d.getUTCMonth()] : by === 'Weekly' ? String(key) : short(d),
+          title: by === 'Monthly' ? MONTH[d.getUTCMonth()] + ' 2026' : by === 'Weekly' ? 'Week ' + key + ', from ' + long(d) : long(d) });
+      }
+      return (BUCKETS[by] = out);
+    }
+    function agg(data, b, how) {
+      var s = 0, n = 0;
+      for (var i = b.from; i <= b.to; i++) if (data[i] != null) { s += data[i]; n++; }
+      return n ? (how === 'sum' ? s : s / n) : null;
+    }
+
+    /* ── sample data: daily scores that move around their average, daily counts that add up to the totals of the cards ── */
+    function wave(seed, base, amp, jitter, lo, hi) {
+      var r = rng(seed), p = r() * 6, out = [];
+      for (var i = 0; i < DAYS; i++) out.push(Math.max(lo, Math.min(hi, base + amp * Math.sin(i / 9 + p) + amp * 0.5 * Math.sin(i / 3.3 + p * 2) + jitter * (r() * 2 - 1))));
+      return out;
+    }
+    /* whole numbers in proportion to the weights that add up to the total */
+    function alloc(w, total) {
+      var sum = w.reduce(function (t, x) { return t + x; }, 0), out = [], rest = total, frac = [];
+      w.forEach(function (x, i) { var v = total * x / sum; out[i] = Math.floor(v); rest -= out[i]; frac.push([v - out[i], i]); });
+      frac.sort(function (a, b) { return b[0] - a[0]; }).slice(0, rest).forEach(function (f) { out[f[1]]++; });
+      return out;
+    }
+    function counts(seed, total) {
+      var r = rng(seed), w = [];
+      for (var i = 0; i < DAYS; i++) w.push(0.5 + r() + ((i + 3) % 7 >= 4 ? 0.5 : 0) + (r() < 0.04 ? 2.5 : 0));
+      return alloc(w, total);
+    }
+    /* a count that follows another one day by day (opened emails follow the delivered ones), with some noise */
+    function follow(seed, base, total, jitter) { var r = rng(seed); return alloc(base.map(function (x) { return x * (1 + jitter * (r() * 2 - 1)); }), total); }
+    var D = {
+      gri: wave('gri', 87.4, 2, 1.6, 70, 99), griPrev: wave('gri-prev', 86.2, 2.6, 3, 66, 98), overall: wave('overall', 4.12, 0.1, 0.16, 1, 5),
+      mentions: counts('mentions', 3796), mentionsPrev: counts('mentions-prev', 3384), reviews: counts('reviews', 660), reviewsPrev: counts('reviews-prev', 622),
+      pos: counts('positive', 3491), neg: counts('negative', 305)
+    };
+    var DEPTS = [['gri', 'GRI™', 'var(--blue-main)', 87.4], ['service', 'Service', 'var(--kit-chart-teal)', 89.1], ['room', 'Room', 'var(--kit-chart-lime)', 84.6],
+      ['location', 'Location', 'var(--kit-chart-purple)', 93.5], ['cleanliness', 'Cleanliness', 'var(--kit-chart-deep-orange)', 86.2], ['fnb', 'F&B', 'var(--kit-chart-pink)', 80.9],
+      ['value', 'Value', 'var(--kit-chart-indigo)', 81.7]];
+    DEPTS.forEach(function (d) { D['dept-' + d[0]] = d[0] === 'gri' ? D.gri : wave('dept-' + d[0], d[3], 1.8, 2.6, 55, 100); });
+    var SERVICES = [['webchat', 'Web Chat', 'var(--kit-chart-steel)', 112], ['whatsapp', 'WhatsApp', 'var(--kit-chart-mint)', 54], ['telegram', 'Telegram', 'var(--kit-chart-sky)', 31],
+      ['sms', 'SMS by Twilio', 'var(--kit-chart-rose)', 24], ['messenger', 'Facebook Messenger', 'var(--blue-50)', 17], ['viber', 'Viber', 'var(--kit-chart-lavender)', 10]];
+    SERVICES.forEach(function (s) { D['conv-' + s[0]] = counts('conv-' + s[0], s[3]); });
+    var STR = { cats: [{ label: 'March 2024', title: 'March 2024' }, { label: 'March 2025', title: 'March 2025' }, { label: 'March 2026', title: 'March 2026' }],
+      periods: ['Mar 2024', 'Mar 2025', 'Mar 2026'], cqi: [97.5, 95.8, 99.2], rgi: [98.7, 103.5, 110.4], ari: [96.2, 99.4, 103.8], mpi: [102.6, 104.1, 106.3] };
+    /* every goal on the page: the cards, the popovers, the department table and the goal lines of the charts read it */
+    var GOALS = {
+      gri: { name: 'Global Review Index™', short: 'GRI™', value: 85, current: 87.4 },
+      mr: { name: 'Management Response', value: 75, current: 78.6 },
+      time: { name: 'Average Response Time', value: 24, current: 26, unit: ' h', min: 1, max: 168, dec: 0, up: false },
+      service: { name: 'Service', value: 88, current: 89.1 }, room: { name: 'Room', value: null, current: 84.6 },
+      location: { name: 'Location', value: 90, current: 93.5 }, cleanliness: { name: 'Cleanliness', value: null, current: 86.2 },
+      fnb: { name: 'F&B', value: 82, current: 80.9 }, value: { name: 'Value', value: 80, current: 81.7 }
+    };
+    Object.keys(GOALS).forEach(function (k) {
+      var g = GOALS[k], def = { unit: '%', min: 0, max: 100, dec: 1, up: true, deadline: '30/06/2026' };
+      Object.keys(def).forEach(function (p) { if (g[p] === undefined) g[p] = def[p]; });
+    });
+
+    /* ── tooltip parts (kit-chart-tooltip, shown by shared.js from data-kit-tip) ── */
+    function mark(s, dashed) {
+      var k = dashed ? ' kit-legend-mark-dashed' : { line: ' kit-legend-mark-line', dotted: ' kit-legend-mark-dotted', area: ' kit-legend-mark-area', column: '', dot: ' kit-legend-mark-dot' }[s.kind || 'line'];
+      return '<span class="kit-legend-mark' + k + '" style="--kit-series: ' + s.color + '"></span>';
+    }
+    function tipRow(m, text) { return '<div class="kit-chart-tooltip-row">' + m + '<span>' + esc(text) + '</span></div>'; }
+    function tipTitle(t) { return '<div class="kit-chart-tooltip-title">' + esc(t) + '</div>'; }
+    function symbol(kind, x, y, color) {
+      var st = ' style="fill: ' + color + '; stroke: var(--background-paper); stroke-width: 1.5"';
+      if (kind === 'diamond') return '<path d="M' + x + ' ' + f1(y - 6) + ' L' + f1(x + 6) + ' ' + y + ' L' + x + ' ' + f1(y + 6) + ' L' + f1(x - 6) + ' ' + y + ' Z"' + st + '/>';
+      if (kind === 'square') return '<rect x="' + f1(x - 4.5) + '" y="' + f1(y - 4.5) + '" width="9" height="9"' + st + '/>';
+      if (kind === 'triangle') return '<path d="M' + x + ' ' + f1(y - 6) + ' L' + f1(x + 6) + ' ' + f1(y + 5) + ' L' + f1(x - 6) + ' ' + f1(y + 5) + ' Z"' + st + '/>';
+      return '<circle cx="' + x + '" cy="' + y + '" r="4.5"' + st + '/>';
+    }
+
+    /* ── one renderer for the evolution charts: lines, dotted lines, areas, columns (side by side or stacked), goals, several Y axes.
+       It draws at the width of its tile (1 unit = 1px, so the text stays 12px), only the series whose legend item or checkbox is on
+       (rpSeriesVisible), an axis only while one of its series shows, and a hit column per point that carries the tooltip. ── */
+    var AXW = 48;
+    /* the top of an axis: the next value that splits into four round steps */
+    function niceMax(v) { if (!(v > 0)) return 4; var p = Math.pow(10, Math.floor(Math.log(v) / Math.LN10)), m = v / p; return [1, 1.2, 1.6, 2, 2.4, 3.2, 4, 6, 8, 10].filter(function (c) { return c >= m - 1e-9; })[0] * p; }
+    function ticks(a) { var out = [], st = (a.max - a.min) / 4; for (var k = 0; k <= 4; k++) out.push(a.min + st * k); return out; }
+    function timeChart(svg, cfg) {
+      var box = svg.parentNode.getBoundingClientRect().width;
+      if (!box) return;
+      var scope = svg.closest('[data-kit-chart]'), W = Math.max(360, Math.round(box)), H = cfg.height || 260;
+      var B = cfg.cats || buckets(cfg.by), n = B.length;
+      var vis = cfg.series.filter(function (s) { return !s.off && window.rpSeriesVisible(scope, s.key); });
+      vis.forEach(function (s) { s.v = B.map(function (b, i) { var v = s.values ? s.values[i] : agg(s.data, b, s.agg); return v == null ? null : s.neg ? -v : v; }); });
+      var axes = cfg.axes.filter(function (a) { return vis.some(function (s) { return s.axis === a.id; }); });
+      axes.forEach(function (a) {
+        if (a.range) { a.min = a.range[0]; a.max = a.range[1]; return; }
+        var top = 0;
+        B.forEach(function (b, i) {
+          var stack = 0;
+          vis.forEach(function (s) { if (s.axis !== a.id || s.v[i] == null) return; if (cfg.stacked) stack += Math.abs(s.v[i]); else top = Math.max(top, Math.abs(s.v[i])); });
+          top = Math.max(top, stack);
+        });
+        a.max = niceMax(top * 1.05); a.min = a.mirror ? -a.max : 0;
+      });
+      var left = axes.filter(function (a) { return a.side !== 'right'; }), right = axes.filter(function (a) { return a.side === 'right'; });
+      var x0 = 8 + Math.max(1, left.length) * AXW, x1 = W - 16 - right.length * AXW, y0 = 12, y1 = H - 32, slot = (x1 - x0) / n;
+      function X(i) { return x0 + slot * (i + 0.5); }
+      function Y(a, v) { return y1 - (v - a.min) / (a.max - a.min) * (y1 - y0); }
+      function axis(id) { return axes.filter(function (a) { return a.id === id; })[0]; }
+      function axisLabels(a, ax, onRight) {
+        var s = '';
+        ticks(a).forEach(function (t) { s += '<text x="' + (onRight ? ax + 6 : ax - 6) + '" y="' + f1(Y(a, t) + 4) + '" text-anchor="' + (onRight ? 'start' : 'end') + '">' + esc(a.fmt ? a.fmt(t) : num(Math.abs(t) < 1e-9 ? 0 : t, a.dec || 0)) + '</text>'; });
+        if (a.title) { var tx = onRight ? ax + AXW - 6 : ax - AXW + 6, ty = f1((y0 + y1) / 2); s += '<text x="' + tx + '" y="' + ty + '" text-anchor="middle" transform="rotate(' + (onRight ? 90 : -90) + ' ' + tx + ' ' + ty + ')">' + esc(a.title) + '</text>'; }
+        return s;
+      }
+      var o = '', g = axes[0];
+      if (g) ticks(g).forEach(function (t) { var y = f1(Y(g, t)); o += '<line x1="' + x0 + '" x2="' + f1(x1) + '" y1="' + y + '" y2="' + y + '" style="stroke: ' + (g.mirror && Math.abs(t) < 1e-9 ? 'var(--neutral-40)' : 'var(--neutral-10)') + '"/>'; });
+      left.forEach(function (a, k) { o += axisLabels(a, x0 - k * AXW, false); });
+      right.forEach(function (a, k) { o += axisLabels(a, x1 + k * AXW, true); });
+      o += '<line x1="' + x0 + '" x2="' + f1(x1) + '" y1="' + y1 + '" y2="' + y1 + '" style="stroke: var(--neutral-30)"/>';
+      var every = Math.max(1, Math.ceil(64 / slot));
+      B.forEach(function (b, i) { if (i % every === 0) o += '<text x="' + f1(X(i)) + '" y="' + (y1 + 20) + '" text-anchor="middle">' + esc(b.label) + '</text>'; });
+      var cols = vis.filter(function (s) { return s.kind === 'column'; }), lines = vis.filter(function (s) { return s.kind !== 'column'; });
+      var cw = Math.max(2, Math.min(40, slot * 0.72)), each = cfg.stacked ? cw : cw / Math.max(1, cols.length), base = B.map(function () { return 0; });
+      /* columns: the hovered period gets a light band behind them */
+      if (cols.length) B.forEach(function (b, i) { o += '<rect class="kit-chart-marker" data-kit-x="' + i + '" x="' + f1(x0 + slot * i) + '" y="' + y0 + '" width="' + f1(slot) + '" height="' + (y1 - y0) + '" style="fill: var(--blue-05)"/>'; });
+      cols.forEach(function (s, k) {
+        var a = axis(s.axis), part = '<g data-kit-series="' + s.key + '">';
+        s.v.forEach(function (v, i) {
+          if (!v) return;
+          var from = cfg.stacked ? base[i] : 0, top = Y(a, from + v), bottom = Y(a, from), x = X(i) - cw / 2 + (cfg.stacked ? 0 : k * each);
+          part += '<rect x="' + f1(x) + '" y="' + f1(top) + '" width="' + f1(Math.max(1, each - (cfg.stacked || cols.length < 2 ? 0 : 1))) + '" height="' + f1(Math.max(0.5, bottom - top)) + '" style="fill: ' + s.color + '"/>';
+          if (cfg.stacked) base[i] += v;
+        });
+        o += part + '</g>';
+      });
+      lines.forEach(function (s) {
+        var a = axis(s.axis), segs = [], cur = [], part = '<g data-kit-series="' + s.key + '">';
+        s.v.forEach(function (v, i) { if (v == null) { if (cur.length) segs.push(cur); cur = []; } else cur.push(f1(X(i)) + ' ' + f1(Y(a, v))); });
+        if (cur.length) segs.push(cur);
+        var dash = s.kind === 'dotted' ? '; stroke-dasharray: 2 4; stroke-linecap: round' : s.kind === 'dashed' ? '; stroke-dasharray: 6 4' : '';
+        segs.forEach(function (p) {
+          var d = 'M' + p.join(' L');
+          if (s.kind === 'area') {
+            var by = f1(Y(a, Math.max(a.min, Math.min(a.max, 0))));
+            part += '<path d="' + d + ' L' + p[p.length - 1].split(' ')[0] + ' ' + by + ' L' + p[0].split(' ')[0] + ' ' + by + ' Z" style="fill: ' + s.color + '; fill-opacity: ' + (s.fill || 0.3) + '; stroke: none"/>';
+          }
+          part += '<path d="' + d + '" style="fill: none; stroke: ' + s.color + '; stroke-width: 2' + dash + '; stroke-linejoin: round"/>';
+        });
+        if (s.dots) s.v.forEach(function (v, i) { if (v != null) part += symbol(s.marker, f1(X(i)), f1(Y(a, v)), s.color); });
+        if (s.goal != null) {
+          var gy = f1(Y(a, s.goal)), tx = a.side === 'right' ? x1 - 40 : x0 + 6;
+          part += '<line x1="' + x0 + '" x2="' + f1(x1) + '" y1="' + gy + '" y2="' + gy + '" style="stroke: ' + s.color + '; stroke-width: 2; stroke-dasharray: 6 4"/>' +
+            '<rect x="' + f1(tx) + '" y="' + f1(gy - 9) + '" width="34" height="18" rx="3" style="fill: ' + s.color + '"/><text x="' + f1(tx + 17) + '" y="' + f1(gy + 4) + '" text-anchor="middle" style="fill: var(--text-inverse)">Goal</text>';
+        }
+        o += part + '</g>';
+      });
+      B.forEach(function (b, i) {
+        lines.forEach(function (s) {
+          var v = s.v[i];
+          if (v == null) return;
+          var x = f1(X(i)), y = f1(Y(axis(s.axis), v));
+          o += '<g class="kit-chart-marker" data-kit-x="' + i + '" data-kit-series="' + s.key + '"><circle cx="' + x + '" cy="' + y + '" r="10" style="fill: ' + s.color + '; fill-opacity: 0.25"/>' + symbol(s.marker, x, y, s.color) + '</g>';
+        });
+        var tip = (cfg.tip || defaultTip)(b, i, vis);
+        if (tip) o += '<rect class="kit-chart-hit" x="' + f1(x0 + slot * i) + '" y="' + y0 + '" width="' + f1(slot) + '" height="' + (y1 - y0) + '" data-kit-x="' + i + '" data-kit-tip="' + esc(tip) + '"/>';
+      });
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      svg.innerHTML = o;
+    }
+    function defaultTip(b, i, vis) {
+      var h = '';
+      vis.forEach(function (s) {
+        var v = s.v[i];
+        if (v == null) return;
+        h += tipRow(mark(s), s.name + ': ' + s.fmt(Math.abs(v)));
+        if (s.goal != null) h += tipRow(mark(s, true), s.name + ' Goal: ' + s.fmt(s.goal));
+      });
+      return h && tipTitle(b.title) + h;
+    }
+
+    /* ── rings (donuts and gauges of the cards) and the pie: arcs in a 200 × 200 box ── */
+    function polar(r, a) { var t = (a - 90) * Math.PI / 180; return f1(100 + r * Math.cos(t)) + ' ' + f1(100 + r * Math.sin(t)); }
+    function arc(r0, r1, a0, a1) {
+      if (a1 - a0 > 359.9) a1 = a0 + 359.9;
+      var big = a1 - a0 > 180 ? 1 : 0, out = 'M' + polar(r1, a0) + ' A' + r1 + ' ' + r1 + ' 0 ' + big + ' 1 ' + polar(r1, a1);
+      return r0 ? out + ' L' + polar(r0, a1) + ' A' + r0 + ' ' + r0 + ' 0 ' + big + ' 0 ' + polar(r0, a0) + ' Z' : out + ' L100 100 Z';
+    }
+    function ring(id, parts, opt) {
+      var svg = doc.getElementById(id);
+      if (!svg) return;
+      opt = opt || {};
+      var total = opt.total || parts.reduce(function (t, p) { return t + p[0]; }, 0), gap = parts.length > 1 ? 1.4 : 0, at = 0, o = '';
+      if (opt.track) o += '<path d="' + arc(90, 98, 0, 360) + '" style="fill: ' + opt.track + '"/>';
+      parts.forEach(function (p) { var span = p[0] / total * 360; if (span > gap + 0.3) o += '<path d="' + arc(90, 98, at + gap / 2, at + span - gap / 2) + '" style="fill: ' + p[1] + '"/>'; at += span; });
+      if (opt.goal != null) { var ga = opt.goal / total * 360; o += '<path d="' + arc(84, 104, ga - 1, ga + 1) + '" style="fill: var(--background-paper)"/>'; }
+      (opt.labels || []).forEach(function (l) { var p = polar(114, l[0]).split(' '); o += '<text x="' + p[0] + '" y="' + f1(+p[1] + 4) + '" text-anchor="middle" style="fill: var(--text-secondary); font-size: 11px">' + esc(l[1]) + '</text>'; });
+      svg.innerHTML = o;
+    }
+    function bar(id, value, goal, color) {
+      var svg = doc.getElementById(id);
+      if (svg) svg.innerHTML = '<rect width="100" height="8" style="fill: var(--neutral-08)"/><rect width="' + value + '" height="8" style="fill: ' + color + '"/>' + (goal != null ? '<rect x="' + (goal - 0.5) + '" width="1" height="8" style="fill: var(--background-paper)"/>' : '');
+    }
+    function griRing() { ring('ringGri', [[GOALS.gri.current, 'var(--green-main)']], { total: 100, track: 'var(--neutral-08)', goal: GOALS.gri.value }); }
+    function mrBars() { bar('barMr', GOALS.mr.current, GOALS.mr.value, 'var(--blue-main)'); bar('barMrPopover', GOALS.mr.current, GOALS.mr.value, 'var(--blue-main)'); }
+    /* the response time gauge: 7 bands of 12 h, filled up to the value in its tone (≤ 24 h green, 24-72 h orange, > 72 h red) */
+    function timeRing() {
+      var v = GOALS.time.current, tone = v <= 24 ? 'var(--green-main)' : v <= 72 ? 'var(--orange-main)' : 'var(--red-main)', parts = [], labels = [];
+      for (var k = 0; k < 7; k++) { parts.push([1, v > k * 12 ? tone : 'var(--neutral-10)']); if (k) labels.push([k / 7 * 360, k * 12 + ' h']); }
+      ring('ringTime', parts, { labels: labels });
+      $('#timeBar').innerHTML = parts.map(function (p) { return '<span style="flex: 1; background: ' + p[1] + '"></span>'; }).join('');
+    }
+
+    /* ── the charts of each widget, by their data-kit-chart ── */
+    var CHARTS = {};
+    function redraw(id) { if (CHARTS[id]) CHARTS[id](); }
+    CHARTS.gri = function () {
+      timeChart($('#griChart'), { by: pick('griGrouping'), height: 260, axes: [{ id: 'gri', title: 'GRI', range: [60, 100] }],
+        series: [
+          { key: 'gri', name: 'Global Review Index™', axis: 'gri', kind: 'line', color: 'var(--kit-chart-berry)', agg: 'avg', data: D.gri, marker: 'circle', fmt: pct },
+          { key: 'griPrev', name: 'Global Review Index™ (Previous Period)', axis: 'gri', kind: 'dotted', color: 'var(--kit-chart-berry)', agg: 'avg', data: D.griPrev, marker: 'diamond', fmt: pct }
+        ] });
+    };
+    CHARTS.custom = function () {
+      timeChart($('#customChart'), { by: pick('customGrouping'), height: 280,
+        axes: [{ id: 'gri', title: 'GRI', range: [0, 100] }, { id: 'rating', side: 'right', title: 'Rating 1-5', range: [1, 5] }, { id: 'volume', side: 'right', title: 'Volume' }],
+        series: [
+          { key: 'gri', name: 'Global Review Index™', axis: 'gri', kind: 'area', fill: 0.45, color: 'var(--kit-chart-berry)', agg: 'avg', data: D.gri, marker: 'circle', fmt: pct, goal: GOALS.gri.value },
+          { key: 'overall', name: 'Overall Score · Post-Stay', axis: 'rating', kind: 'line', color: 'var(--kit-chart-coral)', agg: 'avg', data: D.overall, marker: 'triangle', fmt: function (v) { return num(v, 2); }, goal: 4.2 },
+          { key: 'mentions', name: 'Mentions Volume', axis: 'volume', kind: 'column', color: 'var(--kit-chart-violet)', agg: 'sum', data: D.mentions, fmt: count },
+          { key: 'mentionsPrev', name: 'Mentions Volume (Previous Period)', axis: 'volume', kind: 'dotted', color: 'var(--kit-chart-violet)', agg: 'sum', data: D.mentionsPrev, marker: 'diamond', fmt: count },
+          { key: 'reviews', name: 'Reviews Volume', axis: 'volume', kind: 'line', color: 'var(--kit-chart-pink)', agg: 'sum', data: D.reviews, marker: 'square', fmt: count }
+        ] });
+    };
+    CHARTS.mentions = function () {
+      timeChart($('#mentionsChart'), { by: pick('mentionsGrouping'), height: 240, axes: [{ id: 'm', mirror: true, fmt: function (v) { return num(Math.abs(v)); } }],
+        series: [
+          { key: 'pos', name: 'Positive', axis: 'm', kind: 'area', fill: 0.2, color: 'var(--green-main)', agg: 'sum', data: D.pos, marker: 'circle' },
+          { key: 'neg', name: 'Negative', axis: 'm', kind: 'area', fill: 0.2, color: 'var(--red-main)', agg: 'sum', data: D.neg, marker: 'diamond', neg: true }
+        ],
+        tip: function (b, i, vis) {
+          var t = 0, h = '';
+          vis.forEach(function (s) { t += Math.abs(s.v[i] || 0); });
+          vis.forEach(function (s) { var v = Math.abs(s.v[i] || 0); h += tipRow(mark({ kind: 'dot', color: s.color }), s.name + ': ' + num(v) + ' (' + (t ? num(v / t * 100, 1) : '0') + '%)'); });
+          return tipTitle(b.title) + '<div class="kit-chart-tooltip-total">' + esc(num(t) + (t === 1 ? ' mention' : ' mentions')) + '</div>' + h;
+        } });
+    };
+    CHARTS.conversations = function () {
+      var on = services('convServices');
+      $$('#convLegend .kit-legend-item').forEach(function (b) { b.hidden = !on[b.getAttribute('data-kit-series')]; });
+      timeChart($('#convChart'), { by: pick('convGrouping'), height: 240, stacked: true, axes: [{ id: 'c' }],
+        series: SERVICES.map(function (s) { return { key: s[0], name: s[1], axis: 'c', kind: 'column', color: s[2], agg: 'sum', data: D['conv-' + s[0]], off: !on[s[0]], fmt: count }; }),
+        tip: function (b, i, vis) {
+          var t = 0, h = '';
+          vis.forEach(function (s) { var v = s.v[i] || 0; t += v; if (v) h += tipRow(mark(s), num(v) + ' ' + s.name); });
+          return tipTitle(b.title) + '<div class="kit-chart-tooltip-total">' + esc(num(t) + (t === 1 ? ' conversation' : ' conversations')) + '</div>' + h;
+        } });
+    };
+    CHARTS.depts = function () {
+      timeChart($('#deptChart'), { by: pick('deptGrouping'), height: 260,
+        axes: [{ id: 'score', title: 'GRI™', range: [60, 100] }, { id: 'reviews', side: 'right', title: 'Reviews' }],
+        series: [
+          { key: 'reviews', name: 'Reviews', axis: 'reviews', kind: 'area', fill: 0.55, color: 'var(--blue-30)', agg: 'sum', data: D.reviews, marker: 'circle', fmt: count },
+          { key: 'prev', name: 'Reviews (Previous Period)', axis: 'reviews', kind: 'line', color: 'var(--blue-50)', agg: 'sum', data: D.reviewsPrev, marker: 'diamond', fmt: count }
+        ].concat(DEPTS.map(function (d) {
+          return { key: d[0], name: d[1], axis: 'score', kind: 'line', color: d[2], agg: 'avg', data: D['dept-' + d[0]], marker: 'circle', fmt: function (v) { return num(v, 1) + '%'; }, goal: d[0] === 'gri' ? GOALS.gri.value : null };
+        })) });
+    };
+    CHARTS.str = function () {
+      timeChart($('#strChart'), { cats: STR.cats, height: 220, axes: [{ id: 's', range: [80, 120] }],
+        series: [['cqi', 'Competitive Quality Index™', 'var(--kit-chart-azure)', 'circle', '%'], ['rgi', 'RevPAR Index (RGI)', 'var(--kit-chart-berry)', 'square', ''],
+          ['ari', 'ADR Index (ARI)', 'var(--kit-chart-purple)', 'triangle', ''], ['mpi', 'Occupancy Index (MPI)', 'var(--kit-chart-coral)', 'diamond', '']].map(function (s) {
+          return { key: s[0], name: s[1], axis: 's', kind: 'line', color: s[2], values: STR[s[0]], marker: s[3], dots: true, fmt: function (v) { return num(v, 1) + s[4]; } };
+        }) });
+    };
+    /* the pie of the answers: a hovered slice lights its halo */
+    CHARTS.useful = function () {
+      var parts = [['Yes', 784, 'var(--green-main)'], ['No', 300, 'var(--red-main)']], total = 1084, at = 0, halos = '', o = '';
+      parts.forEach(function (p, k) {
+        var span = p[1] / total * 360, share = num(p[1] / total * 100, 1) + '%';
+        halos += '<path class="kit-chart-marker" data-kit-x="' + k + '" d="' + arc(80, 92, at, at + span) + '" style="fill: ' + p[2] + '; fill-opacity: 0.25"/>';
+        o += '<path d="' + arc(0, 80, at, at + span) + '" data-kit-x="' + k + '" data-kit-tip="' + esc(tipTitle(p[0]) + tipRow(mark({ kind: 'dot', color: p[2] }), p[0] + ': ' + share)) + '" style="fill: ' + p[2] + '; stroke: var(--background-paper); stroke-width: 1.5"/>';
+        at += span;
+      });
+      $('#usefulPie').innerHTML = halos + o;
+    };
+    /* the quadrant: CQI™ (Y) against the STR index of the Display select (X); 100 splits the four quadrants */
+    var PAIRS = { mpi: ['Occupancy Index (MPI)', 'MPI'], ari: ['ADR Index (ARI)', 'ARI'], rgi: ['RevPAR Index (RGI)', 'RGI'] };
+    function quadColor(x, y) { return y >= 100 ? (x >= 100 ? 'var(--green-main)' : 'var(--blue-main)') : (x >= 100 ? 'var(--orange-main)' : 'var(--red-main)'); }
+    CHARTS.quadrant = function () {
+      var svg = $('#quadChart'), box = svg.parentNode.getBoundingClientRect().width;
+      if (!box) return;
+      var key = $('#quadDisplay .rp-menu-item-selected').getAttribute('data-index'), xs = STR[key], ys = STR.cqi, W = Math.max(420, Math.round(box)), H = 340;
+      var sx = Math.ceil(Math.max(10, Math.max.apply(null, xs.map(function (v) { return Math.abs(v - 100); })) + 4) / 5) * 5;
+      var sy = Math.ceil(Math.max(4, Math.max.apply(null, ys.map(function (v) { return Math.abs(v - 100); })) + 1) / 2) * 2;
+      var x0 = 64, x1 = W - 16, y0 = 12, y1 = H - 52, o = '';
+      function X(v) { return x0 + (v - 100 + sx) / (2 * sx) * (x1 - x0); }
+      function Y(v) { return y1 - (v - 100 + sy) / (2 * sy) * (y1 - y0); }
+      for (var v = 100 - sx; v <= 100 + sx + 1e-9; v += 5) o += '<text x="' + f1(X(v)) + '" y="' + (y1 + 18) + '" text-anchor="middle">' + num(v) + '</text>';
+      for (var w = 100 - sy; w <= 100 + sy + 1e-9; w += 2) o += '<text x="' + (x0 - 8) + '" y="' + f1(Y(w) + 4) + '" text-anchor="end">' + num(w) + '</text>';
+      o += '<rect x="' + x0 + '" y="' + y0 + '" width="' + f1(x1 - x0) + '" height="' + (y1 - y0) + '" style="fill: none; stroke: var(--neutral-20)"/>' +
+        '<line x1="' + f1(X(100)) + '" x2="' + f1(X(100)) + '" y1="' + y0 + '" y2="' + y1 + '" style="stroke: var(--neutral-50)"/><line x1="' + x0 + '" x2="' + f1(x1) + '" y1="' + f1(Y(100)) + '" y2="' + f1(Y(100)) + '" style="stroke: var(--neutral-50)"/>';
+      [['Revenue Opportunity', x0 + 12, y0 + 22, 'start', 'var(--blue-main)'], ['Optimised', x1 - 12, y0 + 22, 'end', 'var(--green-main)'], ['Problematic', x0 + 12, y1 - 12, 'start', 'var(--red-main)'], ['Revenue Risk', x1 - 12, y1 - 12, 'end', 'var(--orange-main)']].forEach(function (q) {
+        o += '<text x="' + f1(q[1]) + '" y="' + f1(q[2]) + '" text-anchor="' + q[3] + '" style="fill: ' + q[4] + '; font-size: 14px; font-weight: 600">' + q[0] + '</text>';
+      });
+      o += '<text x="' + f1((x0 + x1) / 2) + '" y="' + (H - 8) + '" text-anchor="middle">' + esc(PAIRS[key][0]) + '</text><text x="16" y="' + f1((y0 + y1) / 2) + '" text-anchor="middle" transform="rotate(-90 16 ' + f1((y0 + y1) / 2) + ')">Competitive Quality Index™</text>';
+      o += '<polyline points="' + xs.map(function (x, i) { return f1(X(x)) + ',' + f1(Y(ys[i])); }).join(' ') + '" style="fill: none; stroke: var(--orange-main); stroke-width: 1.5"/>';
+      xs.forEach(function (x, i) {
+        var cx = f1(X(x)), cy = f1(Y(ys[i])), r = i === xs.length - 1 ? 9 : 6, col = quadColor(x, ys[i]);
+        var tip = '<div class="kit-chart-tooltip-table"><span></span><span>CQI™</span><span>' + PAIRS[key][1] + '</span>';
+        for (var k = xs.length - 1; k >= 0; k--) { var c = k === i ? ' class="kit-chart-tooltip-current"' : ''; tip += '<span' + c + '>' + STR.periods[k] + '</span><span' + c + '>' + num(ys[k], 1) + '%</span><span' + c + '>' + num(xs[k], 1) + '</span>'; }
+        o += '<g class="kit-chart-marker" data-kit-x="' + i + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + (r + 7) + '" style="fill: ' + col + '; fill-opacity: 0.25"/></g>' +
+          '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" style="fill: ' + col + '; stroke: var(--background-paper); stroke-width: 2"/>' +
+          '<circle class="kit-chart-hit" cx="' + cx + '" cy="' + cy + '" r="' + (r + 8) + '" data-kit-x="' + i + '" data-kit-tip="' + esc(tip + '</div>') + '"/>';
+      });
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      svg.innerHTML = o;
+    };
+    /* busy hours: messages per weekday and hour for the messaging services of the filter, in six shades of blue */
+    var WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    var HOURS = [0.1, 0.05, 0.03, 0.02, 0.02, 0.05, 0.2, 0.5, 0.9, 1.2, 1.3, 1.1, 1, 0.9, 0.8, 0.8, 0.9, 1, 1.2, 1.3, 1.1, 0.8, 0.5, 0.25];
+    var HEAT = {};
+    SERVICES.forEach(function (s) {
+      var r = rng('busy-' + s[0]);
+      HEAT[s[0]] = WEEKDAYS.map(function (d, di) { return HOURS.map(function (h) { var x = h * (di >= 4 ? 1.5 : 1) * s[3] / 9 * (0.4 + r() * 1.2); return r() < 0.15 ? 0 : Math.round(x); }); });
+    });
+    CHARTS.busy = function () {
+      var svg = $('#busyChart'), box = svg.parentNode.getBoundingClientRect().width;
+      if (!box) return;
+      var on = services('busyServices'), W = Math.max(480, Math.round(box)), x0 = 40, cw = (W - x0) / 24, ch = 30, H = 7 * ch + 28, grid = [], max = 0, o = '';
+      var SHADES = ['var(--blue-10)', 'var(--blue-20)', 'var(--blue-30)', 'var(--blue-50)', 'var(--blue-60)', 'var(--blue-80)'];
+      WEEKDAYS.forEach(function (d, di) { grid[di] = HOURS.map(function (h, hi) { var t = 0; SERVICES.forEach(function (s) { if (on[s[0]]) t += HEAT[s[0]][di][hi]; }); max = Math.max(max, t); return t; }); });
+      function hour(hi) { return (hi < 10 ? '0' : '') + hi + ':00'; }
+      WEEKDAYS.forEach(function (d, di) {
+        o += '<text x="' + (x0 - 8) + '" y="' + f1(di * ch + ch / 2 + 4) + '" text-anchor="end">' + d.slice(0, 3) + '</text>';
+        grid[di].forEach(function (v, hi) {
+          var shade = v === 0 ? SHADES[0] : SHADES[Math.min(5, 1 + Math.floor(v / max * 5))];
+          o += '<rect x="' + f1(x0 + hi * cw + 1.5) + '" y="' + f1(di * ch + 1.5) + '" width="' + f1(cw - 3) + '" height="' + (ch - 3) + '" rx="2" style="fill: ' + shade + '" data-kit-tip="' +
+            esc(tipTitle(d + ' ' + hour(hi)) + tipRow(mark({ kind: 'dot', color: 'var(--blue-60)' }), num(v) + (v === 1 ? ' message' : ' messages'))) + '"/>';
+        });
+      });
+      var every = cw < 40 ? 2 : 1;
+      HOURS.forEach(function (h, hi) { if (hi % every === 0) o += '<text x="' + f1(x0 + hi * cw + cw / 2) + '" y="' + (7 * ch + 18) + '" text-anchor="middle">' + hour(hi) + '</text>'; });
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      svg.innerHTML = o;
+    };
+
+    /* ── completion and delivery: daily counts that add up to the cards (1,240 opened = 372 abandoned + 642 completed + 226 dropped off) ── */
+    var FLOW = { abandoned: counts('abandoned', 372), completed: counts('completed', 642), dropoff: counts('dropoff', 226) };
+    FLOW.opened = FLOW.abandoned.map(function (v, i) { return v + FLOW.completed[i] + FLOW.dropoff[i]; });
+    var MOBILE = {}, PREV_RATE = { abandoned: wave('prev-abandoned', 31.2, 2.5, 6, 5, 70), completed: wave('prev-completed', 49.7, 3, 7, 10, 90), dropoff: wave('prev-dropoff', 19.1, 2, 5, 2, 60) };
+    ['abandoned', 'completed', 'dropoff'].forEach(function (k) { var r = rng('mobile-' + k); MOBILE[k] = FLOW[k].map(function (v) { return Math.round(v * (0.45 + r() * 0.3)); }); });
+    var METRIC = { abandoned: 'abandoned', completed: 'completed', dropoff: 'dropped off' };
+    function total(data, b) { return agg(data, b, 'sum') || 0; }
+    function share(v) { return num(v, 2) + '%'; }
+    function sub(text) { return '<div class="kit-chart-tooltip-row kit-chart-tooltip-sub"><span>' + esc(text) + '</span></div>'; }
+    function bold(m, text) { return '<div class="kit-chart-tooltip-row kit-chart-tooltip-total">' + m + '<span>' + esc(text) + '</span></div>'; }
+    /* the Metric select picks what the chart shows; the tooltip splits it by device */
+    CHARTS.completion = function () {
+      var B = buckets(pick('completionGrouping')), m = $('#completionMetric .rp-menu-item-selected').getAttribute('data-metric'), what = METRIC[m];
+      var rate = B.map(function (b) { var o = total(FLOW.opened, b); return o ? total(FLOW[m], b) / o * 100 : null; });
+      var rateS = { key: 'rate', name: 'Rate', axis: 'rate', kind: 'line', color: 'var(--blue-60)', values: rate, marker: 'circle', fmt: share };
+      var volS = { key: 'volume', name: 'Volume', axis: 'volume', kind: 'column', color: 'var(--blue-20)', values: B.map(function (b) { return total(FLOW[m], b); }), fmt: count };
+      var prevS = { key: 'prevRate', name: 'Previous period rate', axis: 'rate', kind: 'dotted', color: 'var(--blue-40)', values: B.map(function (b) { return agg(PREV_RATE[m], b, 'avg'); }), marker: 'diamond', fmt: share };
+      timeChart($('#completionChart'), { cats: B, height: 240, axes: [{ id: 'rate', fmt: function (v) { return num(v) + '%'; } }, { id: 'volume', side: 'right' }], series: [volS, rateS, prevS],
+        tip: function (b, i, vis) {
+          var n = total(FLOW[m], b), o = total(FLOW.opened, b) || 1, mob = total(MOBILE[m], b), h = tipTitle(b.title), on = function (k) { return vis.some(function (s) { return s.key === k; }); };
+          if (on('rate')) h += bold(mark({ kind: 'dot', color: rateS.color }), share(n / o * 100) + ' ' + what) + sub(share(mob / o * 100) + ' mobile') + sub(share((n - mob) / o * 100) + ' desktop');
+          if (on('volume')) h += bold(mark({ kind: 'dot', color: volS.color }), num(n) + ' ' + what) + sub(num(mob) + ' mobile') + sub(num(n - mob) + ' desktop');
+          if (on('prevRate') && prevS.v[i] != null) h += tipRow(mark(prevS), 'Previous period: ' + share(prevS.v[i]));
+          return h;
+        } });
+    };
+    var DEL = { delivered: alloc(wave('delivered', 1, 0.15, 0.25, 0.3, 2), 4376) };
+    DEL.opened = follow('opened', DEL.delivered, 2849, 0.15); DEL.responded = follow('responded', DEL.delivered, 1132, 0.25); DEL.bounced = follow('bounced', DEL.delivered, 136, 0.9);
+    CHARTS.delivery = function () {
+      var B = buckets(pick('deliveryGrouping')), v = function (d) { return B.map(function (b) { return total(d, b); }); };
+      timeChart($('#deliveryChart'), { cats: B, height: 260, axes: [{ id: 'n' }, { id: 'pct', side: 'right', fmt: function (x) { return num(x) + '%'; } }],
+        series: [
+          { key: 'responded', name: 'Surveys Responded', axis: 'n', kind: 'area', fill: 0.6, color: 'var(--blue-50)', values: v(DEL.responded), marker: 'diamond', fmt: count },
+          { key: 'delivered', name: 'Emails Delivered', axis: 'n', kind: 'line', color: 'var(--green-80)', values: v(DEL.delivered), marker: 'circle', fmt: count },
+          { key: 'opened', name: 'Emails Opened', axis: 'n', kind: 'line', color: 'var(--kit-chart-teal)', values: v(DEL.opened), marker: 'square', fmt: count },
+          { key: 'bounced', name: 'Emails Bounced', axis: 'n', kind: 'line', color: 'var(--neutral-50)', values: v(DEL.bounced), marker: 'triangle', fmt: count },
+          { key: 'conversion', name: 'Conversion Rate', axis: 'pct', kind: 'line', color: 'var(--kit-chart-azure)', marker: 'circle', fmt: share,
+            values: B.map(function (b) { var d = total(DEL.delivered, b); return d ? total(DEL.responded, b) / d * 100 : null; }) }
+        ] });
+    };
+    var BOT = { answered: counts('answered', 1687), escalated: counts('escalated', 159) };
+    CHARTS.chatbot = function () {
+      timeChart($('#chatbotChart'), { by: pick('chatbotGrouping'), height: 200, stacked: true, axes: [{ id: 'q' }],
+        series: [{ key: 'answered', name: 'Answered by chatbot', axis: 'q', kind: 'column', color: 'var(--green-40)', agg: 'sum', data: BOT.answered, fmt: count },
+          { key: 'escalated', name: 'Escalated to agent', axis: 'q', kind: 'column', color: 'var(--blue-main)', agg: 'sum', data: BOT.escalated, fmt: count }],
+        tip: function (b, i, vis) {
+          var t = 0, h = '';
+          vis.forEach(function (s) { var x = s.v[i] || 0; t += x; h += tipRow(mark(s), num(x) + ' ' + s.name.toLowerCase()); });
+          return tipTitle(b.title) + '<div class="kit-chart-tooltip-total">' + esc(num(t) + (t === 1 ? ' query' : ' queries')) + '</div>' + h;
+        } });
+    };
+    /* horizontal bars: the share of the undefined answers per article; the tooltip holds the count and the share */
+    var ARTICLES = [['Breakfast Included', 14], ['Restaurant Kids', 11], ['TV Instructions', 9], ['Restaurant Special Diets', 7], ['Express Check-Out Info', 4], ['Parking Prices', 3], ['Spa Opening Hours', 2], ['Pet Policy', 0]];
+    CHARTS.articles = function () {
+      var svg = $('#articlesChart'), box = svg.parentNode.getBoundingClientRect().width;
+      if (!box) return;
+      var W = Math.max(480, Math.round(box)), x0 = 200, x1 = W - 24, rh = 30, H = ARTICLES.length * rh + 34, all = 50, o = '', REDS = ['var(--red-main)', 'var(--red-60)', 'var(--red-70)', 'var(--red-50)'];
+      [0, 25, 50, 75, 100].forEach(function (p) { var x = f1(x0 + (x1 - x0) * p / 100); o += '<line x1="' + x + '" x2="' + x + '" y1="0" y2="' + (H - 30) + '" style="stroke: var(--neutral-10)"/><text x="' + x + '" y="' + (H - 10) + '" text-anchor="middle">' + p + '%</text>'; });
+      o += '<line x1="' + x0 + '" x2="' + f1(x1) + '" y1="' + (H - 30) + '" y2="' + (H - 30) + '" style="stroke: var(--neutral-30)"/>';
+      ARTICLES.forEach(function (a, i) {
+        var y = i * rh, pctv = a[1] / all * 100, tip = tipTitle(a[0]) + '<div class="kit-chart-tooltip-row"><span>Total undefined: <strong>' + a[1] + '</strong></span></div><div class="kit-chart-tooltip-row"><span>% of undefined: <strong>' + num(pctv) + '%</strong></span></div>';
+        o += '<text x="0" y="' + (y + 20) + '" style="fill: var(--text-primary); font-size: 14px">' + esc(a[0]) + '</text>';
+        if (a[1]) o += '<rect x="' + x0 + '" y="' + (y + 7) + '" width="' + f1((x1 - x0) * pctv / 100) + '" height="16" rx="2" style="fill: ' + REDS[i % 4] + '"/>';
+        o += '<rect class="kit-chart-hit" x="0" y="' + y + '" width="' + W + '" height="' + rh + '" data-kit-x="' + i + '" data-kit-tip="' + esc(tip) + '"/>';
+      });
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      svg.innerHTML = o;
+    };
+    /* the completion flow: steps as bars, the guests that go on (green) or leave (red) as bands between them */
+    CHARTS.flow = function () {
+      var svg = $('#flowChart'), box = svg.parentNode.getBoundingClientRect().width;
+      if (!box) return;
+      var W = Math.max(560, Math.round(box)), top = 76, ph = 200, gap = 24, nw = 18, k = ph / 1240, o = '', tips = '';
+      var cx = [0, Math.round(W / 2 - nw / 2), W - nw];
+      var N = {
+        opened: { name: 'Opened', v: 1240, ch: '+96', x: cx[0], y: top, tone: 'var(--green-main)', anchor: 'start', above: true },
+        started: { name: 'Started', v: 868, ch: '+71', x: cx[1], y: top, tone: 'var(--green-main)', anchor: 'start', above: true },
+        abandoned: { name: 'Abandoned', v: 372, ch: '+25', x: cx[1], y: top + 868 * k + gap, tone: 'var(--red-main)', anchor: 'start' },
+        completed: { name: 'Completed', v: 642, ch: '+58', x: cx[2], y: top + 16, tone: 'var(--green-main)', anchor: 'end', above: true },
+        dropoff: { name: 'Drop-off', v: 226, ch: '+13', x: cx[2], y: top + 16 + 642 * k + gap, tone: 'var(--red-main)', anchor: 'end' }
+      };
+      function y1(n) { return n.y + n.v * k; }
+      function band(s, sy, t, v, green, from, of) {
+        var xs = s.x + nw, xt = t.x, m = (xs + xt) / 2, a = f1(sy), b = f1(sy + v * k), c = f1(t.y), d = f1(t.y + v * k);
+        return '<path d="M' + xs + ' ' + a + ' C' + m + ' ' + a + ' ' + m + ' ' + c + ' ' + xt + ' ' + c + ' L' + xt + ' ' + d + ' C' + m + ' ' + d + ' ' + m + ' ' + b + ' ' + xs + ' ' + b + ' Z" fill-opacity="0.18" style="fill: ' + (green ? 'var(--green-main)' : 'var(--red-main)') + '" data-kit-tip="' +
+          esc(tipTitle(from + ' to ' + t.name) + tipRow(mark({ kind: 'dot', color: green ? 'var(--green-main)' : 'var(--red-main)' }), num(v) + ' guests (' + num(v / of * 100, 1) + '% of ' + from.toLowerCase() + ')')) + '"';
+      }
+      function node(n, of) {
+        var lx = n.anchor === 'end' ? n.x + nw : n.x, ly = n.above ? n.y - 56 : y1(n) + 22;
+        o += '<text x="' + lx + '" y="' + ly + '" text-anchor="' + n.anchor + '" style="fill: ' + n.tone + '; font-size: 14px">' + n.name + '</text>' +
+          '<text x="' + lx + '" y="' + (ly + 28) + '" text-anchor="' + n.anchor + '" style="fill: var(--text-primary); font-size: 24px">' + num(n.v) + '</text>' +
+          '<text x="' + lx + '" y="' + (ly + 46) + '" text-anchor="' + n.anchor + '">' + n.ch + '</text>';
+        return '<rect x="' + n.x + '" y="' + f1(n.y) + '" width="' + nw + '" height="' + f1(n.v * k) + '" rx="2" style="fill: ' + n.tone + '" data-kit-tip="' +
+          esc(tipTitle(n.name) + tipRow(mark({ kind: 'dot', color: n.tone }), num(n.v) + ' guests' + (of ? ' (' + num(n.v / of * 100, 1) + '% of opened)' : ''))) + '"/>';
+      }
+      var bands = [band(N.opened, N.opened.y, N.started, 868, true, 'Opened', 1240), band(N.opened, N.opened.y + 868 * k, N.abandoned, 372, false, 'Opened', 1240),
+        band(N.started, N.started.y, N.completed, 642, true, 'Started', 868), band(N.started, N.started.y + 642 * k, N.dropoff, 226, false, 'Started', 868)];
+      tips = node(N.opened) + bands[0] + ' data-kit-x="1"/>' + node(N.started, 1240) + bands[1] + ' data-kit-x="3"/>' + node(N.abandoned, 1240) + bands[2] + ' data-kit-x="5"/>' + node(N.completed, 1240) + bands[3] + ' data-kit-x="7"/>' + node(N.dropoff, 1240);
+      var H = Math.ceil(Math.max(y1(N.dropoff), y1(N.abandoned)) + 76);
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      svg.innerHTML = o + tips;
+    };
+    /* the conversion funnel: one bar per step at its share of the guests uploaded; the dark tooltip has the rates */
+    var FUNNEL = [
+      ['Guests Uploaded', 4820, 'var(--kit-chart-olive)', [['Guests Uploaded', '4,820'], ['Emails Sent', '4,512'], ['Not sent', '308'], ['Collection Rate', '93.61%', 1], ['Invalid and duplicated rate', '6.39%', 1]]],
+      ['Emails Sent', 4512, 'var(--neutral-20)', [['Emails Sent', '4,512'], ['Emails Bounced', '136'], ['Bounced Rate', '3.01%', 1]]],
+      ['Emails Delivered', 4376, 'var(--green-80)', [['Emails Delivered', '4,376'], ['Delivered Rate', '96.99%', 1]]],
+      ['Emails Opened', 2849, 'var(--kit-chart-teal)', [['Emails Opened', '2,849'], ['Emails Opened Rate', '65.11%', 1]]],
+      ['Surveys Responded', 1132, 'var(--blue-50)', [['Surveys Responded', '1,132'], ['Conversion Rate', '25.87%', 1]]]];
+    CHARTS.funnel = function () {
+      var svg = $('#funnelChart'), box = svg.parentNode.getBoundingClientRect().width;
+      if (!box) return;
+      var W = Math.max(480, Math.round(box)), x0 = 220, rh = 30, H = FUNNEL.length * rh, o = '';
+      FUNNEL.forEach(function (f, i) {
+        var y = i * rh, tip = f[3].map(function (l) { var t = esc(l[0] + ': ' + l[1]); return '<div class="kit-chart-tooltip-row"><span>' + (l[2] ? '<strong>' + t + '</strong>' : t) + '</span></div>'; }).join('');
+        o += '<text x="0" y="' + (y + 20) + '" style="fill: var(--text-primary); font-size: 14px">' + f[0] + '</text><line x1="' + x0 + '" x2="' + W + '" y1="' + (y + rh - 0.5) + '" y2="' + (y + rh - 0.5) + '" style="stroke: var(--neutral-10)"/>';
+        o += '<rect x="' + x0 + '" y="' + (y + 1) + '" width="' + f1((W - x0) * f[1] / 4820) + '" height="' + (rh - 3) + '" style="fill: ' + f[2] + '" data-kit-x="' + i + '" data-kit-tip-variant="dark" data-kit-tip="' + esc(tip) + '"/>';
+      });
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      svg.innerHTML = o;
+    };
+    /* choosing a group in the top bar shows the conversion by establishment; an establishment shows its distribution */
+    doc.addEventListener('rp-establishment-change', function (e) {
+      var view = e.detail && e.detail.kind === 'group' ? 'group' : 'establishment';
+      $$('[data-funnel-view]').forEach(function (el) { el.hidden = el.getAttribute('data-funnel-view') !== view; });
+    });
+
+    /* ── key drivers: the size is the weight, the colour says whether it raises (green) or lowers (orange) the GRI™ ── */
+    var WORDS = [['United Kingdom', 15, 1], ['Portugal', 14, 1], ['Trip.com', 20, 1], ['Portuguese', 16, 1], ['Dutch', 13, -1], ['Norway', 13, 1], ['Italy', 14, 1],
+      ['Spanish', 34, 1], ['Brazil', 14, 1], ['Group', 14, 1], ['Arabic', 14, 1], ['Chinese', 17, 1], ['Saudi Arabia', 14, -1], ['Google', 46, 2], ['English', 26, 1],
+      ['Expedia', 26, 1], ['Belgium', 13, 1], ['Solo', 14, 1], ['France', 15, 1], ['German', 17, -1], ['Hotels.com', 20, 1], ['Spain', 18, 1], ['Business', 18, 1],
+      ['Mexico', 14, 1], ['United States', 16, 1], ['Couple', 13, 1], ['Family', 15, 1], ['Germany', 15, -1], ['Italian', 15, -1], ['French', 14, -1], ['Swedish', 14, -1],
+      ['Norwegian', 14, -1], ['Switzerland', 14, -2], ['Booking.com', 24, 2], ['Tripadvisor', 22, 1]];
+    var TONE = { '2': 'var(--green-main)', '1': 'var(--green-40)', '-1': 'var(--orange-40)', '-2': 'var(--red-40)' };
+    var GOOD = ['breakfast', 'staff', 'location', 'pool', 'view', 'room'], BAD = ['noise', 'price', 'bed', 'wifi', 'parking', 'check-in'];
+    $('#wordCloud').innerHTML = WORDS.map(function (w) {
+      return '<button type="button" class="kit-word-cloud-word" data-rp-menu="wordPopover" aria-haspopup="dialog" aria-expanded="false" data-word-name="' + esc(w[0]) + '" style="font-size: ' + w[1] + 'px; color: ' + TONE[w[2]] + '">' + esc(w[0]) + '</button>';
+    }).join('');
+    function fillWord(name) {
+      var w = WORDS.filter(function (x) { return x[0] === name; })[0];
+      if (!w) return;
+      var r = rng('word-' + name), up = w[2] > 0, idx = up ? 86 + w[2] * 2 + r() * 4 : 80 + w[2] * 2 + r() * 3, reviews = Math.round(w[1] * w[1] / 4 + r() * 20);
+      var pos = up ? 78 + r() * 12 : 60 + r() * 12, mentions = idx - 12 - r() * 4, pop = $('#wordPopover');
+      function set(k, v) { $('[data-word="' + k + '"]', pop).textContent = v; }
+      $('#wordTitle').textContent = name;
+      set('index', num(idx, 1) + '%'); set('indexChange', signed(r() * 3 - 1, 1));
+      set('reviews', num(reviews)); set('reviewsChange', signed(Math.round(r() * reviews * 0.15)));
+      set('mentions', num(mentions, 1) + '%'); set('mentionsChange', signed(r() * 4 - 1, 1));
+      $('[data-word="mentions"]', pop).classList.toggle('rp-text-success', mentions >= 50);
+      $('[data-word="mentions"]', pop).classList.toggle('rp-text-error', mentions < 50);
+      $('[data-word="reviewsPos"]', pop).style.width = f1(pos) + '%';
+      $('[data-word="reviewsNeu"]', pop).style.width = f1(4 + r() * 8) + '%';
+      $('[data-word="mentionsPos"]', pop).style.width = f1(mentions) + '%';
+      var good = GOOD.slice().sort(function () { return r() - 0.5; }), bad = BAD.slice().sort(function () { return r() - 0.5; }), chips = '';
+      for (var k = 0; k < 3; k++) chips += '<span class="rp-chip rp-chip-size-small rp-chip-topic-positive">' + good[k] + '</span><span class="rp-chip rp-chip-size-small rp-chip-topic-negative">' + bad[k] + '</span>';
+      $('[data-word="chips"]', pop).innerHTML = chips;
+    }
+
+    /* ── goals: one editor for every goal (the cards, the popovers, the department table, the goal lines) ── */
+    var editing = null;
+    function goalText(g) { return num(g.value, g.dec) + g.unit; }
+    function dateText(s) { var m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(s); return m ? +m[1] + ' ' + MON[+m[2] - 1] + ' ' + m[3] : s; }
+    function goalIcon(g) { var ok = g.value == null ? null : g.up ? g.current >= g.value : g.current <= g.value; return '<span class="rp-icon rp-icon-goal ' + (ok == null ? 'rp-text-secondary' : ok ? 'rp-text-success' : 'rp-text-error') + '"></span>'; }
+    function goalBlock(g) {
+      return goalIcon(g) + (g.value == null ? '<span class="kit-kpi-goal-text"><span>Set goal</span></span>'
+        : '<span class="kit-kpi-goal-text"><span>Goal ' + esc(goalText(g)) + '</span><span class="kit-kpi-goal-date">by ' + esc(dateText(g.deadline)) + '</span></span>');
+    }
+    function renderGoal(key) {
+      var g = GOALS[key], who = esc(g.short || g.name);
+      $$('.dash-card [data-goal="' + key + '"]').forEach(function (b) { b.innerHTML = goalBlock(g); });
+      $$('[data-goal-view="' + key + '"]').forEach(function (b) { b.innerHTML = goalBlock(g); b.hidden = g.value == null; });
+      $$('[data-goal-cell="' + key + '"]').forEach(function (td) {
+        td.innerHTML = g.value == null
+          ? '<button type="button" class="rp-icon-button rp-icon-button-size-small" data-goal="' + key + '" data-rp-menu="goalPopover" aria-haspopup="dialog" aria-expanded="false" aria-label="Set a goal for ' + who + '" data-rp-tooltip="Set goal"><span class="rp-icon rp-icon-goal"></span></button>'
+          : '<button type="button" class="kit-kpi-goal" data-goal="' + key + '" data-rp-menu="goalPopover" aria-haspopup="dialog" aria-expanded="false" aria-label="Goal of ' + who + ' ' + esc(goalText(g)) + ', edit">' + esc(goalText(g)) + '</button>';
+      });
+      if (key === 'gri') { griRing(); redraw('custom'); redraw('depts'); }
+      if (key === 'mr') mrBars();
+    }
+    function setError(field, helper, msg, normal) {
+      field.classList.toggle(field.classList.contains('rp-date-picker') ? 'rp-date-picker-error' : 'rp-text-field-error', !!msg);
+      helper.textContent = msg || normal || '';
+      helper.hidden = !msg && !normal;
+      var input = field.querySelector('input');
+      if (msg) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+    }
+    function range(g) { return 'Range: ' + g.min + g.unit + ' to ' + g.max + g.unit; }
+    function openGoal(key) {
+      var g = GOALS[key];
+      editing = key;
+      $('#goalTitle').textContent = g.name + ' Goal';
+      $('#goalValue').value = g.value == null ? '' : num(g.value, g.dec);
+      $('#goalUnit').textContent = g.unit.trim();
+      $('#goalDeadline').value = g.deadline;
+      $('#goalSave').textContent = g.value == null ? 'Set goal' : 'Update goal';
+      $('#goalDelete').hidden = g.value == null;
+      setError($('#goalField'), $('#goalHelper'), null, range(g));
+      setError($('#goalDateField'), $('#goalDateHelper'), null);
+    }
+    /* close the popover like Escape does (focus back on its button), then give the focus to the button that replaced it in the table */
+    function closeGoal(after) {
+      var pop = $('#goalPopover'), cell = pop._trigger && pop._trigger.closest('[data-goal-cell]');
+      pop.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      after();
+      if (cell) { var b = cell.querySelector('[data-goal]'); if (b) b.focus(); }
+    }
+    $('#goalSave').addEventListener('click', function () {
+      var g = GOALS[editing], vIn = $('#goalValue'), dIn = $('#goalDeadline'), v = parseFloat(vIn.value.replace(',', '.'));
+      var okV = vIn.value.trim() !== '' && !isNaN(v) && v >= g.min && v <= g.max;
+      var m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(dIn.value.trim()), dt = m && new Date(Date.UTC(+m[3], +m[2] - 1, +m[1])), okD = !!dt && dt.getUTCDate() === +m[1] && dt.getUTCMonth() === +m[2] - 1;
+      setError($('#goalField'), $('#goalHelper'), okV ? null : 'Goal must be between ' + g.min + g.unit + ' and ' + g.max + g.unit, range(g));
+      setError($('#goalDateField'), $('#goalDateHelper'), okD ? null : 'Deadline must be a date, like 30/06/2026');
+      if (!okV) { vIn.focus(); return; }
+      if (!okD) { dIn.focus(); return; }
+      var isNew = g.value == null, key = editing;
+      g.value = Math.round(v * Math.pow(10, g.dec)) / Math.pow(10, g.dec);
+      g.deadline = dIn.value.trim();
+      closeGoal(function () { renderGoal(key); });
+      window.rpSnackbar(isNew ? 'Goal set' : 'Goal updated');
+    });
+    $('#goalDelete').addEventListener('click', function () {
+      var key = editing;
+      GOALS[key].value = null;
+      closeGoal(function () { renderGoal(key); });
+      window.rpSnackbar('Goal deleted');
+    });
+    ['goalValue', 'goalDeadline'].forEach(function (id) { doc.getElementById(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('#goalSave').click(); } }); });
+    /* fill a click popover before shared.js opens it (capture runs first) */
+    doc.addEventListener('click', function (e) {
+      var t = e.target.closest && e.target.closest('[data-goal]');
+      if (t) openGoal(t.getAttribute('data-goal'));
+      var w = e.target.closest && e.target.closest('.kit-word-cloud-word');
+      if (w) fillWord(w.getAttribute('data-word-name'));
+    }, true);
+
+    /* ── dashboards: the Dashboard select, the Cases pill and #evolution, #tables, #funnels, #more in the URL show one of them ── */
+    var DASH = { cards: 'Metric cards', evolution: 'Evolution charts', tables: 'Charts with a table', funnels: 'Funnels', more: 'More chart types' };
+    function showDashboard(key) {
+      if (!DASH[key]) key = 'cards';
+      $$('[data-dashboard]').forEach(function (el) { el.hidden = el.getAttribute('data-dashboard') !== key; });
+      $$('#dashboardSelect .rp-menu-item').forEach(function (i) { var on = i.getAttribute('data-dashboard-key') === key; i.classList.toggle('rp-menu-item-selected', on); i.setAttribute('aria-selected', on ? 'true' : 'false'); });
+      $('#dashboardSelect .rp-select-value').textContent = DASH[key];
+      if (history.replaceState) history.replaceState(null, '', key === 'cards' ? location.pathname + location.search : '#' + key);
+      window.rpChartTipHide();
+    }
+    doc.addEventListener('kit-case-change', function (e) {
+      e.preventDefault();
+      showDashboard(Object.keys(DASH).filter(function (k) { return DASH[k] === e.detail.label; })[0]);
+      window.scrollTo(0, 0);
+    });
+    $('#dashboardSelect').addEventListener('change', function () { showDashboard($('#dashboardSelect .rp-menu-item-selected').getAttribute('data-dashboard-key')); });
+    /* a select of a widget (Data grouping, Messaging services, Display) or a series switch redraws its chart */
+    doc.addEventListener('change', function (e) { var s = e.target.closest && e.target.closest('[data-redraw]'); if (s) redraw(s.getAttribute('data-redraw')); });
+    doc.addEventListener('kit-series-change', function (e) { var c = e.target.closest && e.target.closest('[data-kit-chart]'); if (c) redraw(c.getAttribute('data-kit-chart')); });
+    /* charts draw at the width of their tile: again when it changes (a dashboard shows, the window resizes) */
+    var widths = {};
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(function (entries) {
+        entries.forEach(function (en) {
+          var id = en.target.closest('[data-kit-chart]').getAttribute('data-kit-chart'), w = Math.round(en.contentRect.width);
+          if (w && widths[id] !== w) { widths[id] = w; redraw(id); }
+        });
+      });
+      $$('[data-kit-chart] svg.kit-chart').forEach(function (svg) { ro.observe(svg.parentNode); });
+    }
+    /* Dynamic Dashboard in the rail: its panel (built by shared.js) shows My dashboards as the current page */
+    doc.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('[data-rp-section="dashboard"]')) setTimeout(function () { var it = $('#rp-runtime-panel-dashboard .rp-side-bar-panel-item'); if (it) { it.classList.add('rp-side-bar-panel-item-active'); it.setAttribute('aria-current', 'page'); } }, 0);
+    });
+
+    ring('ringMentions', [[3491, 'var(--green-main)'], [305, 'var(--red-main)']]);
+    ring('ringConversations', SERVICES.map(function (s) { return [s[3], s[2]]; }));
+    ring('ringRespond', [[1124, 'var(--green-main)'], [249, 'var(--orange-main)'], [103, 'var(--red-main)']]);
+    griRing();
+    mrBars();
+    timeRing();
+    bar('barCompletion', 51.77, null, 'var(--green-main)');
+    bar('barDropoff', 18.23, null, 'var(--red-main)');
+    bar('barConversion', 25.87, null, 'var(--blue-80)');
+    CHARTS.useful();
+    showDashboard(location.hash.slice(1));
+    Object.keys(CHARTS).forEach(redraw);
+  })();
+  </script>
+</body>
+</html>

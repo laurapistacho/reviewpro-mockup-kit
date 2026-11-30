@@ -48,6 +48,7 @@
 | `rp-table-head-search-field` | inline header searcher (rp-search shown in the header): the label on the first line, the query on the second, no outline, the X clears and closes (Tables doc) |
 | `rp-table-resize-handle` | resize handle on the header right edge (added by shared.js) (Tables doc) |
 | `rp-table-cell-pinned` | pinned column (sticky left, tile fill, right divider) (Tables doc) |
+| `rp-table-cell-primary` | primary column: takes all the free width, the others fit their content (Tables doc) |
 | `rp-table-cell-control` | leading control cell: switch, radio, drag handle (Tables doc) |
 | `rp-table-drag` | drag handle icon button (reorder rows) (Tables doc) |
 | `rp-table-row-clickable` | interactive row: hover, pressed and focus states, Enter activates. Only for expand rows: a row that opens a page or a drawer opens through its name (rp-link) (Tables doc) |
@@ -82,7 +83,7 @@
 | `rp-table-head-search-applied` | inline header searcher with a query (Tables doc) |
 | `rp-table-cell-pinned-last` | last pinned column (draws the right divider) (Tables doc) |
 | `rp-table-resizing` | a column is being resized |
-| `rp-table-row-dragging` | row being dragged (faded in its place) |
+| `rp-table-row-dragging` | row being dragged (outlined in its place, rp-sortable.md) |
 | `rp-table-row-drop-before` | drop line above the row |
 | `rp-table-row-drop-after` | drop line below the row |
 | `rp-table-assignee-empty` | unassigned: dashed avatar (Tables doc) |
@@ -122,7 +123,7 @@ Figma Tables page (`5938:3571`): rows 56px (68px with a two-line person cell), h
 | Analysis, expand to compare | Compare a group and its members | Parent rows that open child rows | Simple or Complex | Compact | `11-accordion-table.html` |
 | Analysis + operations (hybrid) | Analyse and act | Checkboxes, KPIs, trailing actions | Complex (toolbar) | Regular | `12-hybrid-table.html` |
 | Index | Find and go | Identifier + attributes, a switch, one or two trailing actions | Simple | Regular | `13-index-table.html`, `14-index-navigation.html` |
-| Operations | Take action on items | Checkboxes, name links, status, chips, trailing navigation | Complex | Regular | `16-operations-list.html`, `01-settings-list.html` |
+| Operations | Take action on items | Checkboxes, name links, status, chips, trailing navigation | Complex | Regular | `09-settings-list.html` |
 | Operations (editable) | Edit row by row | Inline fields and selects, reset per row | Complex | Comfortable | `15-editable-table.html` |
 
 **Simple** = no toolbar. All of these hold: single-select filters only, at most 2 filters, no sort on a filterable column, no column action beyond Pin or Hide. Searches and filters go in the header of their column (searcher in the header, field as header), never in a row of fields above the table that repeats the column names (rules.md 25).
@@ -177,7 +178,7 @@ Density classes: `rp-table-density-comfortable` (16px row padding, content 16px,
     </table>
   </div>
   <div class="rp-placeholder" data-rp-empty-for="usersTable">…</div>
-  <div class="rp-table-pagination" data-rp-table="usersTable">… see 01-settings-list.html …</div>
+  <div class="rp-table-pagination" data-rp-table="usersTable">… see 09-settings-list.html …</div>
 </section>
 ```
 
@@ -191,7 +192,7 @@ Density classes: `rp-table-density-comfortable` (16px row padding, content 16px,
 | Two levels (accordion) | a second `rp-table-sort rp-table-head-secondary` button with `rp-icon-sub-division` and `data-rp-sort-level="child"`: it sorts the child rows inside each parent |
 | Column actions | `rp-table-head` around the label + one `rp-icon-button rp-icon-button-size-small rp-table-head-action` (kebab with `data-rp-menu="columnMenu"`; or pin with `data-rp-pin` when pinning is the only action). Shown on hover, like the product |
 | Group header | an extra first header row: `<th class="rp-table-head-group" colspan="3">Current period</th>`, empty `th` over the other columns (no `rowspan`) |
-| Field as header (Simple tables) | `<th class="rp-table-head-filter">` with an `rp-select` (`data-rp-filter`, `data-rp-filter-column`, `data-rp-filter-all`) whose trigger is `rp-table-head-filter-trigger` → `rp-table-head-filter-label` + `rp-table-head-filter-value` (funnel icon + `rp-select-value`). See `10-analysis-table.html` |
+| Field as header (Simple tables) | `<th class="rp-table-head-filter">` with an `rp-select` (`data-rp-filter`, `data-rp-filter-column`, `data-rp-filter-all`) whose trigger is `rp-table-head-filter-trigger` → `rp-table-head-filter-label` + `rp-table-head-filter-value` (funnel icon + `rp-select-value`). Its menu is as wide as its header cell (never narrower than its longest option) and its options are in regular weight. See `10-analysis-table.html` |
 | Searcher in the header | `<th class="rp-table-head-search">`: `rp-table-head` with the plain label and a magnifier `rp-table-head-action` (`data-rp-head-search`) + an `rp-search rp-table-head-search-field` (`data-rp-filter`, `data-rp-chip-label` = the label). The magnifier sits in the actions slot at the edge of the cell; a click anywhere in the cell opens the search, which looks only in that column. Open, the label moves to the first line and the query runs on the second with no outline; the X beside them clears and closes it. With a query and the focus elsewhere, the header shows the query on its second line (magnifier + text, click to edit) and the slot button becomes an X that clears it. The header keeps one height in every state. A searchable column doesn't sort (rules.md 20). See `13-index-table.html` and `mockups/table-patterns/semantic-categories.html` |
 | Pinned column | `rp-table-cell-pinned` on the header `th` (and on its cells in static markup). Columns before it (checkbox, switch) pin with it |
 
@@ -216,7 +217,7 @@ Column actions menu: one `.rp-menu` per page with items `data-rp-column-action="
 | Bar | `rp-volume-bar` (positive on red); sentiment = add `rp-volume-bar-value-neutral` after the value; `role="img"` + `aria-label`. Always next to the number it shows | left |
 | Chip | `rp-chip rp-chip-size-small` (status or category, at most 5 colours per column) | left |
 | Icon group | `<span class="rp-table-icons">` 1–10 icons; a chain puts `rp-icon-arrow-right rp-table-icons-separator` between them | left |
-| Control | `td.rp-table-cell-checkbox` (checkbox) or `td.rp-table-cell-control` (`rp-switch rp-switch-size-small`, radio, `rp-table-drag` handle) | centre |
+| Control | `td.rp-table-cell-checkbox` (checkbox) or `td.rp-table-cell-control` (`rp-switch rp-switch-size-small`, radio, `rp-table-drag` handle); 16px on both sides like every column, and so does `rp-table-cell-actions` | centre |
 | Inline field | `td.rp-table-cell-input` + `rp-text-field rp-text-field-size-small` with an `aria-label` (hidden label) | left |
 | Name that opens | `<a class="rp-link" href="page.html">Breakfast</a>` for a page, `<a class="rp-link" href="#" data-rp-open="drawerId">` for a drawer: blue semibold, in the first column. No chevron and no row click for it (rules.md 26) | left |
 | Actions | `td.rp-table-cell-actions`: 1–2 icon buttons (delete; a chevron button to open only where the Figma case draws one), more = kebab | right |
@@ -225,6 +226,7 @@ Column actions menu: one `.rp-menu` per page with items `data-rp-column-action="
 ### Rows
 | Row | Markup |
 |---|---|
+| Opens a detail on a row click | `tr.rp-table-row-clickable` with `tabindex="0"`: the page opens the detail in a persistent drawer and marks the row `rp-table-row-selected` while it is open (blue 05 with RPP70 lines, kept on hover). Pattern 22 only, the designer's choice: elsewhere a row opens through its name (rules.md 26) |
 | Expand on a row click | `tr.rp-table-row-clickable` on a parent row with an `rp-table-expand`: the whole row toggles; hover, pressed and focus states; Enter and Space activate; Arrow Up / Down move between rows. A row that opens a page or a drawer opens through its name link instead (rules.md 26) |
 | Detail under a row (expand to act) | after the parent row: `<tr class="rp-table-expandable-row" data-rp-parent="rev4"><td colspan="7">…</td></tr>` (the parent has `data-rp-row="rev4"` and an `rp-table-expand`). Grey, with 16px of the surface under it, so open rows read as separate accordions (rules.md 22). See `mockups/table-patterns/reviews-tracking.html` |
 | Highlighted (aggregate, active establishment) | `tr.rp-table-row-highlighted`; add `data-rp-static` to keep it on top while sorting and paging |
@@ -232,7 +234,7 @@ Column actions menu: one `.rp-menu` per page with items `data-rp-column-action="
 | Expandable parent | `tr data-rp-row="en"` with `<button type="button" class="rp-table-expand" aria-expanded="false"><span class="rp-icon rp-icon-right"></span><span>English</span></button>` in the first data cell |
 | Child level 2 / 3 | `tr.rp-table-row-secondary data-rp-parent="en"` (label in `rp-table-indent`); a third level is `rp-table-row-tertiary` (`rp-table-indent-2`) and cannot expand. Parent rows keep the regular weight |
 | More than 5 children | after the last child: `<tr class="rp-table-row-pagination" data-rp-parent="en"><td colspan="…">` + an `rp-table-pagination` with `data-rp-children-of="en"` (no `data-rp-table`). See `11-accordion-table.html` |
-| Reorderable | `rp-icon-button rp-table-drag` with `rp-icon-drag-handle` in the first cell, `aria-label="Reorder …"` |
+| Reorderable | `rp-icon-button rp-table-drag` with `rp-icon-drag-handle` in the first cell, `aria-label="Move …"`. Section rows (`data-rp-row`) move with their rows. See `rp-sortable.md` and `16-draggable-rows.html` |
 
 ## Behavior (shared.js)
 | Markup | What happens |
@@ -252,14 +254,15 @@ Column actions menu: one `.rp-menu` per page with items `data-rp-column-action="
 | `.rp-table-expand` / a click on its row | Shows or hides the child rows; pagination counts parent rows only |
 | `data-rp-column-action`, `data-rp-pin`, `data-rp-column-toggle` | Column actions: sort, pin (the column and the ones before it stick to the left; the divider shows only while the table scrolls), hide / show |
 | `.rp-table-resizable` on the table | Drag a header's right edge to resize (min 48px), double-click to fit again |
-| `.rp-table-drag` | Drag the row, or focus the handle and press Arrow Up / Down; fires `rp-reorder` on the table. Disabled while the table is filtered or sorted |
+| `.rp-table-drag` | Drag the row (it stays outlined, a line shows where it goes, the ghost is its name cell), or focus the handle and press Arrow Up / Down. A section row moves with its rows; a child row moves inside or between sections. Fires `rp-reorder` on the table. Disabled while the table is filtered or sorted (`rp-sortable.md`) |
 | `data-rp-reset-row` | Puts every input of the row back to its saved value |
-| `.rp-table-pagination[data-rp-table]` | Rows per page, range label, first / previous / next / last |
+| `.rp-table-pagination[data-rp-table]` | Rows per page, range label, first / previous / next / last (16px apart; the range label is as wide as its text) |
 | `data-rp-empty-for`, `data-rp-count-for` | Empty state when nothing matches, live count label |
 | `data-rp-clear-filters="tableId"` | Resets every filter of the table |
 | `rpRefreshTable(id)` | Call after the page script adds or removes rows |
 
 ## Rules
+- Column widths are automatic. The primary column (the first one after any checkbox, switch or drag handle, or the one marked `rp-table-cell-primary`) takes all the free width. Every other column is as wide as its longest value or its header (label + sort icon), whichever is longer, plus the 16px padding. Never set widths on columns to get this. Two exceptions: an icon group (`rp-table-icons`) wraps after 7 icons, its column is as wide as its longest cell up to that and it is the column that shrinks, breaking the icons into rows, when the table runs out of room; and in an editable table the first column takes 30% and the columns of fields (`rp-table-cell-input`) share the rest equally.
 - Headers in sentence case, never uppercase (the Figma cases use Title Case; the kit keeps the product's sentence case). No vertical lines, except between the edit columns of an editable table (`rp-table-cell-input` on the `th` and `td`, inside `rp-tile-edit`). One table per tile.
 - Numbers right, text left, controls and icons centre. The header aligns like its column. One number format per column.
 - Colour never alone: a change has its sign, a status chip has text, a warning icon has a name and a tooltip.
@@ -280,7 +283,7 @@ Column actions menu: one `.rp-menu` per page with items `data-rp-column-action="
 | Analysis table, Simple | `10-analysis-table.html` | Bold aggregate row, change columns with the change icon only, bars next to their value, sort arrow before the label in number columns |
 | Analysis, Simple + Accordion | `11-accordion-table.html` | Parents in regular weight, children on Back. Secondary with bars on a grey range, a pager under a group of more than 5 |
 | Analysis and Operations, Complex | `12-hybrid-table.html` | Tile tabs, selects + search field in the toolbar, X (clear all) + Sort by on the right, the filtered column marked, trash per row, summary with the selection |
-| Operations, Complex | `16-operations-list.html` | Collapsed searcher, Sort by, bulk bar with an overflow kebab, name links, status icon, 2FA chips, chevron button to open (the only case that draws one) |
+| Operations, Complex | `09-settings-list.html` | Collapsed searcher, Sort by, bulk bar with an overflow kebab, 2FA chips. The case opens a user with a chevron button (the only case that draws one); the kit's starter uses a kebab with Edit user instead, the designer's choice |
 | Index, Simple with inline search | `13-index-table.html` | Switch column, searchers in the headers (magnifier in the actions slot, the applied query on the second line + X), delivery chain, integrations |
 | Establishment signature | `14-index-navigation.html` | Tile tabs, tile title Establishments, field as header on the identifier, filled Default chip. The establishment name is the link that opens its signature (no chevron, no row click) |
 | Operations editable, Complex | `15-editable-table.html` | Edit tile, vertical dividers between edit columns, mixed fields and selects, Back + Save |

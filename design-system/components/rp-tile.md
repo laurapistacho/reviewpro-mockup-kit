@@ -25,6 +25,8 @@
 | `rp-tile-alert` | TileAlert |
 | `rp-tile-tabs` | TileTabs |
 | `rp-tile-expanded` | TileExpand isExpanded |
+
+Editable tile (same-page editing): data-rp-tile-editable on the tile, data-rp-tile-edit (pencil), data-rp-tile-view / data-rp-tile-form (the parts that read / edit), data-rp-tile-cancel, data-rp-tile-save, data-rp-tile-close (optional X). Events: rp-tile-edit-open, rp-tile-save (cancelable), rp-tile-cancel. JS: rpTileEdit(tile, on).
 <!-- MAP:END -->
 
 The container of every admin widget (`Tile` → `TileTitle` → `TileContent` / `TileTable` → `TileActions`). Content never sits directly on the grey page background.
@@ -50,9 +52,36 @@ The container of every admin widget (`Tile` → `TileTitle` → `TileContent` / 
 ```
 - Variants: `rp-tile-edit` (inline edit), `rp-tile-secondary` (nested), `rp-tile-outlined` (selected), `rp-tile-error`, `rp-tile-deactivated`.
 - Tabs at the top edge of a tile: `<div class="rp-tabs rp-tile-tabs">` (see `rp-tabs.md`).
-- Tile expand: content with `rp-tile-expand-content` (a `div` or a `tbody`) shows when the tile is expanded.
+- Tile expand: content with `rp-tile-expand-content` (a `div`, a `tbody`, or single `tr` rows that must stay in the sorted body, like the services under All services in starter 29) shows when the tile is expanded.
 - Tiles stack with `kit-stack` and sit side by side with `kit-grid` (`style="--kit-columns: 4"`).
 
+## Editable tile
+A tile that reads its values and edits them (Figma Tile variant edit). Two ways, both in starter `24-editable-tiles.html`:
+- **Same-page editing:** the pencil turns the tile into `rp-tile-edit` in place. shared.js does it with data attributes:
+```html
+<section class="rp-tile" data-rp-tile-editable aria-labelledby="languagesTitle">
+  <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-tile-title-label" id="languagesTitle">Languages</h2></div>
+    <div class="rp-tile-title-actions"><button type="button" class="rp-icon-button" data-rp-tile-edit aria-label="Edit Languages" data-rp-tooltip="Edit"><span class="rp-icon rp-icon-edit"></span></button>
+      <button type="button" class="rp-icon-button" data-rp-tile-close aria-label="Cancel editing Languages" data-rp-tooltip="Cancel" hidden><span class="rp-icon rp-icon-close"></span></button></div></div>
+  <div class="rp-tile-content">
+    <div data-rp-tile-view>…label / value pairs (kit-label-value)…</div>
+    <div data-rp-tile-form hidden>…fields…</div>
+  </div>
+  <div class="rp-tile-actions" data-rp-tile-form hidden>
+    <button type="button" class="rp-default-button rp-default-button-size-small" data-rp-tile-cancel>Cancel</button>
+    <button type="button" class="rp-main-button rp-main-button-size-small" data-rp-tile-save>Save</button>
+  </div>
+</section>
+```
+| What | How |
+|---|---|
+| Edit | the pencil (`data-rp-tile-edit`) adds `rp-tile-edit`, hides `[data-rp-tile-view]` (values, TileExpand: it folds), shows `[data-rp-tile-form]`, hides the pencil and shows the dismiss X (`data-rp-tile-close`) in its place, and focuses the first field. Values the tile doesn't edit have neither attribute and stay |
+| Cancel | `data-rp-tile-cancel`, or the X, puts every field back (text, radios, checkboxes, selects, switches), clears the errors, reads again and fires `rp-tile-cancel` |
+| Save | `data-rp-tile-save` checks the required fields (`rp-field-label-required`, as `data-rp-validate`), then fires a cancelable `rp-tile-save` (detail: `tile`): the page writes the new values into the view parts and shows its snackbar; unless it cancels the event, the tile reads again |
+| Script | `rpTileEdit(tile, true)` opens it, `rpTileEdit(tile, false)` cancels it |
+Several tiles can be in edit mode at once. Focus goes back to the pencil after Cancel or Save.
+- **New-page editing:** for a form too big for the tile, the pencil is a link to a page of its own (`<a class="rp-icon-button" href="…" aria-label="Edit Review Solicitation">`), with one `rp-tile-edit` and Cancel / Save that go back.
+- No line between the title and the content of a tile: the product draws one in some screens by mistake.
 ## Rules
 - Tile titles in Title Case, secondary text in sentence case.
 - A tile has a title unless it only holds tabs or a toolbar.

@@ -348,10 +348,14 @@
   function place() {
     if (panel.hidden) return;
     var b = T.$('#bar [data-act="history"], #bar [data-act="connect"], #bar [data-act="resume"]');
-    var r = b ? b.getBoundingClientRect() : { left: window.innerWidth / 2, width: 0, top: window.innerHeight - 56 };
+    var r = b ? b.getBoundingClientRect() : { left: window.innerWidth / 2, width: 0, top: window.innerHeight - 56, bottom: window.innerHeight - 24 };
     var w = panel.offsetWidth || 300, x = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 8));
+    /* a toolbar moved by its handle: the list opens on the side with more room (below it when it sits near the top) */
+    var moved = T.$('#bar').classList.contains('moved'), up = r.top - 16, down = window.innerHeight - r.bottom - 16, below = moved && down > up;
     panel.style.left = x + 'px';
-    panel.style.bottom = (window.innerHeight - r.top + 8) + 'px';
+    panel.style.bottom = below ? 'auto' : (window.innerHeight - r.top + 8) + 'px';
+    panel.style.top = below ? (r.bottom + 8) + 'px' : 'auto';
+    panel.style.maxHeight = moved ? Math.min(480, Math.max(160, below ? down : up)) + 'px' : '';
   }
   T.frameHooks.push(place);
   /* a click anywhere outside the editor closes it, like a menu */

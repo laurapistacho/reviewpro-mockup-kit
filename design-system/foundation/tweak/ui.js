@@ -9,6 +9,10 @@
   host.id = 'dl-tweak-host';
   host.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2147483000;';
   var root = T.root = host.attachShadow({ mode: 'open' });
+  /* the handle at the right end of the toolbar moves it out of the way (rpKitMove, from shared.js: drag it, click it to
+     send the toolbar to the other edge, arrow keys nudge it). Redraws only replace the buttons in #barTools, not the handle. */
+  var MOVE = typeof window.rpKitMove === 'function' ? '<button class="tb tb-move" data-kit-move aria-label="Move the toolbar"' +
+    ' aria-description="Drag to move it. Click to send it to the other edge. Arrow keys move it too." data-tip="Move toolbar">' + I('grip-vertical', 16) + '</button>' : '';
   root.innerHTML = '<link rel="stylesheet" href="' + T.base + 'tweak.css?v=' + T.stamp + '" />' +
     '<div class="ui" id="ui" style="visibility:hidden">' +
     '<div class="ov mar"></div><div class="ov pad"></div><div id="gaps"></div><div class="ov hover"></div>' +
@@ -20,13 +24,15 @@
     '<div class="pop surface" id="colorpicker" hidden></div>' +
     '<div class="dd" id="dd" hidden></div>' +
     '<div class="menu" id="menu" hidden></div>' +
-    '<div class="bar surface" id="bar"></div>' +
+    '<div class="bar surface" id="bar"><div class="bar-tools" id="barTools"></div>' + MOVE + '</div>' +
     '<div class="note" id="note"></div><div class="mhint" id="mhint"></div><div class="mhint tip" id="tip"></div></div>';
   var cssReady = false;
   root.querySelector('link').addEventListener('load', function () {
     cssReady = true;
     var ui = root.getElementById('ui');
     ui.style.visibility = '';
+    if (MOVE) T.barMove = window.rpKitMove(root.getElementById('bar'), '[data-kit-move]', 'rp-tweak-toolbar-spot',
+      { placed: 'moved', dragging: 'dragging', onMove: function () { hideTip(); T.hideModeHint(); } });
     requestAnimationFrame(function () { ui.classList.add('ready'); if (pendingHint) T.showModeHint(pendingHint); }); /* transitions only once styled */
   });
   /* Events in the editor UI stay in the editor: a click on the toolbar or the inspector is not a
@@ -72,30 +78,34 @@
     requestAnimationFrame(function () {
       var b = T.$('#bar .modes [data-tool="' + mode + '"]');
       if (!b || !T.s.active) return;
-      var r = b.getBoundingClientRect();
       h.textContent = HINTS[mode];
-      h.style.left = (r.left + r.width / 2) + 'px';
-      h.style.bottom = (window.innerHeight - r.top + 10) + 'px';
-      h.className = 'mhint show';
+      h.className = 'mhint show' + (besideBar(h, b.getBoundingClientRect()) ? ' below' : '');
       clearTimeout(hintTimer);
       hintTimer = setTimeout(T.hideModeHint, 4000);
     });
   };
-  T.hideModeHint = function () { clearTimeout(hintTimer); var h = T.$('#mhint'); if (h) h.className = 'mhint'; };
+  T.hideModeHint = function () { clearTimeout(hintTimer); var h = T.$('#mhint'); if (h) h.classList.remove('show'); };
+  /* a label for a toolbar button: above it, or below it when the toolbar was moved near the top; kept inside the window */
+  function besideBar(el, r) {
+    var below = r.top < 56, w = el.offsetWidth;
+    el.style.left = Math.min(Math.max(r.left + r.width / 2, w / 2 + 8), window.innerWidth - w / 2 - 8) + 'px';
+    el.style.bottom = below ? 'auto' : (window.innerHeight - r.top + 10) + 'px';
+    el.style.top = below ? (r.bottom + 10) + 'px' : 'auto';
+    return below;
+  }
   window.addEventListener('pointerdown', function () { if (T.s.active) T.hideModeHint(); }, true);
 
   /* ── Toolbar tooltips: the same dark label above every toolbar button (data-tip, data-key) ── */
   var tipTimer = null, tipFor = null, tipArmed = false, armAt = null;
   T.disarmTips = function () { tipArmed = false; armAt = null; hideTip(); };
   function showTip(b) {
-    var t = T.$('#tip'), r = b.getBoundingClientRect();
+    if (T.$('#bar').classList.contains('dragging')) return; /* no label left behind while the toolbar moves */
+    var t = T.$('#tip');
     t.innerHTML = esc(b.getAttribute('data-tip')) + (b.getAttribute('data-key') ? '<kbd>' + esc(b.getAttribute('data-key')) + '</kbd>' : '');
-    t.style.left = (r.left + r.width / 2) + 'px';
-    t.style.bottom = (window.innerHeight - r.top + 10) + 'px';
-    t.className = 'mhint tip show';
+    t.className = 'mhint tip show' + (besideBar(t, b.getBoundingClientRect()) ? ' below' : '');
     T.hideModeHint();
   }
-  function hideTip() { clearTimeout(tipTimer); tipFor = null; var t = T.$('#tip'); if (t) t.className = 'mhint tip'; }
+  function hideTip() { clearTimeout(tipTimer); tipFor = null; var t = T.$('#tip'); if (t) t.classList.remove('show'); }
   /* armed by the first real pointer move after opening (≥ 4 px), so a toolbar that opens under the cursor shows nothing */
   window.addEventListener('pointermove', function (e) {
     if (tipArmed || !T.s.active) return;
@@ -123,12 +133,22 @@
 
   /* ── Notifications ── */
   var noteTimer;
+  /* above the toolbar, centred on it; below it when the toolbar was moved near the top. Not moved: the CSS spot */
+  function nearBar(n) {
+    var bar = T.$('#bar'), r = bar.getBoundingClientRect();
+    if (!bar.classList.contains('moved') || !r.width) { n.style.left = n.style.top = n.style.bottom = ''; return false; }
+    var below = r.top < 64, w = n.offsetWidth;
+    n.style.left = Math.min(Math.max(r.left + r.width / 2, w / 2 + 8), window.innerWidth - w / 2 - 8) + 'px';
+    n.style.bottom = below ? 'auto' : (window.innerHeight - r.top + 16) + 'px';
+    n.style.top = below ? (r.bottom + 16) + 'px' : 'auto';
+    return below;
+  }
   T.notify = function (msg, kind) {
     var n = T.$('#note');
     if (T.hideModeHint) T.hideModeHint(); /* one message at a time above the toolbar */
     if (T.hideTip) T.hideTip();
     n.textContent = msg;
-    n.className = 'note show' + (kind ? ' ' + kind : '');
+    n.className = 'note show' + (kind ? ' ' + kind : '') + (nearBar(n) ? ' below' : '');
     clearTimeout(noteTimer);
     noteTimer = setTimeout(function () { n.className = 'note'; }, 2400);
   };
@@ -160,7 +180,7 @@
     var mode = function (id, icon, label, title, extra) {
       return '<button class="tb' + (t === id ? ' on' : '') + '" data-act="tool" data-tool="' + id + '" title="' + esc(title) + '"' + (t === id ? ' aria-pressed="true"' : ' aria-pressed="false"') + ' aria-label="' + label + '">' + I(icon, 16) + (extra || '') + '</button>';
     };
-    T.$('#bar').innerHTML =
+    T.$('#barTools').innerHTML =
       '<div class="modes" role="group" aria-label="Mode">' +
       mode('select', 'mouse-pointer-2', 'Edit', 'Edit: select, move and change elements  V') +
       mode('interact', 'play', 'Preview', 'Preview: click through the prototype like a user  P') +
@@ -171,7 +191,7 @@
       '<span class="sep"></span>' +
       '<button class="tb" data-act="exit" title="Exit Tweak mode  ⌥⇧E">' + I('x') + '</button>';
     /* native titles → our tooltip (short name + key); the full text stays for screen readers */
-    T.$('#bar').querySelectorAll('[title]').forEach(function (b) {
+    T.$('#barTools').querySelectorAll('[title]').forEach(function (b) {
       var k = b.getAttribute('data-act') + (b.getAttribute('data-tool') ? ':' + b.getAttribute('data-tool') : ''), tip = TIPS[k] || [b.getAttribute('title')];
       b.setAttribute('aria-description', b.getAttribute('title'));
       if (!b.getAttribute('aria-label') && !b.textContent.trim()) b.setAttribute('aria-label', tip[0]);

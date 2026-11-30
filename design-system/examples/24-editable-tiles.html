@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Survey Settings · Reviewpro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../foundation/shared.css" />
+  <link rel="stylesheet" href="../foundation/rp-icons.css" />
+  <style>
+    /* Page layout only (tokens). Pattern 24, editable tiles. Same-page editing (Survey Settings): the pencil turns its tile into the
+       edit variant in place (data-rp-tile-editable). New-page editing (the survey overview): the pencil opens a page of its own
+       (Review Solicitation). No inner border under the tile titles: the product draws one by mistake. */
+    .rp-tile { --rp-surface: var(--background-paper); }
+    .rp-tile.rp-tile-edit { --rp-surface: var(--background-edit); }
+    .tile-section { margin: var(--spacing-3) 0 0; padding: 0; border: 0; }
+    .tile-section > legend { padding: 0; }
+    .tile-section > .rp-text-caption { margin: 0 0 var(--spacing-1-5); }
+    .tile-fields { gap: var(--spacing-2); padding-top: var(--spacing-1); }
+    .name-field { width: 336px; max-width: 100%; margin-top: var(--spacing-1); }
+    .est-list { margin: var(--spacing-1-5) 0 0; padding-left: var(--spacing-2-5); line-height: 22px; }
+    .source-name { display: inline-flex; align-items: center; gap: var(--spacing-1); }
+    .source-list { display: flex; flex-direction: column; gap: var(--spacing-2-5); }
+    .source-option { min-width: 0; }
+    .source-head { display: flex; align-items: flex-start; gap: var(--spacing-1-5); }
+    .source-head .rp-switch { margin-top: 2px; }
+    .source-text p { margin: 2px 0 0; }
+    .source-scope { margin: var(--spacing-1-5) 0 0; padding: 0 0 0 var(--spacing-1); border: 0; }
+    .source-scope > legend { margin-bottom: var(--spacing-1); padding: 0; }
+  </style>
+</head>
+<body>
+  <header class="rp-top-bar rp-top-bar-corporate">
+    <div class="rp-top-bar-left">
+      <img class="rp-top-bar-logo" src="../brand/establishment-logo.png" alt="" />
+      <span class="rp-top-bar-establishment-text"><strong>Coastal Hotels Group</strong></span>
+    </div>
+    <div class="rp-top-bar-right">
+      <button type="button" class="rp-icon-button" data-rp-top-bar="notifications" aria-label="Notifications" data-rp-tooltip="Notifications" data-rp-tooltip-placement="bottom"><span class="rp-badge rp-badge-error rp-badge-size-small"><span class="rp-icon rp-icon-alert"></span><span class="rp-badge-content">4</span></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="help" aria-label="Help" data-rp-tooltip="Help" data-rp-tooltip-placement="bottom"><span class="rp-icon rp-icon-question-mark"></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="apps" aria-label="App Launcher" data-rp-tooltip="App Launcher" data-rp-tooltip-placement="bottom"><span class="rp-icon rp-icon-size-32 rp-icon-shiji-menu"></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="account" aria-label="Account menu, Gregor Samsa" data-rp-user-name="Gregor Samsa" data-rp-user-email="gregor.samsa@coastalhotels.com"><span class="rp-avatar">GS</span></button>
+    </div>
+  </header>
+  <div class="rp-shell-body">
+    <nav class="rp-side-bar" aria-label="Main navigation">
+      <a class="rp-side-bar-item" href="#" data-rp-section="dashboard" aria-label="Dynamic Dashboard" data-rp-tooltip="Dynamic Dashboard" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-dashboard"></span></a>
+      <a class="rp-side-bar-item" href="#" data-rp-section="home" aria-label="My Page" data-rp-tooltip="My Page" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-home"></span></a>
+      <button type="button" class="rp-side-bar-item" data-rp-section="reviews" aria-label="Reviews" data-rp-tooltip="Reviews" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-reviews"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="surveys" aria-label="Surveys" data-rp-tooltip="Surveys" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-survey"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="semantic" aria-label="Semantic" data-rp-tooltip="Semantic" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-semantic"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="cases" aria-label="Cases" data-rp-tooltip="Cases" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-case"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="messaging" aria-label="Messaging" data-rp-tooltip="Messaging" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-messaging"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="guests" aria-label="Guests" data-rp-tooltip="Guests" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-guest"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="revenue" aria-label="Revenue Optimizer" data-rp-tooltip="Revenue Optimizer" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-revenue-optimizer"></span></button>
+      <a class="rp-side-bar-item" href="#" data-rp-section="analytics" aria-label="Analytics" data-rp-tooltip="Analytics" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-analytics"></span></a>
+      <button type="button" class="rp-side-bar-item" data-rp-section="manage" aria-label="Manage" data-rp-tooltip="Manage" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-manage"></span></button>
+      <button type="button" class="rp-side-bar-item rp-side-bar-item-active" data-rp-section="settings" aria-label="Settings" data-rp-tooltip="Settings" data-rp-tooltip-placement="right" aria-controls="panel-settings" aria-expanded="false" data-rp-current><span class="rp-icon rp-icon-settings-outlined"></span></button>
+      <button type="button" class="rp-side-bar-item rp-side-bar-knowledge-hub" aria-label="Knowledge Hub" data-rp-tooltip="Knowledge Hub" data-rp-tooltip-placement="right" data-rp-snackbar="Opens the Knowledge Hub" data-rp-snackbar-variant="info"><span class="rp-side-bar-knowledge-hub-glyph"><span class="rp-icon rp-icon-learning"></span></span></button>
+    </nav>
+    <aside class="rp-side-bar-panel" id="panel-settings" aria-label="Settings pages">
+      <div class="rp-side-bar-panel-header">Settings</div>
+      <ul class="rp-side-bar-panel-list">
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html"><span>All Settings</span></a></li>
+        <li class="rp-side-bar-panel-divider" role="separator"></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#yourProfile"><span>Your Profile</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#accountAdministration"><span>Account Administration</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#organisation"><span>Organisation</span></a></li>
+        <li><a class="rp-side-bar-panel-item rp-side-bar-panel-item-active" href="01-settings-hub.html#surveys" aria-current="page"><span>Surveys</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#caseManagement"><span>Case Management</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#liveFAQ"><span>Live FAQ</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#messaging"><span>Messaging</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#guests"><span>Guests</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#integrations"><span>Integrations</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#legalAndPrivacy"><span>Legal &amp; Privacy</span></a></li>
+      </ul>
+      <img class="rp-side-bar-panel-logo" src="../brand/reviewpro-reputation-logo.svg" alt="Reviewpro Reputation" />
+    </aside>
+    <main class="rp-content">
+      <div class="rp-content-wrapper rp-content-wrapper-constrained" data-screen="settings" data-page-title="Survey Settings" data-kit-case="Same-page editing" data-kit-case-detail="Survey Settings: the pencil turns its tile into the edit variant, with Cancel and Save">
+        <nav class="rp-breadcrumbs" aria-label="Breadcrumb"><a class="rp-breadcrumb-link" href="01-settings-hub.html">Settings</a><span class="rp-breadcrumb-separator">/</span><a class="rp-breadcrumb-link" href="01-settings-hub.html#surveys">Surveys</a><span class="rp-breadcrumb-separator">/</span><a class="rp-breadcrumb-link" href="#"><span data-bind="name">Post-Stay Survey</span></a><span class="rp-breadcrumb-separator">/</span><span class="rp-breadcrumb-text" aria-current="page">Survey Settings</span></nav>
+        <h1 class="rp-page-title" tabindex="-1">Survey Settings</h1>
+        <div class="kit-stack">
+          <div class="rp-alert rp-alert-confirmation" role="status" id="statusAlert"><span class="rp-icon rp-icon-check"></span><div class="rp-alert-content"><strong class="rp-alert-title" id="statusTitle">Survey is active</strong><span id="statusText">Your guests can see this survey</span></div><div class="rp-alert-actions"><button type="button" class="rp-switch rp-switch-checked" role="switch" aria-checked="true" id="statusSwitch" aria-labelledby="statusTitle"></button></div></div>
+          <section class="rp-tile" data-rp-tile-editable id="configTile" aria-labelledby="configTitle">
+            <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-tile-title-label" id="configTitle">Survey Configuration</h2></div><div class="rp-tile-title-actions"><button type="button" class="rp-icon-button" data-rp-tile-edit aria-label="Edit Survey Configuration" data-rp-tooltip="Edit"><span class="rp-icon rp-icon-edit"></span></button><button type="button" class="rp-icon-button" data-rp-tile-close aria-label="Cancel editing Survey Configuration" data-rp-tooltip="Cancel" hidden><span class="rp-icon rp-icon-close"></span></button></div></div>
+            <div class="rp-tile-content">
+              <div class="kit-grid"><div class="kit-label-value"><span class="kit-label-value-label">Rating scale</span><span>10</span></div><div class="kit-label-value"><span class="kit-label-value-label">Survey type</span><span>Post-stay</span></div><div class="kit-label-value"><span class="kit-label-value-label">Include overall satisfaction rating</span><span>Yes</span></div><div class="kit-label-value" data-rp-tile-view><span class="kit-label-value-label">Survey order</span><span><span data-bind="order">Secondary</span></span></div></div>
+              <fieldset class="tile-section" data-rp-tile-form hidden aria-describedby="orderHelp"><legend class="rp-text-subtitle2">Survey order</legend><p class="rp-text-caption rp-text-secondary" id="orderHelp">Choose where this survey shows in the survey list</p><div class="rp-form-group"><label class="rp-form-control-label"><input type="radio" class="rp-radio" name="order" value="Primary" /> Primary: among the first in the survey list, for every user on the Surveys pages (required when All surveys is selected)</label><label class="rp-form-control-label"><input type="radio" class="rp-radio" name="order" value="Secondary" checked /> Secondary: among the last in the survey list (not available with All surveys)</label></div></fieldset>
+            </div>
+            <div class="rp-tile-actions" data-rp-tile-form hidden><button type="button" class="rp-default-button rp-default-button-size-small" data-rp-tile-cancel>Cancel</button><button type="button" class="rp-main-button rp-main-button-size-small" data-rp-tile-save id="configSave">Save</button></div>
+          </section>
+          <section class="rp-tile" data-rp-tile-editable id="languagesTile" aria-labelledby="languagesTitle">
+            <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-tile-title-label" id="languagesTitle">Languages</h2><p class="rp-tile-title-secondary">Choose the languages your survey is available in and its default language. You're in charge of the translations.</p></div><div class="rp-tile-title-actions"><button type="button" class="rp-icon-button" data-rp-tile-edit aria-label="Edit Languages" data-rp-tooltip="Edit"><span class="rp-icon rp-icon-edit"></span></button><button type="button" class="rp-icon-button" data-rp-tile-close aria-label="Cancel editing Languages" data-rp-tooltip="Cancel" hidden><span class="rp-icon rp-icon-close"></span></button></div></div>
+            <div class="rp-tile-content">
+              <div class="kit-stack" data-rp-tile-view><div class="kit-label-value"><span class="kit-label-value-label">Survey languages</span><span><span data-bind="languages">English, Russian</span></span></div><div class="kit-label-value"><span class="kit-label-value-label">Default language</span><span><span data-bind="defaultLanguage">English</span></span></div></div>
+              <div class="kit-stack tile-fields" data-rp-tile-form hidden><div class="rp-select rp-select-size-small rp-select-full-width rp-select-multiple" id="languagesSelect" data-rp-placeholder="Select"><span class="rp-field-label rp-field-label-required">Survey languages</span><button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Survey languages"><span class="rp-select-value">English, Russian</span></button><div class="rp-menu" role="listbox" aria-multiselectable="true"><button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true"><span class="rp-checkbox-glyph"></span>English</button><button type="button" class="rp-menu-item" role="option" aria-selected="false"><span class="rp-checkbox-glyph"></span>French</button><button type="button" class="rp-menu-item" role="option" aria-selected="false"><span class="rp-checkbox-glyph"></span>German</button><button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true"><span class="rp-checkbox-glyph"></span>Russian</button><button type="button" class="rp-menu-item" role="option" aria-selected="false"><span class="rp-checkbox-glyph"></span>Spanish</button></div></div><div class="rp-select rp-select-size-small rp-select-full-width" id="defaultSelect" data-rp-placeholder="Select"><span class="rp-field-label rp-field-label-required">Default language</span><button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Default language"><span class="rp-select-value">English</span></button><div class="rp-menu" role="listbox"><button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">English</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">French</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">German</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">Russian</button><button type="button" class="rp-menu-item" role="option" aria-selected="false">Spanish</button></div></div></div>
+            </div>
+            <div class="rp-tile-actions" data-rp-tile-form hidden><button type="button" class="rp-default-button rp-default-button-size-small" data-rp-tile-cancel>Cancel</button><button type="button" class="rp-main-button rp-main-button-size-small" data-rp-tile-save id="languagesSave">Save</button></div>
+          </section>
+          <section class="rp-tile" data-rp-tile-editable id="scopeTile" aria-labelledby="scopeTitle">
+            <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-tile-title-label" id="scopeTitle">Establishments</h2></div><div class="rp-tile-title-actions"><button type="button" class="rp-icon-button" data-rp-tile-edit aria-label="Edit Establishments" data-rp-tooltip="Edit"><span class="rp-icon rp-icon-edit"></span></button><button type="button" class="rp-icon-button" data-rp-tile-close aria-label="Cancel editing Establishments" data-rp-tooltip="Cancel" hidden><span class="rp-icon rp-icon-close"></span></button></div></div>
+            <div class="rp-tile-content">
+              <div data-rp-tile-view><div class="kit-label-value"><span class="kit-label-value-label">Establishments</span><span><span data-bind="scope">All establishments (7)</span></span></div></div>
+              <div class="rp-tile-expand-content" data-rp-tile-view><ul class="est-list" data-bind="scopeList"><li>Grand Marina Resort &amp; Spa</li><li>Azure Bay Hotel</li><li>Seaside Palace</li><li>Harbor View Suites</li><li>Cliff Edge Resort</li><li>Coral Coast Hotel</li><li>Old Town Suites</li></ul></div>
+              <div class="rp-form-group" role="radiogroup" aria-labelledby="scopeTitle" data-rp-tile-form hidden><label class="rp-form-control-label"><input type="radio" class="rp-radio" name="scope" value="all" checked /> All establishments (7)</label><label class="rp-form-control-label"><input type="radio" class="rp-radio" name="scope" value="following" /> The following establishments</label><label class="rp-form-control-label"><input type="radio" class="rp-radio" name="scope" value="group" /> A specific group</label></div>
+            </div>
+            <button type="button" class="rp-tile-expand" aria-expanded="false" data-rp-label-expanded="Show fewer establishments" data-rp-tile-view><span class="rp-tile-expand-label">Show all selected establishments</span><span class="rp-icon rp-icon-down"></span></button>
+            <div class="rp-tile-actions" data-rp-tile-form hidden><button type="button" class="rp-default-button rp-default-button-size-small" data-rp-tile-cancel>Cancel</button><button type="button" class="rp-main-button rp-main-button-size-small" data-rp-tile-save id="scopeSave">Save</button></div>
+          </section>
+          <section class="rp-tile" data-rp-tile-editable id="nameTile" aria-labelledby="nameTitle">
+            <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-tile-title-label" id="nameTitle">Survey Name</h2></div><div class="rp-tile-title-actions"><button type="button" class="rp-icon-button" data-rp-tile-edit aria-label="Edit Survey Name" data-rp-tooltip="Edit"><span class="rp-icon rp-icon-edit"></span></button><button type="button" class="rp-icon-button" data-rp-tile-close aria-label="Cancel editing Survey Name" data-rp-tooltip="Cancel" hidden><span class="rp-icon rp-icon-close"></span></button></div></div>
+            <div class="rp-tile-content">
+              <div data-rp-tile-view><div class="kit-label-value"><span class="kit-label-value-label">Survey name</span><span><span data-bind="name">Post-Stay Survey</span></span></div></div>
+              <div class="rp-text-field rp-text-field-size-small name-field" data-rp-tile-form hidden><label class="rp-field-label rp-field-label-required" for="nameInput">Survey name</label><div class="rp-field-box"><input class="rp-field-input" type="text" id="nameInput" value="Post-Stay Survey" /></div></div>
+            </div>
+            <div class="rp-tile-actions" data-rp-tile-form hidden><button type="button" class="rp-default-button rp-default-button-size-small" data-rp-tile-cancel>Cancel</button><button type="button" class="rp-main-button rp-main-button-size-small" data-rp-tile-save id="nameSave">Save</button></div>
+          </section>
+        </div>
+      </div>
+      <div class="rp-content-wrapper rp-content-wrapper-constrained" data-screen="survey" data-page-title="Post-Stay Survey" data-kit-case="New-page editing" data-kit-case-detail="The survey overview: the pencil of Review Solicitation opens a page of its own" hidden>
+        <nav class="rp-breadcrumbs" aria-label="Breadcrumb"><a class="rp-breadcrumb-link" href="01-settings-hub.html">Settings</a><span class="rp-breadcrumb-separator">/</span><a class="rp-breadcrumb-link" href="01-settings-hub.html#surveys">Surveys</a><span class="rp-breadcrumb-separator">/</span><span class="rp-breadcrumb-text" aria-current="page"><span data-bind="name">Post-Stay Survey</span></span></nav>
+        <h1 class="rp-page-title" tabindex="-1"><span data-bind="name">Post-Stay Survey</span></h1>
+        <div class="kit-stack">
+          <section class="rp-tile" aria-labelledby="overviewSettingsTitle">
+            <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-tile-title-label" id="overviewSettingsTitle">Survey Settings</h2></div></div>
+            <div class="rp-tile-content">
+              <div class="kit-grid"><div class="kit-label-value"><span class="kit-label-value-label">Survey name</span><span><span data-bind="name">Post-Stay Survey</span></span></div><div class="kit-label-value"><span class="kit-label-value-label">Survey type</span><span>Post-stay</span></div><div class="kit-label-value"><span class="kit-label-value-label">Rating scale</span><span>10</span></div><div class="kit-label-value"><span class="kit-label-value-label">Languages</span><span><span data-bind="languagesDefault"></span></span></div><div class="kit-label-value"><span class="kit-label-value-label">Establishments</span><span><span data-bind="scope">All establishments (7)</span></span></div><div class="kit-label-value"><span class="kit-label-value-label">Status</span><span><span data-bind="statusChip"></span></span></div><div class="kit-label-value"><span class="kit-label-value-label">Created from template</span><span>Resort survey</span></div></div>
+              <div class="rp-tile-expand-content"><ul class="est-list" data-bind="scopeList"><li>Grand Marina Resort &amp; Spa</li><li>Azure Bay Hotel</li><li>Seaside Palace</li><li>Harbor View Suites</li><li>Cliff Edge Resort</li><li>Coral Coast Hotel</li><li>Old Town Suites</li></ul></div>
+            </div>
+            <button type="button" class="rp-tile-expand" aria-expanded="false" data-rp-label-expanded="Show fewer establishments"><span class="rp-tile-expand-label">Show all selected establishments</span><span class="rp-icon rp-icon-down"></span></button>
+          </section>
+          <section class="rp-tile" aria-labelledby="solicitationTitle">
+            <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-tile-title-label" id="solicitationTitle">Review Solicitation</h2><p class="rp-tile-title-secondary">Ask your guests to review you on online review sources</p></div><div class="rp-tile-title-actions"><a class="rp-icon-button" href="#review-solicitation" aria-label="Edit Review Solicitation" data-rp-tooltip="Edit"><span class="rp-icon rp-icon-edit"></span></a></div></div>
+            <div class="rp-tile-table"><table class="rp-table rp-table-density-regular" id="sourcesTable" aria-labelledby="solicitationTitle"><thead><tr><th>Online review source</th><th>Status</th><th class="rp-table-numeric">Establishments</th></tr></thead><tbody><tr data-source="tripadvisor"><td><span class="source-name"><span class="rp-icon rp-icon-trip-advisor-color"></span><strong>Tripadvisor</strong></span></td><td data-bind="status"></td><td class="rp-table-numeric" data-bind="count"></td></tr><tr data-source="holidaycheck"><td><span class="source-name"><span class="rp-icon rp-icon-holiday-check-color"></span><strong>HolidayCheck</strong></span></td><td data-bind="status"></td><td class="rp-table-numeric" data-bind="count"></td></tr><tr data-source="google"><td><span class="source-name"><span class="rp-icon rp-icon-google-color"></span><strong>Google</strong></span></td><td data-bind="status"></td><td class="rp-table-numeric" data-bind="count"></td></tr></tbody></table></div>
+          </section>
+          <section class="rp-tile" aria-labelledby="questionsTitle">
+            <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-tile-title-label" id="questionsTitle">Survey Questions</h2><p class="rp-tile-title-secondary">Create your survey questions and customise them per establishment</p></div><div class="rp-tile-title-actions"><button type="button" class="rp-icon-button" aria-label="Preview the survey" data-rp-tooltip="Preview" data-rp-snackbar="Opens the survey preview" data-rp-snackbar-variant="info"><span class="rp-icon rp-icon-eye"></span></button></div></div>
+            <div class="rp-tile-content"><div class="kit-grid" style="--kit-columns: 4"><div class="kit-label-value"><span class="kit-label-value-label">Active questions</span><span>30 of 75 (2 mandatory)</span></div><div class="kit-label-value"><span class="kit-label-value-label">Translations</span><span><span class="rp-chip rp-chip-size-small rp-chip-confirmation"><span class="rp-icon rp-icon-translation"></span>2/2 completed</span></span></div><div class="kit-label-value"><span class="kit-label-value-label">Labels</span><span><span class="rp-chip rp-chip-size-small rp-chip-deactivated">Not applied</span></span></div><div class="kit-label-value"><span class="kit-label-value-label">PMS visibility</span><span><span class="rp-chip rp-chip-size-small rp-chip-deactivated">Not applied</span></span></div></div></div>
+          </section>
+        </div>
+      </div>
+      <div class="rp-content-wrapper rp-content-wrapper-constrained" data-screen="solicitation" data-page-title="Review Solicitation" data-kit-case="New-page editing" hidden>
+        <nav class="rp-breadcrumbs" aria-label="Breadcrumb"><a class="rp-breadcrumb-link" href="01-settings-hub.html">Settings</a><span class="rp-breadcrumb-separator">/</span><a class="rp-breadcrumb-link" href="01-settings-hub.html#surveys">Surveys</a><span class="rp-breadcrumb-separator">/</span><a class="rp-breadcrumb-link" href="#survey"><span data-bind="name">Post-Stay Survey</span></a><span class="rp-breadcrumb-separator">/</span><span class="rp-breadcrumb-text" aria-current="page">Review Solicitation</span></nav>
+        <h1 class="rp-page-title" tabindex="-1">Review Solicitation</h1>
+        <div class="kit-stack">
+          <section class="rp-tile rp-tile-edit" aria-labelledby="sourcesTitle">
+            <div class="rp-tile-title"><div class="rp-tile-title-text"><h2 class="rp-tile-title-label" id="sourcesTitle">Review Sources</h2><p class="rp-tile-title-secondary">Choose where to ask your guests for a review, and for which establishments. It applies to the survey and to the thank-you message.</p></div></div>
+            <div class="rp-tile-content source-list"><div class="source-option" data-source="tripadvisor"><div class="source-head"><button type="button" class="rp-switch" role="switch" aria-checked="false" id="switch-tripadvisor" aria-labelledby="name-tripadvisor" aria-describedby="text-tripadvisor"></button><div class="source-text"><strong id="name-tripadvisor">Tripadvisor</strong><p class="rp-text-caption rp-text-secondary" id="text-tripadvisor">Adds a link and the Tripadvisor logo to your thank-you page. To embed the review form through the Tripadvisor Review Collection Program, contact Reviewpro Customer Success.</p></div></div><fieldset class="source-scope" data-part="scope"><legend class="rp-text-body2">Available for</legend><div class="rp-form-group"><label class="rp-form-control-label"><input type="radio" class="rp-radio" name="scope-tripadvisor" value="all" checked /> All establishments</label><label class="rp-form-control-label"><input type="radio" class="rp-radio" name="scope-tripadvisor" value="following" /> The following establishments</label><label class="rp-form-control-label"><input type="radio" class="rp-radio" name="scope-tripadvisor" value="group" /> A specific group</label></div></fieldset></div><div class="source-option" data-source="holidaycheck"><div class="source-head"><button type="button" class="rp-switch" role="switch" aria-checked="false" id="switch-holidaycheck" aria-labelledby="name-holidaycheck" aria-describedby="text-holidaycheck"></button><div class="source-text"><strong id="name-holidaycheck">HolidayCheck</strong><p class="rp-text-caption rp-text-secondary" id="text-holidaycheck">Embeds the HolidayCheck review form in your survey. It works only in surveys guests can answer in German.</p></div></div><fieldset class="source-scope" data-part="scope"><legend class="rp-text-body2">Available for</legend><div class="rp-form-group"><label class="rp-form-control-label"><input type="radio" class="rp-radio" name="scope-holidaycheck" value="all" checked /> All establishments</label><label class="rp-form-control-label"><input type="radio" class="rp-radio" name="scope-holidaycheck" value="following" /> The following establishments</label><label class="rp-form-control-label"><input type="radio" class="rp-radio" name="scope-holidaycheck" value="group" /> A specific group</label></div></fieldset></div><div class="source-option" data-source="google"><div class="source-head"><button type="button" class="rp-switch" role="switch" aria-checked="false" id="switch-google" aria-labelledby="name-google" aria-describedby="text-google"></button><div class="source-text"><strong id="name-google">Google</strong><p class="rp-text-caption rp-text-secondary" id="text-google">Shows the Google review widget to guests with a Google account when they select the Google button. Turning it on accepts the Google terms and conditions.</p></div></div><fieldset class="source-scope" data-part="scope"><legend class="rp-text-body2">Available for</legend><div class="rp-form-group"><label class="rp-form-control-label"><input type="radio" class="rp-radio" name="scope-google" value="all" checked /> All establishments</label><label class="rp-form-control-label"><input type="radio" class="rp-radio" name="scope-google" value="following" /> The following establishments</label><label class="rp-form-control-label"><input type="radio" class="rp-radio" name="scope-google" value="group" /> A specific group</label></div></fieldset></div></div>
+            <div class="rp-tile-actions"><button type="button" class="rp-default-button rp-default-button-size-small" id="solicitationCancel">Cancel</button><button type="button" class="rp-main-button rp-main-button-size-small" id="solicitationSave">Save</button></div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="../foundation/shared.js"></script>
+  <script>
+    /* Page logic. STATE is the saved survey; every view is written from it. Same-page editing: rp-tile-save (shared.js) reads the
+       fields of the tile into STATE. New-page editing: #survey is the overview, #review-solicitation the edit page (Cancel and Save
+       go back to the overview). #survey-settings is the same-page case: only the Cases pill switches between the two cases. The radios don't open
+       their options: this pattern shows how editable tiles look (pattern 23 has the establishment selection). */
+    (function () {
+      var STATE = {"name": "Post-Stay Survey", "rating": "10", "type": "Post-stay", "overall": "Yes", "order": "Secondary", "template": "Resort survey", "languages": ["English", "Russian"], "defaultLanguage": "English", "scope": "all", "active": true, "sources": {"tripadvisor": {"on": true, "scope": "all"}, "holidaycheck": {"on": false, "scope": "all"}, "google": {"on": true, "scope": "all"}}}, SCOPES = {"all": {"text": "All establishments (7)", "list": ["Grand Marina Resort & Spa", "Azure Bay Hotel", "Seaside Palace", "Harbor View Suites", "Cliff Edge Resort", "Coral Coast Hotel", "Old Town Suites"]}, "following": {"text": "The following establishments (2)", "list": ["Grand Marina Resort & Spa", "Azure Bay Hotel"]}, "group": {"text": "Coastal Hotels Group (5)", "list": ["Grand Marina Resort & Spa", "Azure Bay Hotel", "Seaside Palace", "Harbor View Suites", "Cliff Edge Resort"]}};
+      var $ = function (id) { return document.getElementById(id); };
+      function bind(key, html) { document.querySelectorAll('[data-bind="' + key + '"]').forEach(function (el) { el.innerHTML = html; }); }
+      function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+      function chip(on) { return '<span class="rp-chip rp-chip-size-small ' + (on ? 'rp-chip-confirmation">Active' : 'rp-chip-deactivated">Inactive') + '</span>'; }
+      function render() {
+        bind('name', esc(STATE.name)); bind('order', STATE.order);
+        bind('languages', STATE.languages.join(', ')); bind('defaultLanguage', STATE.defaultLanguage);
+        bind('languagesDefault', [STATE.defaultLanguage + ' (default)'].concat(STATE.languages.filter(function (l) { return l !== STATE.defaultLanguage; })).join(', '));
+        bind('scope', esc(SCOPES[STATE.scope].text));
+        bind('scopeList', SCOPES[STATE.scope].list.map(function (e) { return '<li>' + esc(e) + '</li>'; }).join(''));
+        bind('statusChip', chip(STATE.active));
+        document.querySelectorAll('#sourcesTable tr[data-source]').forEach(function (tr) {
+          var s = STATE.sources[tr.getAttribute('data-source')];
+          tr.querySelector('[data-bind="status"]').innerHTML = chip(s.on);
+          tr.querySelector('[data-bind="count"]').textContent = s.on ? SCOPES[s.scope].list.length : 0;
+        });
+        var a = $('statusAlert');
+        a.className = 'rp-alert ' + (STATE.active ? 'rp-alert-confirmation' : '');
+        a.querySelector('.rp-icon').className = 'rp-icon ' + (STATE.active ? 'rp-icon-check' : 'rp-icon-warning');
+        $('statusTitle').textContent = STATE.active ? 'Survey is active' : 'Survey is inactive';
+        $('statusText').textContent = STATE.active ? 'Your guests can see this survey' : "Your guests can't see this survey. Turn it on to show it again.";
+      }
+      /* the Review Solicitation form shows the saved choice each time the page opens */
+      function fillSolicitation() {
+        document.querySelectorAll('.source-option').forEach(function (o) {
+          var id = o.getAttribute('data-source'), s = STATE.sources[id], sw = o.querySelector('.rp-switch');
+          sw.classList.toggle('rp-switch-checked', s.on); sw.setAttribute('aria-checked', s.on);
+          o.querySelector('input[value="' + s.scope + '"]').checked = true;
+          o.querySelector('[data-part="scope"]').hidden = !s.on;
+        });
+      }
+      document.querySelector('.source-list').addEventListener('change', function (e) {
+        if (!e.target.classList.contains('rp-switch')) return;
+        e.target.closest('.source-option').querySelector('[data-part="scope"]').hidden = !e.target.classList.contains('rp-switch-checked');
+      });
+      $('solicitationCancel').addEventListener('click', function () { location.hash = '#survey'; });
+      $('solicitationSave').addEventListener('click', function () {
+        document.querySelectorAll('.source-option').forEach(function (o) {
+          STATE.sources[o.getAttribute('data-source')] = { on: o.querySelector('.rp-switch').classList.contains('rp-switch-checked'), scope: o.querySelector('input[type="radio"]:checked').value };
+        });
+        render(); location.hash = '#survey'; rpSnackbar('Review solicitation saved');
+      });
+      /* same-page editing: shared.js checks the required fields, then asks the page to keep the values */
+      document.addEventListener('rp-tile-save', function (e) {
+        var t = e.detail.tile, msg = '';
+        if (t.id === 'configTile') { STATE.order = t.querySelector('input[name="order"]:checked').value; msg = 'Survey order saved'; }
+        if (t.id === 'languagesTile') { STATE.languages = rpSelectValues($('languagesSelect')); STATE.defaultLanguage = rpSelectValues($('defaultSelect'))[0]; msg = 'Languages saved'; }
+        if (t.id === 'scopeTile') { STATE.scope = t.querySelector('input[name="scope"]:checked').value; msg = 'Establishments saved'; }
+        if (t.id === 'nameTile') { STATE.name = $('nameInput').value.trim(); msg = 'Survey name saved'; }
+        render(); if (msg) rpSnackbar(msg);
+      });
+      $('statusSwitch').addEventListener('change', function () {
+        STATE.active = this.classList.contains('rp-switch-checked'); render();
+        rpSnackbar(STATE.active ? 'Survey activated' : 'Survey deactivated');
+      });
+      /* screens: the hash is the page the user is on */
+      var ROUTES = { '': 'settings', 'survey-settings': 'settings', 'survey': 'survey', 'review-solicitation': 'solicitation' };
+      function show(name, focus) {
+        document.querySelectorAll('[data-screen]').forEach(function (s) { s.hidden = s.getAttribute('data-screen') !== name; });
+        var s = document.querySelector('[data-screen="' + name + '"]');
+        document.title = (name === 'survey' ? STATE.name : s.getAttribute('data-page-title')) + ' · Reviewpro';
+        if (name === 'solicitation') fillSolicitation();
+        window.scrollTo(0, 0);
+        if (focus) s.querySelector('h1').focus();
+      }
+      function route(focus) { show(ROUTES[location.hash.slice(1)] || 'settings', focus); }
+      window.addEventListener('hashchange', function () { route(true); });
+      document.addEventListener('kit-case-change', function (e) { e.preventDefault(); location.hash = e.detail.label === 'New-page editing' ? '#survey' : '#survey-settings'; });
+      render(); route(false);
+    })();
+  </script>
+</body>
+</html>

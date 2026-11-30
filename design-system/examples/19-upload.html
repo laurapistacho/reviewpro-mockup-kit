@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Custom Tile Images · Reviewpro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../foundation/shared.css" />
+  <link rel="stylesheet" href="../foundation/rp-icons.css" />
+  <style>
+    /* Page layout only (tokens). Pattern 19, Upload, copies the product (Settings › Headers › an establishment ›
+       Custom Tile Images): one tile per image. The pencil turns the tile into an edit tile with the image uploader;
+       a chosen image opens the image editor (Edit Image); Done crops it into the uploader, Update saves the tile. */
+    .tile-image { display: block; width: 256px; max-width: 100%; height: auto; border-radius: var(--radius-xs); }
+  </style>
+</head>
+<body>
+  <header class="rp-top-bar rp-top-bar-corporate">
+    <div class="rp-top-bar-left">
+      <img class="rp-top-bar-logo" src="../brand/establishment-logo.png" alt="" />
+      <span class="rp-top-bar-establishment-text"><strong>Coastal Hotels Group</strong></span>
+    </div>
+    <div class="rp-top-bar-right">
+      <button type="button" class="rp-icon-button" data-rp-top-bar="notifications" aria-label="Notifications" data-rp-tooltip="Notifications" data-rp-tooltip-placement="bottom"><span class="rp-badge rp-badge-error rp-badge-size-small"><span class="rp-icon rp-icon-alert"></span><span class="rp-badge-content">4</span></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="help" aria-label="Help" data-rp-tooltip="Help" data-rp-tooltip-placement="bottom"><span class="rp-icon rp-icon-question-mark"></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="apps" aria-label="App Launcher" data-rp-tooltip="App Launcher" data-rp-tooltip-placement="bottom"><span class="rp-icon rp-icon-size-32 rp-icon-shiji-menu"></span></button>
+      <button type="button" class="rp-icon-button" data-rp-top-bar="account" aria-label="Account menu, Gregor Samsa" data-rp-user-name="Gregor Samsa" data-rp-user-email="gregor.samsa@coastalhotels.com"><span class="rp-avatar">GS</span></button>
+    </div>
+  </header>
+  <div class="rp-shell-body">
+    <nav class="rp-side-bar" aria-label="Main navigation">
+      <a class="rp-side-bar-item" href="#" data-rp-section="dashboard" aria-label="Dynamic Dashboard" data-rp-tooltip="Dynamic Dashboard" data-rp-tooltip-placement="right"><span class="rp-badge rp-badge-dot"><span class="rp-icon rp-icon-dashboard"></span><span class="rp-badge-content"></span></span></a>
+      <a class="rp-side-bar-item" href="#" data-rp-section="home" aria-label="My Page" data-rp-tooltip="My Page" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-home"></span></a>
+      <button type="button" class="rp-side-bar-item" data-rp-section="reviews" aria-label="Reviews" data-rp-tooltip="Reviews" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-reviews"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="surveys" aria-label="Surveys" data-rp-tooltip="Surveys" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-survey"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="semantic" aria-label="Semantic" data-rp-tooltip="Semantic" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-semantic"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="cases" aria-label="Cases" data-rp-tooltip="Cases" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-case"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="messaging" aria-label="Messaging" data-rp-tooltip="Messaging" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-messaging"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="guests" aria-label="Guests" data-rp-tooltip="Guests" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-guest"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="revenue" aria-label="Revenue Optimizer" data-rp-tooltip="Revenue Optimizer" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-revenue-optimizer"></span></button>
+      <button type="button" class="rp-side-bar-item" data-rp-section="manage" aria-label="Manage" data-rp-tooltip="Manage" data-rp-tooltip-placement="right"><span class="rp-icon rp-icon-manage"></span></button>
+      <button type="button" class="rp-side-bar-item rp-side-bar-item-active" data-rp-section="settings" aria-label="Settings" data-rp-tooltip="Settings" data-rp-tooltip-placement="right" aria-controls="panel-settings" aria-expanded="false" data-rp-current><span class="rp-icon rp-icon-settings-outlined"></span></button>
+      <button type="button" class="rp-side-bar-item rp-side-bar-knowledge-hub" aria-label="Knowledge Hub" data-rp-tooltip="Knowledge Hub" data-rp-tooltip-placement="right" data-rp-snackbar="Opens the Knowledge Hub" data-rp-snackbar-variant="info"><span class="rp-side-bar-knowledge-hub-glyph"><span class="rp-icon rp-icon-learning"></span></span></button>
+    </nav>
+    <aside class="rp-side-bar-panel" id="panel-settings" aria-label="Settings pages">
+      <div class="rp-side-bar-panel-header">Settings</div>
+      <ul class="rp-side-bar-panel-list">
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html"><span>All Settings</span></a></li>
+        <li class="rp-side-bar-panel-divider" role="separator"></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#yourProfile"><span>Your Profile</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#accountAdministration"><span>Account Administration</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#organisation"><span>Organisation</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#surveys"><span>Surveys</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#caseManagement"><span>Case Management</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#liveFAQ"><span>Live FAQ</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#messaging"><span>Messaging</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#guests"><span>Guests</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#integrations"><span>Integrations</span></a></li>
+        <li><a class="rp-side-bar-panel-item" href="01-settings-hub.html#legalAndPrivacy"><span>Legal &amp; Privacy</span></a></li>
+      </ul>
+      <img class="rp-side-bar-panel-logo" src="../brand/reviewpro-reputation-logo.svg" alt="ReviewPro Reputation" />
+    </aside>
+    <main class="rp-content">
+      <div class="rp-content-wrapper rp-content-wrapper-constrained">
+        <nav class="rp-breadcrumbs" aria-label="Breadcrumb"><a class="rp-breadcrumb-link" href="01-settings-hub.html">Settings</a><span class="rp-breadcrumb-separator">/</span><a class="rp-breadcrumb-link" href="#">Headers</a><span class="rp-breadcrumb-separator">/</span><a class="rp-breadcrumb-link" href="#">Grand Marina Resort &amp; Spa</a><span class="rp-breadcrumb-separator">/</span><span class="rp-breadcrumb-text" aria-current="page">Custom Tile Images</span></nav>
+        <h1 class="rp-visually-hidden">Custom Tile Images</h1>
+        <div class="kit-stack">
+          <section class="rp-tile" data-tile="1" aria-labelledby="tile1-title">
+            <div class="rp-tile-title">
+              <div class="rp-tile-title-text"><h2 class="rp-tile-title-label" id="tile1-title">Custom Tile 1</h2><p class="rp-tile-title-secondary">Image shown in this tile</p></div>
+              <div class="rp-tile-title-actions">
+                <button type="button" class="rp-icon-button" data-action="edit" aria-label="Edit Custom Tile 1" data-rp-tooltip="Edit"><span class="rp-icon rp-icon-edit"></span></button>
+                <button type="button" class="rp-icon-button" data-action="close" aria-label="Close" hidden><span class="rp-icon rp-icon-close"></span></button>
+              </div>
+            </div>
+            <div class="rp-tile-content" data-part="view">
+              <div class="kit-label-value"><span class="kit-label-value-label">Image</span><div data-part="value">No image. Edit the tile to add one.</div></div>
+            </div>
+            <div class="rp-tile-content" data-part="edit" hidden>
+              <div class="rp-uploader rp-uploader-variant-image">
+                <div class="rp-uploader-zone">
+                  <input type="file" aria-label="Upload image for Custom Tile 1" accept="image/jpeg,image/png,image/gif,.jpg,.jpeg,.png,.gif" data-rp-max-size="20" data-rp-error-type="File must be JPG, PNG or GIF" />
+                  <span class="rp-ghost-button rp-ghost-button-size-medium"><span class="rp-icon rp-icon-upload"></span>Upload image</span>
+                  <div class="rp-uploader-text"><span class="rp-uploader-hint">Or drop an image here</span><span class="rp-uploader-help">JPG, PNG or GIF up to 20 MB. Recommended size: 800 x 1000 px.</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="rp-tile-actions" data-part="edit" hidden>
+              <button type="button" class="rp-default-button rp-default-button-size-small" data-action="cancel">Cancel</button>
+              <span data-part="save-tip" data-rp-tooltip="Upload an image first"><button type="button" class="rp-main-button rp-main-button-size-small" data-action="save" disabled>Update</button></span>
+            </div>
+          </section>
+          <section class="rp-tile" data-tile="2" aria-labelledby="tile2-title">
+            <div class="rp-tile-title">
+              <div class="rp-tile-title-text"><h2 class="rp-tile-title-label" id="tile2-title">Custom Tile 2</h2><p class="rp-tile-title-secondary">Image shown in this tile</p></div>
+              <div class="rp-tile-title-actions">
+                <button type="button" class="rp-icon-button" data-action="edit" aria-label="Edit Custom Tile 2" data-rp-tooltip="Edit"><span class="rp-icon rp-icon-edit"></span></button>
+                <button type="button" class="rp-icon-button" data-action="close" aria-label="Close" hidden><span class="rp-icon rp-icon-close"></span></button>
+              </div>
+            </div>
+            <div class="rp-tile-content" data-part="view">
+              <div class="kit-label-value"><span class="kit-label-value-label">Image</span><div data-part="value">No image. Edit the tile to add one.</div></div>
+            </div>
+            <div class="rp-tile-content" data-part="edit" hidden>
+              <div class="rp-uploader rp-uploader-variant-image">
+                <div class="rp-uploader-zone">
+                  <input type="file" aria-label="Upload image for Custom Tile 2" accept="image/jpeg,image/png,image/gif,.jpg,.jpeg,.png,.gif" data-rp-max-size="20" data-rp-error-type="File must be JPG, PNG or GIF" />
+                  <span class="rp-ghost-button rp-ghost-button-size-medium"><span class="rp-icon rp-icon-upload"></span>Upload image</span>
+                  <div class="rp-uploader-text"><span class="rp-uploader-hint">Or drop an image here</span><span class="rp-uploader-help">JPG, PNG or GIF up to 20 MB. Recommended size: 800 x 1000 px.</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="rp-tile-actions" data-part="edit" hidden>
+              <button type="button" class="rp-default-button rp-default-button-size-small" data-action="cancel">Cancel</button>
+              <span data-part="save-tip" data-rp-tooltip="Upload an image first"><button type="button" class="rp-main-button rp-main-button-size-small" data-action="save" disabled>Update</button></span>
+            </div>
+          </section>
+          <section class="rp-tile" data-tile="3" aria-labelledby="tile3-title">
+            <div class="rp-tile-title">
+              <div class="rp-tile-title-text"><h2 class="rp-tile-title-label" id="tile3-title">Custom Tile 3</h2><p class="rp-tile-title-secondary">Image shown in this tile</p></div>
+              <div class="rp-tile-title-actions">
+                <button type="button" class="rp-icon-button" data-action="edit" aria-label="Edit Custom Tile 3" data-rp-tooltip="Edit"><span class="rp-icon rp-icon-edit"></span></button>
+                <button type="button" class="rp-icon-button" data-action="close" aria-label="Close" hidden><span class="rp-icon rp-icon-close"></span></button>
+              </div>
+            </div>
+            <div class="rp-tile-content" data-part="view">
+              <div class="kit-label-value"><span class="kit-label-value-label">Image</span><div data-part="value">No image. Edit the tile to add one.</div></div>
+            </div>
+            <div class="rp-tile-content" data-part="edit" hidden>
+              <div class="rp-uploader rp-uploader-variant-image">
+                <div class="rp-uploader-zone">
+                  <input type="file" aria-label="Upload image for Custom Tile 3" accept="image/jpeg,image/png,image/gif,.jpg,.jpeg,.png,.gif" data-rp-max-size="20" data-rp-error-type="File must be JPG, PNG or GIF" />
+                  <span class="rp-ghost-button rp-ghost-button-size-medium"><span class="rp-icon rp-icon-upload"></span>Upload image</span>
+                  <div class="rp-uploader-text"><span class="rp-uploader-hint">Or drop an image here</span><span class="rp-uploader-help">JPG, PNG or GIF up to 20 MB. Recommended size: 800 x 1000 px.</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="rp-tile-actions" data-part="edit" hidden>
+              <button type="button" class="rp-default-button rp-default-button-size-small" data-action="cancel">Cancel</button>
+              <span data-part="save-tip" data-rp-tooltip="Upload an image first"><button type="button" class="rp-main-button rp-main-button-size-small" data-action="save" disabled>Update</button></span>
+            </div>
+          </section>
+          <section class="rp-tile" data-tile="4" aria-labelledby="tile4-title">
+            <div class="rp-tile-title">
+              <div class="rp-tile-title-text"><h2 class="rp-tile-title-label" id="tile4-title">Custom Tile 4</h2><p class="rp-tile-title-secondary">Image shown in this tile</p></div>
+              <div class="rp-tile-title-actions">
+                <button type="button" class="rp-icon-button" data-action="edit" aria-label="Edit Custom Tile 4" data-rp-tooltip="Edit"><span class="rp-icon rp-icon-edit"></span></button>
+                <button type="button" class="rp-icon-button" data-action="close" aria-label="Close" hidden><span class="rp-icon rp-icon-close"></span></button>
+              </div>
+            </div>
+            <div class="rp-tile-content" data-part="view">
+              <div class="kit-label-value"><span class="kit-label-value-label">Image</span><div data-part="value">No image. Edit the tile to add one.</div></div>
+            </div>
+            <div class="rp-tile-content" data-part="edit" hidden>
+              <div class="rp-uploader rp-uploader-variant-image">
+                <div class="rp-uploader-zone">
+                  <input type="file" aria-label="Upload image for Custom Tile 4" accept="image/jpeg,image/png,image/gif,.jpg,.jpeg,.png,.gif" data-rp-max-size="20" data-rp-error-type="File must be JPG, PNG or GIF" />
+                  <span class="rp-ghost-button rp-ghost-button-size-medium"><span class="rp-icon rp-icon-upload"></span>Upload image</span>
+                  <div class="rp-uploader-text"><span class="rp-uploader-hint">Or drop an image here</span><span class="rp-uploader-help">JPG, PNG or GIF up to 20 MB. Recommended size: 800 x 1000 px.</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="rp-tile-actions" data-part="edit" hidden>
+              <button type="button" class="rp-default-button rp-default-button-size-small" data-action="cancel">Cancel</button>
+              <span data-part="save-tip" data-rp-tooltip="Upload an image first"><button type="button" class="rp-main-button rp-main-button-size-small" data-action="save" disabled>Update</button></span>
+            </div>
+          </section>
+          <section class="rp-tile" data-tile="5" aria-labelledby="tile5-title">
+            <div class="rp-tile-title">
+              <div class="rp-tile-title-text"><h2 class="rp-tile-title-label" id="tile5-title">Custom Tile 5</h2><p class="rp-tile-title-secondary">Image shown in this tile</p></div>
+              <div class="rp-tile-title-actions">
+                <button type="button" class="rp-icon-button" data-action="edit" aria-label="Edit Custom Tile 5" data-rp-tooltip="Edit"><span class="rp-icon rp-icon-edit"></span></button>
+                <button type="button" class="rp-icon-button" data-action="close" aria-label="Close" hidden><span class="rp-icon rp-icon-close"></span></button>
+              </div>
+            </div>
+            <div class="rp-tile-content" data-part="view">
+              <div class="kit-label-value"><span class="kit-label-value-label">Image</span><div data-part="value">No image. Edit the tile to add one.</div></div>
+            </div>
+            <div class="rp-tile-content" data-part="edit" hidden>
+              <div class="rp-uploader rp-uploader-variant-image">
+                <div class="rp-uploader-zone">
+                  <input type="file" aria-label="Upload image for Custom Tile 5" accept="image/jpeg,image/png,image/gif,.jpg,.jpeg,.png,.gif" data-rp-max-size="20" data-rp-error-type="File must be JPG, PNG or GIF" />
+                  <span class="rp-ghost-button rp-ghost-button-size-medium"><span class="rp-icon rp-icon-upload"></span>Upload image</span>
+                  <div class="rp-uploader-text"><span class="rp-uploader-hint">Or drop an image here</span><span class="rp-uploader-help">JPG, PNG or GIF up to 20 MB. Recommended size: 800 x 1000 px.</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="rp-tile-actions" data-part="edit" hidden>
+              <button type="button" class="rp-default-button rp-default-button-size-small" data-action="cancel">Cancel</button>
+              <span data-part="save-tip" data-rp-tooltip="Upload an image first"><button type="button" class="rp-main-button rp-main-button-size-small" data-action="save" disabled>Update</button></span>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Image Editor (Figma Image editor): opens when an image is chosen, or from the edit action of the image -->
+  <div class="rp-dialog-overlay" id="imageEditor">
+    <div class="rp-dialog rp-dialog-max-width-md" role="dialog" aria-modal="true" aria-labelledby="imageEditor-title">
+      <div class="rp-dialog-title">
+        <div class="rp-dialog-title-text"><h2 class="rp-dialog-title-label" id="imageEditor-title">Edit Image</h2><p class="rp-dialog-title-secondary">Crop, rotate or flip the image</p></div>
+        <button type="button" class="rp-icon-button" data-rp-close aria-label="Close"><span class="rp-icon rp-icon-close"></span></button>
+      </div>
+      <div class="rp-dialog-content">
+        <div class="rp-image-editor">
+          <div class="rp-image-editor-controls">
+            <div class="rp-slider"><span class="rp-slider-label">Zoom</span><div class="rp-slider-row"><input type="range" class="rp-slider-input" min="0" max="100" value="0" aria-label="Zoom" data-rp-image-editor="zoom" /><span data-rp-slider-value="{v}%">0%</span></div></div>
+            <div class="rp-slider"><span class="rp-slider-label">Rotation</span><div class="rp-slider-row"><input type="range" class="rp-slider-input" min="-45" max="45" value="0" aria-label="Rotation" data-rp-image-editor="rotation" /><span data-rp-slider-value="{v}°">0°</span></div></div>
+            <div class="rp-image-editor-actions">
+              <button type="button" class="rp-icon-button" aria-label="Rotate 90 degrees" data-rp-tooltip="Rotate" data-rp-image-editor="rotate"><span class="rp-icon rp-icon-rotate"></span></button>
+              <button type="button" class="rp-icon-button" aria-label="Flip horizontally" data-rp-tooltip="Flip horizontally" data-rp-image-editor="flip-horizontal"><span class="rp-icon rp-icon-flip-horizontally"></span></button>
+              <button type="button" class="rp-icon-button" aria-label="Flip vertically" data-rp-tooltip="Flip vertically" data-rp-image-editor="flip-vertical"><span class="rp-icon rp-icon-flip-vertically"></span></button>
+            </div>
+          </div>
+          <div class="rp-image-editor-canvas" tabindex="0" role="group" aria-label="Crop area">
+            <img class="rp-image-editor-image" alt="" />
+            <div class="rp-image-editor-frame"></div>
+          </div>
+        </div>
+      </div>
+      <div class="rp-dialog-actions">
+        <button type="button" class="rp-default-button rp-default-button-size-small" data-rp-close>Cancel</button>
+        <button type="button" class="rp-main-button rp-main-button-size-small" id="imageEditorDone">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../foundation/shared.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    /* Page logic: each tile keeps its saved image and the draft being edited. Nothing is uploaded: the images stay
+       in the page as data URLs. shared.js runs the uploader (file checks, rp-upload) and the image editor. */
+    var dialog = 'imageEditor';
+    var editor = document.querySelector('#imageEditor .rp-image-editor');
+    var store = {};
+    var pending = null; // { tile, original }: the image in the editor
+
+    function data(tile) { var n = tile.getAttribute('data-tile'); return store[n] || (store[n] = { saved: null, draft: null }); }
+    function title(tile) { return tile.querySelector('.rp-tile-title-label').textContent; }
+    function $(tile, sel) { return tile.querySelector(sel); }
+
+    function setMode(tile, editing) {
+      tile.classList.toggle('rp-tile-edit', editing);
+      tile.querySelectorAll('[data-part="view"]').forEach(function (el) { el.hidden = editing; });
+      tile.querySelectorAll('[data-part="edit"]').forEach(function (el) { el.hidden = !editing; });
+      $(tile, '[data-action="edit"]').hidden = editing;
+      $(tile, '[data-action="close"]').hidden = !editing;
+    }
+
+    function renderView(tile) {
+      var d = data(tile), cell = $(tile, '[data-part="value"]');
+      cell.textContent = '';
+      if (!d.saved) { cell.textContent = 'No image. Edit the tile to add one.'; return; }
+      var img = document.createElement('img');
+      img.className = 'tile-image'; img.src = d.saved.src; img.alt = title(tile) + ' image';
+      cell.appendChild(img);
+    }
+
+    function renderUploader(tile) {
+      var d = data(tile), zone = $(tile, '.rp-uploader-zone'), old = $(tile, '.rp-uploader-images');
+      if (old) old.remove();
+      if (d.draft) {
+        var set = document.createElement('div');
+        set.className = 'rp-uploader-images';
+        set.innerHTML = '<div class="rp-uploader-thumbnail rp-uploader-thumbnail-full-width"><div class="rp-uploader-thumbnail-preview"><img alt="" />' +
+          '<div class="rp-uploader-thumbnail-actions">' +
+          '<button type="button" class="rp-icon-button" data-action="edit-image" aria-label="Edit image"><span class="rp-icon rp-icon-edit"></span></button>' +
+          '<button type="button" class="rp-icon-button" data-rp-uploader-browse aria-label="Replace image"><span class="rp-icon rp-icon-upload"></span></button>' +
+          '<button type="button" class="rp-icon-button" data-rp-uploader-remove aria-label="Remove image"><span class="rp-icon rp-icon-delete"></span></button>' +
+          '</div></div></div>';
+        var img = set.querySelector('img');
+        img.src = d.draft.src; img.alt = title(tile) + ' image';
+        zone.appendChild(set);
+      }
+      var changed = (d.draft && d.draft.src) !== (d.saved && d.saved.src);
+      var save = $(tile, '[data-action="save"]'), tip = $(tile, '[data-part="save-tip"]');
+      save.disabled = !changed;
+      if (changed) tip.removeAttribute('data-rp-tooltip');
+      else tip.setAttribute('data-rp-tooltip', d.draft ? 'Change the image first' : 'Upload an image first');
+    }
+
+    function edit(tile, focus) {
+      var d = data(tile);
+      d.draft = d.saved;
+      window.rpUploaderSetError($(tile, '.rp-uploader'), '');
+      setMode(tile, true);
+      renderUploader(tile);
+      if (focus) ($(tile, 'input[type="file"]').offsetParent ? $(tile, 'input[type="file"]') : $(tile, '[data-action="edit-image"]')).focus();
+    }
+
+    function close(tile) {
+      data(tile).draft = null;
+      setMode(tile, false);
+      $(tile, '[data-action="edit"]').focus();
+    }
+
+    function openEditor(tile, original, state) {
+      pending = { tile: tile, original: original };
+      window.rpOpen(dialog);
+      window.rpImageEditorLoad(editor, original, state);
+    }
+
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-action]'), tile = b && b.closest('[data-tile]');
+      if (!tile) return;
+      var what = b.getAttribute('data-action'), d = data(tile);
+      if (what === 'edit') edit(tile, true);
+      else if (what === 'close' || what === 'cancel') close(tile);
+      else if (what === 'save') {
+        d.saved = d.draft;
+        renderView(tile);
+        close(tile);
+        window.rpSnackbar(title(tile) + ' updated');
+      } else if (what === 'edit-image' && d.draft) openEditor(tile, d.draft.original, d.draft.state);
+    });
+
+    // A checked file from the uploader (shared.js): read it and open the editor
+    document.addEventListener('rp-upload', function (e) {
+      var tile = e.target.closest('[data-tile]'), file = e.detail.files[0];
+      if (!tile || !file) return;
+      var reader = new FileReader();
+      reader.onload = function () { openEditor(tile, reader.result); };
+      reader.onerror = function () { window.rpSnackbar('Failed to load image', 'error'); };
+      reader.readAsDataURL(file);
+    });
+
+    document.addEventListener('rp-uploader-remove', function (e) {
+      var tile = e.target.closest('[data-tile]');
+      if (!tile) return;
+      data(tile).draft = null;
+      renderUploader(tile);
+    });
+
+    document.getElementById('imageEditorDone').addEventListener('click', function () {
+      if (!pending) return;
+      var tile = pending.tile;
+      data(tile).draft = { src: window.rpImageEditorCrop(editor, 800), original: pending.original, state: window.rpImageEditorState(editor) };
+      pending = null;
+      window.rpClose(dialog);
+      renderUploader(tile);
+      var next = $(tile, '[data-action="edit-image"]');
+      if (next) next.focus();
+    });
+
+    // The product opens the first tile ready for an image
+    edit(document.querySelector('[data-tile]'), false);
+  })();
+  </script>
+</body>
+</html>

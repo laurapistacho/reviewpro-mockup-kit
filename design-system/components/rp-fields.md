@@ -15,6 +15,15 @@
 | `rp-field-box` | the outlined input box |
 | `rp-field-input` | the input (value, placeholder, type) |
 | `rp-field-helper` | helperText |
+| `rp-field-adornment` | InputAdornment (startAdornment / endAdornment): a unit or a symbol inside the box (#, px, %) |
+
+**`rp-color-field`** = `ColorField` · `(check the code: no colour field found in @reviewpro/ui-components; Figma has no component; the Survey Design Builder draws a text field with # and a swatch)` · Figma: —
+
+| Class | Code |
+|---|---|
+| `rp-color-field-swatch` | the colour square at the end of the box; holds an input type="color" that opens the browser's colour picker |
+
+On a small rp-text-field: the # adornment, the hex input (six characters, no #) and the swatch. shared.js keeps the swatch and the text in step, shows the error for a value that is not a hex colour (data-rp-error-text), and fires input and change on the text input. JS: rpColorFieldSet(field, hex).
 
 **`rp-select`** = `Select` · `@reviewpro/ui-components/Select` · Figma: NewField · Select · no class = `size="medium"`
 
@@ -72,14 +81,15 @@
 
 Start and end values go either side of the input; data-rp-slider-value on the end value shows the current value ({v}).
 
-**`rp-uploader`** = `Uploader` · `@reviewpro/ui-components/Uploader (check the code: Figma Uploader)` · Figma: Uploader (2148:38845)
+**`rp-uploader`** = `Uploader` · `@reviewpro/ui-components/Uploader (check the code: Figma Uploader)` · Figma: Uploader (2148:38845, Variants=Image 2148:34231) · Uploaded Images (2007:64038)
 
 | Class | Code |
 |---|---|
 | `rp-uploader-error` | error (helper text below) |
 | `rp-uploader-disabled` | disabled |
 | `rp-uploader-dragover` | state while a file is dragged over (shared.js) |
-| `rp-uploader-zone` | dashed drop zone (holds the hidden <input type="file">) |
+| `rp-uploader-variant-image` | variant="image": the page shows the chosen images as thumbnails (shared.js fires rp-upload) |
+| `rp-uploader-zone` | dashed drop zone (holds the hidden <input type="file">): only its Upload button opens the file picker, a drop anywhere on it is taken |
 | `rp-uploader-text` | hint + help |
 | `rp-uploader-hint` | Or drag and drop… |
 | `rp-uploader-help` | file types and size |
@@ -87,8 +97,30 @@ Start and end values go either side of the input; data-rp-slider-value on the en
 | `rp-uploader-file` | one file row |
 | `rp-uploader-file-name` | name |
 | `rp-uploader-file-size` | size |
+| `rp-uploader-images` | the images shown in the zone (16px apart); hides the empty-state content and the input |
+| `rp-uploader-thumbnail` | one image (Uploaded Images, Variants=Uploaded) |
+| `rp-uploader-thumbnail-full-width` | Variants=Uploaded full width: one image at its own ratio, no file information |
+| `rp-uploader-thumbnail-empty` | Variants=Empty: the slot that adds another image |
+| `rp-uploader-thumbnail-error` | State=Error: the image that failed, with Retry |
+| `rp-uploader-thumbnail-preview` | the 4px preview (an <img>, or the empty / error content) |
+| `rp-uploader-thumbnail-actions` | hover actions over the preview (white icon buttons on rgba(25,28,29,.4)) |
+| `rp-uploader-thumbnail-info` | file name + size |
+| `rp-uploader-thumbnail-name` | name and extension (two spans: the name is cut, the extension stays) |
+| `rp-uploader-thumbnail-size` | size, or the error message |
 
-The Upload file action is an rp-ghost-button rp-ghost-button-size-medium with rp-icon-upload.
+The Upload file action is an rp-ghost-button rp-ghost-button-size-medium with rp-icon-upload. Optional checks on the input: accept, data-rp-max-size (MB), data-rp-error-type, data-rp-error-size. data-rp-uploader-browse on a button opens the file picker; data-rp-uploader-remove removes its file or thumbnail (fires rp-uploader-remove).
+
+**`rp-image-editor`** = `ImageEditor` · `@reviewpro/ui-components/ImageEditor (check the code: Figma Image editor)` · Figma: Image editor (3229:7277)
+
+| Class | Code |
+|---|---|
+| `rp-image-editor-controls` | Zoom and Rotation sliders (rp-slider) + the actions |
+| `rp-image-editor-actions` | rotate, flip horizontally, flip vertically (rp-icon-button) |
+| `rp-image-editor-canvas` | the 320px crop area (drag or arrow keys move the image) |
+| `rp-image-editor-image` | the <img> being edited |
+| `rp-image-editor-frame` | the crop frame with the 3x3 grid (--rp-image-editor-ratio, default 4 / 5) |
+
+Goes in an rp-dialog. data-rp-image-editor="zoom | rotation" on the slider inputs, "rotate | flip-horizontal | flip-vertical" on the buttons. JS: rpImageEditorLoad(editor, src, state), rpImageEditorState(editor), rpImageEditorCrop(editor, width).
 <!-- MAP:END -->
 
 All fields share the field tokens of the code (`getFieldTokens`): one outlined box, a floating label on its top border, helper text below.
@@ -163,9 +195,93 @@ Figma Slider: label, start value, the range input, end value. `data-rp-slider-va
   <div class="rp-slider-row"><span>0</span><input type="range" class="rp-slider-input" min="0" max="100" value="70" aria-label="Minimum score" /><span data-rp-slider-value="{v}%">70%</span></div></div>
 ```
 ## Uploader
-Figma Uploader: a dashed drop zone with an Upload file ghost button, a hint and the accepted files. The hidden file input covers the zone; shared.js lists the chosen files (names only, nothing is uploaded). `rp-uploader-error` + an `rp-field-helper` below for an error; `rp-uploader-disabled`.
+Figma Uploader: a dashed drop zone with an Upload file ghost button, a hint and the accepted files. The hidden file input sits in the zone for the keyboard (Tab, then Enter) but takes no clicks: the Upload button opens the file picker and a file dropped anywhere on the zone is taken; shared.js lists the chosen files (names only, nothing is uploaded). `rp-uploader-error` + an `rp-field-helper` below for an error; `rp-uploader-disabled`.
 ```html
 <div class="rp-uploader"><div class="rp-uploader-zone"><input type="file" aria-label="Upload file" />
   <span class="rp-ghost-button rp-ghost-button-size-medium"><span class="rp-icon rp-icon-upload"></span>Upload file</span>
   <div class="rp-uploader-text"><span class="rp-uploader-hint">Or drag and drop files here to upload</span><span class="rp-uploader-help">You can upload your file (JPG/PNG/GIF) up to 20MB.</span></div></div></div>
 ```
+States (Figma Uploader states background): hover darkens the dashed line to #282828; a file dragged over turns the zone #9FBDD5 with a #3B82F6 line (`rp-uploader-dragover`, set by shared.js); disabled #A4A4A4. Checks on the input: `accept` and `data-rp-max-size="20"` (MB). A file that fails shows the error state with `data-rp-error-type` or `data-rp-error-size` (defaults "Choose a file in a supported format" and "File must be 20 MB or smaller", with the number from `data-rp-max-size`) in the helper text; JS: `rpUploaderSetError(uploader, message)`.
+
+### Image uploader
+Figma Uploader Variants=Image and Uploaded Images. Add `rp-uploader-variant-image`: shared.js does not list the files, it fires `rp-upload` on the uploader with `detail.files`, and the page shows them in `rp-uploader-images` inside the zone (the empty-state content and the input hide while it is there). One image that fills the zone is `rp-uploader-thumbnail-full-width` (no file information); several images are 220px thumbnails with the name and size, and an `rp-uploader-thumbnail-empty` slot to add another. The actions show on hover and on keyboard focus: `data-rp-uploader-browse` opens the file picker, `data-rp-uploader-remove` removes the thumbnail and fires `rp-uploader-remove`.
+```html
+<div class="rp-uploader rp-uploader-variant-image" id="logoUploader">
+  <div class="rp-uploader-zone">
+    <input type="file" aria-label="Upload file" accept="image/jpeg,image/png,image/gif" data-rp-max-size="20" />
+    <span class="rp-ghost-button rp-ghost-button-size-medium"><span class="rp-icon rp-icon-upload"></span>Upload file</span>
+    <div class="rp-uploader-text"><span class="rp-uploader-hint">Or drag and drop files here to upload</span><span class="rp-uploader-help">You can upload your file (JPG/PNG/GIF) up to 20MB.</span></div>
+    <!-- added by the page after rp-upload -->
+    <div class="rp-uploader-images">
+      <div class="rp-uploader-thumbnail rp-uploader-thumbnail-full-width">
+        <div class="rp-uploader-thumbnail-preview"><img src="tile.jpg" alt="Custom tile image" />
+          <div class="rp-uploader-thumbnail-actions">
+            <button type="button" class="rp-icon-button" aria-label="Edit image"><span class="rp-icon rp-icon-edit"></span></button>
+            <button type="button" class="rp-icon-button" aria-label="Replace image" data-rp-uploader-browse><span class="rp-icon rp-icon-upload"></span></button>
+            <button type="button" class="rp-icon-button" aria-label="Remove image" data-rp-uploader-remove><span class="rp-icon rp-icon-delete"></span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- a thumbnail with its file information (several images) -->
+<div class="rp-uploader-thumbnail">
+  <div class="rp-uploader-thumbnail-preview"><img src="lobby.jpg" alt="" /><div class="rp-uploader-thumbnail-actions">…</div></div>
+  <div class="rp-uploader-thumbnail-info"><span class="rp-uploader-thumbnail-name"><span>Lobby at night</span><span>.jpg</span></span><span class="rp-uploader-thumbnail-size">2MB</span></div>
+</div>
+```
+
+### Image editor
+Figma Image editor: a dialog to crop, rotate and flip an image before it is saved. Zoom (0% = the image covers the frame) and Rotation (-45° to 45°) are `rp-slider`s with `data-rp-image-editor="zoom | rotation"`; the icon buttons turn the image 90°, flip it horizontally or vertically. The image moves by dragging, or with the arrow keys when the crop area has focus. The frame takes the full height of the 320px crop area; `--rp-image-editor-ratio` sets its shape (default 4 / 5, the Aspect ratio of the Figma frame). JS: `rpImageEditorLoad(editor, src, state)` shows an image (pass `rpImageEditorState(editor)` to edit again with the same settings), `rpImageEditorCrop(editor, width)` returns the framed part as a JPEG data URL.
+```html
+<div class="rp-dialog-overlay" id="imageEditor">
+  <div class="rp-dialog rp-dialog-max-width-md" role="dialog" aria-modal="true" aria-labelledby="imageEditor-title">
+    <div class="rp-dialog-title">
+      <div class="rp-dialog-title-text"><h2 class="rp-dialog-title-label" id="imageEditor-title">Edit Image</h2><p class="rp-dialog-title-secondary">Crop, rotate or flip the image</p></div>
+      <button type="button" class="rp-icon-button" data-rp-close aria-label="Close"><span class="rp-icon rp-icon-close"></span></button>
+    </div>
+    <div class="rp-dialog-content">
+      <div class="rp-image-editor">
+        <div class="rp-image-editor-controls">
+          <div class="rp-slider"><span class="rp-slider-label">Zoom</span><div class="rp-slider-row"><input type="range" class="rp-slider-input" min="0" max="100" value="0" aria-label="Zoom" data-rp-image-editor="zoom" /><span data-rp-slider-value="{v}%">0%</span></div></div>
+          <div class="rp-slider"><span class="rp-slider-label">Rotation</span><div class="rp-slider-row"><input type="range" class="rp-slider-input" min="-45" max="45" value="0" aria-label="Rotation" data-rp-image-editor="rotation" /><span data-rp-slider-value="{v}°">0°</span></div></div>
+          <div class="rp-image-editor-actions">
+            <button type="button" class="rp-icon-button" aria-label="Rotate 90 degrees" data-rp-image-editor="rotate"><span class="rp-icon rp-icon-rotate"></span></button>
+            <button type="button" class="rp-icon-button" aria-label="Flip horizontally" data-rp-image-editor="flip-horizontal"><span class="rp-icon rp-icon-flip-horizontally"></span></button>
+            <button type="button" class="rp-icon-button" aria-label="Flip vertically" data-rp-image-editor="flip-vertical"><span class="rp-icon rp-icon-flip-vertically"></span></button>
+          </div>
+        </div>
+        <div class="rp-image-editor-canvas" tabindex="0" role="group" aria-label="Crop area">
+          <img class="rp-image-editor-image" alt="" />
+          <div class="rp-image-editor-frame"></div>
+        </div>
+      </div>
+    </div>
+    <div class="rp-dialog-actions">
+      <button type="button" class="rp-default-button rp-default-button-size-small" data-rp-close>Cancel</button>
+      <button type="button" class="rp-main-button rp-main-button-size-small" id="imageEditorDone">Done</button>
+    </div>
+  </div>
+</div>
+```
+
+## Adornments and the colour field
+A unit or a symbol inside the box goes in `rp-field-adornment` (MUI InputAdornment), before or after the input:
+```html
+<div class="rp-text-field rp-text-field-size-small"><label class="rp-field-label" for="radius">Corner radius</label>
+  <div class="rp-field-box"><input class="rp-field-input" id="radius" type="text" inputmode="numeric" value="22" /><span class="rp-field-adornment">px</span></div></div>
+```
+A hex colour is `rp-color-field` (Survey Design Builder, starter 25): the # adornment, the six characters and a swatch that opens the browser's colour picker. An opacity sits next to it as a small field with a % adornment.
+```html
+<div class="rp-text-field rp-text-field-size-small rp-color-field"><label class="rp-field-label" for="bg">Background</label>
+  <div class="rp-field-box"><span class="rp-field-adornment">#</span><input class="rp-field-input" id="bg" type="text" maxlength="6" value="110B19" spellcheck="false" />
+    <label class="rp-color-field-swatch"><input type="color" value="#110b19" aria-label="Pick the background colour" /></label></div></div>
+```
+| What | How (shared.js) |
+|---|---|
+| Typing | a full hex paints the swatch at once; the text shows in capitals |
+| Picking | the picker writes the hex into the field |
+| A wrong value | when the field is left: the field error "Colour must be a hex code, like 4800FE" (or `data-rp-error-text`) |
+| Events | `input` and `change` on the text input, for both ways; the page reads one field |
+| Script | `rpColorFieldSet(field, "4800FE")` |

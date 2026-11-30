@@ -469,7 +469,9 @@
    "kit": "Missing"
   },
   "Uploader": {
-   "kit": "Missing"
+   "kit": "rp-uploader",
+   "doc": "rp-fields.md",
+   "notes": "Zone states (Uploader states background 2010:17614): default 1px dashed #777777, hover #282828, drag over #3B82F6 on #9FBDD5 (rp-uploader-dragover), error #D3000C (rp-uploader-error), disabled #A4A4A4 (rp-uploader-disabled). Images (Uploaded Images 2007:64038): rp-uploader-variant-image + rp-uploader-images + rp-uploader-thumbnail (-full-width for one image). Image editor (3229:7277): rp-image-editor in an rp-dialog."
   },
   "DayPicker-Calendar": {
    "kit": "Missing"
