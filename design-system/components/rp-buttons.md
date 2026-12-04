@@ -49,6 +49,10 @@ Always set aria-label: it is the only name a screen reader gets.
 
 **`rp-floating-button`** = `FloatingButton` · `@reviewpro/ui-components/FloatingButton` · Figma: FAB
 
+| Class | Code |
+|---|---|
+| `rp-floating-button-ai` | Style=AI (Figma v19 FAB): the Energetic Green FAB with the AI chat icon (rp-icon-ai-chat) |
+
 One per page, fixed at the bottom right. icon = the .rp-icon; children = the menu it opens (data-rp-menu). Icon-only: set aria-label.
 
 **`rp-toggle-button-group`** = `ToggleButtonGroup` · `@reviewpro/ui-components/ToggleButtonGroup` · Figma: Toggle Button_New (🆕 New Toggle Button style, 10053:837) · no class = `size="large" (48px)`
@@ -103,6 +107,10 @@ One per page at most, for the page's transversal action. It opens its actions as
 ```html
 <button type="button" class="rp-floating-button" data-rp-menu="fabMenu" aria-label="Create" data-rp-tooltip="Create" data-rp-tooltip-placement="left"><span class="rp-icon rp-icon-add"></span></button>
 <div class="rp-menu" id="fabMenu" role="menu" aria-label="Create" data-rp-align-right>…</div>
+```
+The AI FAB (`rp-floating-button-ai`, Figma v19 FAB Style=AI, AI Topic Summarization): Energetic Green with the AI chat icon. It opens the page's AI assistant; one FAB per page still.
+```html
+<button type="button" class="rp-floating-button rp-floating-button-ai" aria-label="Ask the AI assistant" data-rp-tooltip="Ask the AI assistant" data-rp-tooltip-placement="left"><span class="rp-icon rp-icon-ai-chat"></span></button>
 ```
 
 ## Sizes

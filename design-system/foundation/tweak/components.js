@@ -49,7 +49,8 @@
       { type: 'toggle', cls: 'rp-toggle-button-selected', label: 'selected' }] },
     { name: 'ToggleButtonGroup', root: 'rp-toggle-button-group', props: [
       { type: 'group', label: 'size', options: [[null, 'large · 48'], ['rp-toggle-button-group-size-small', 'small · 40']] }] },
-    { name: 'FloatingButton', root: 'rp-floating-button' },
+    { name: 'FloatingButton', root: 'rp-floating-button', props: [
+      { type: 'toggle', cls: 'rp-floating-button-ai', label: 'style: AI', name: 'AI' }] },
     { name: 'Chip', root: 'rp-chip', props: [
       { type: 'group', label: 'color', preview: 'pill', sample: 'rp-chip rp-chip-size-small', tag: 'span', options: [[null, 'primary'], ['rp-chip-brand', 'brand'], ['rp-chip-secondary', 'secondary'], ['rp-chip-confirmation', 'confirmation'], ['rp-chip-info', 'info'], ['rp-chip-warning', 'warning'], ['rp-chip-error', 'error'], ['rp-chip-deactivated', 'deactivated']] },
       { type: 'group', label: 'size', options: [['rp-chip-size-small', 'small · 24'], [null, 'medium · 32'], ['rp-chip-size-large', 'large · 40']] },
@@ -86,6 +87,22 @@
     { name: 'Search', root: 'rp-search', props: fieldProps('rp-search', [SIZE_MS('rp-search')]) },
     { name: 'TextArea', root: 'rp-text-area', props: fieldProps('rp-text-area') },
     { name: 'DatePicker', root: 'rp-date-picker', props: fieldProps('rp-date-picker', [SIZE_MS('rp-date-picker')]) },
+    { name: 'MiniCard', root: 'rp-mini-card', props: [
+      { type: 'group', label: 'color', options: [[null, 'neutral'], ['rp-mini-card-positive', 'positive'], ['rp-mini-card-negative', 'negative']] },
+      { type: 'toggle', cls: 'rp-mini-card-clickable', label: 'onClick', name: 'Clickable' },
+      { type: 'toggle', cls: 'rp-mini-card-selected', label: 'selected' }] },
+    { name: 'DataPoint change', root: 'rp-data-point-change', props: [
+      { type: 'group', label: 'trend', options: [[null, 'flat'], ['rp-data-point-change-up', 'up'], ['rp-data-point-change-down', 'down']] }] },
+    { name: 'DataPoint', root: 'rp-data-point' },
+    { name: 'PrioritiesCard', root: 'rp-priorities-card', props: [
+      { type: 'group', label: 'priority', options: [[null, 'neutral'], ['rp-priorities-card-high', 'high'], ['rp-priorities-card-medium', 'medium']] }] },
+    { name: 'Data list item', root: 'rp-data-list-card-item', props: [
+      { type: 'group', label: 'sentiment', options: [[null, 'neutral'], ['rp-data-list-card-item-positive', 'positive'], ['rp-data-list-card-item-negative', 'negative']] }] },
+    { name: 'Data list card', root: 'rp-data-list-card' },
+    { name: 'AI insights', root: 'rp-ai-insights' },
+    { name: 'TwoList', root: 'rp-two-list' },
+    { name: 'Globalbar', root: 'rp-globalbar' },
+    { name: 'DistributionByVolumeChart', root: 'rp-distribution-by-volume-chart' },
     { name: 'TileTitle', root: 'rp-tile-title', props: [{ type: 'toggle', cls: 'rp-tile-title-no-wrap', label: 'noWrap', name: 'No wrap' }] },
     { name: 'TileContent', root: 'rp-tile-content' }, { name: 'TileTable', root: 'rp-tile-table' }, { name: 'TileActions', root: 'rp-tile-actions' },
     { name: 'TileExpand', root: 'rp-tile-expand' }, { name: 'TileAlert', root: 'rp-tile-alert' },

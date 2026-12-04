@@ -3,6 +3,9 @@
  * Loaded after shared.js in a page's -v2 copy: .kiro/scripts/make-v2.py copies it next to theme-v2.css and links it.
  * The CSS half of V2 motion (press, hover, menus, dialogs, drawers) is theme-v2.css § 6. Rules: design-system/v2/README.md.
  *
+ * It also gives split donuts the library's rounded parts (roundDonuts below, V2-18): a static look that a stroke cannot
+ * draw on its own, so it runs on every V2 page, with reduced motion and in Tweak too.
+ *
  * Each chart draws itself once, when about a third of it is on screen (on load for the ones already in view):
  *   - donuts (an <svg> of concentric circles and texts; segments are circle[pathLength] with stroke-dasharray and
  *     stroke-dashoffset): the segments sweep round in order as one stroke, the first number counts up with the sweep,
@@ -15,7 +18,9 @@
 (function () {
   'use strict';
   var doc = document, root = doc.documentElement;
-  if (root.getAttribute('data-rp-version') !== 'v2' || typeof Element.prototype.animate !== 'function' || !window.IntersectionObserver) return;
+  if (root.getAttribute('data-rp-version') !== 'v2') return;
+  roundDonuts();   /* a static look, so also with reduced motion and in Tweak (see below) */
+  if (typeof Element.prototype.animate !== 'function' || !window.IntersectionObserver) return;
   var reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   function tweaking() { return root.classList.contains('dl-tweaking') || !!doc.getElementById('dl-tweak-host'); }
   if ((reduce && reduce.matches) || tweaking()) return;
@@ -47,6 +52,66 @@
   }
   function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
   function num(v) { return Math.round(v * 1000) / 1000; }
+
+  /* ── Split donuts with rounded parts (Chart/KPI donut and Chart/Donut, v18: every part of a split has its four corners
+     rounded, a quarter of the ring, 3.5px on the KPI donut's 14px ring, with 2px of the card between the parts).
+     A page draws each part as one circle[pathLength] with square ends (each part 0.5 shorter and 0.25 later). This draws
+     the part again as three strokes on the same circle: the middle band (half the ring) at the full length with square
+     ends, and a quarter-ring band at the inner and at the outer edge with round caps, shorter by the corner at each end.
+     Together they are the library's part with four rounded corners. The bands carry data-dl-runtime, so Tweak never
+     saves them; the page's circles stay the source (theme-v2.css hides them while bands exist) and the bands follow
+     every change a page script makes to them. A part shorter than two corners keeps square ends. ── */
+  function roundDonuts() {
+    var NS = 'http://www.w3.org/2000/svg', ATTRS = ['stroke-dasharray', 'stroke-dashoffset', 'style', 'class', 'transform'];
+    function parts(svg) {
+      return [].filter.call(svg.querySelectorAll('circle[pathLength][stroke-dasharray]'), function (c) { return !c.hasAttribute('data-dl-runtime'); });
+    }
+    function concentric(svg) {
+      var cs = svg.querySelectorAll('circle');
+      if (!cs.length || svg.querySelector('path, polyline, polygon, line, rect, ellipse, image')) return false;
+      for (var i = 1; i < cs.length; i++) {
+        for (var a = 0, at = ['cx', 'cy', 'r']; a < 3; a++) if (cs[i].getAttribute(at[a]) !== cs[0].getAttribute(at[a])) return false;
+      }
+      return true;
+    }
+    function draw(svg) {
+      [].forEach.call(svg.querySelectorAll('circle.v2-donut-band'), function (b) { b.parentNode.removeChild(b); });
+      var ps = parts(svg).filter(function (c) { return parseFloat(c.getAttribute('stroke-dasharray')) > 0; });
+      if (ps.length < 2) return;
+      ps.forEach(function (p) {
+        var cs = getComputedStyle(p), w = parseFloat(cs.strokeWidth), r = parseFloat(cs.r), P = parseFloat(p.getAttribute('pathLength'));
+        var len = parseFloat(p.getAttribute('stroke-dasharray')), start = -parseFloat(p.getAttribute('stroke-dashoffset') || '0');
+        if (!(w > 0 && r > 0 && P > 0 && len > 0) || isNaN(start)) return;
+        var k = w / 4, colour = p.style.getPropertyValue('stroke') || p.getAttribute('stroke') || cs.stroke;
+        var bands = len / P * 2 * Math.PI * r < 2 * k + 1 ? [[r, w, 0, 'butt']]
+          : [[r, w - 2 * k, 0, 'butt'], [r - w / 2 + k, 2 * k, k, 'round'], [r + w / 2 - k, 2 * k, k, 'round']];
+        var after = p;
+        bands.forEach(function (b) {
+          var d = b[2] / (2 * Math.PI * b[0]) * P, e = doc.createElementNS(NS, 'circle');
+          ['cx', 'cy', 'r', 'transform', 'pathLength'].forEach(function (a) { if (p.hasAttribute(a)) e.setAttribute(a, p.getAttribute(a)); });
+          e.setAttribute('class', 'v2-donut-band');
+          e.setAttribute('data-dl-runtime', '');
+          e.setAttribute('aria-hidden', 'true');
+          e.setAttribute('stroke-dasharray', num(Math.max(0.01, len - 2 * d)) + ' ' + P);
+          e.setAttribute('stroke-dashoffset', String(num(-(start + d))));
+          e.setAttribute('style', 'fill: none; stroke: ' + colour + '; stroke-width: ' + num(b[1]) + 'px !important; r: ' + num(b[0]) + 'px; stroke-linecap: ' + b[3]);
+          after.parentNode.insertBefore(e, after.nextSibling);
+          after = e;
+        });
+      });
+    }
+    var donuts = [].filter.call(doc.querySelectorAll('svg'), function (svg) {
+      return !svg.closest('#dl-tweak-host, [data-dl-runtime]') && concentric(svg) && parts(svg).length > 0;
+    });
+    donuts.forEach(draw);
+    if (!donuts.length || !window.MutationObserver) return;
+    var follow = new MutationObserver(function (list) {
+      var dirty = [];
+      list.forEach(function (m) { var s = m.target.ownerSVGElement; if (s && dirty.indexOf(s) < 0) dirty.push(s); });
+      dirty.forEach(draw);
+    });
+    donuts.forEach(function (svg) { parts(svg).forEach(function (p) { follow.observe(p, { attributes: true, attributeFilter: ATTRS }); }); });
+  }
 
   /* A number written in a <text> ("88.1%", "157", "1,204") that can count up from zero and be put back exactly */
   var NUMBER = /^(\D*?)([-+\u2212]?)(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?(\D*)$/;

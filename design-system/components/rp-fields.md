@@ -125,6 +125,8 @@ Goes in an rp-dialog. data-rp-image-editor="zoom | rotation" on the slider input
 
 All fields share the field tokens of the code (`getFieldTokens`): one outlined box, a floating label on its top border, helper text below.
 
+Geometry, the same on every field (TextField, Select, Search, TextArea, DatePicker, Autocomplete; UI App library, Laura's fix of 2 Dec 2026): the box has 8px corners (`--radius-s`) and the value starts 16px in; the label sits on the top border 12px from the left edge with 4px padding, so its text lines up with the value.
+
 ## Markup
 ```html
 <!-- TextField -->

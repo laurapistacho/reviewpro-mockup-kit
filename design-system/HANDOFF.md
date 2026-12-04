@@ -63,6 +63,10 @@ Always set aria-label: it is the only name a screen reader gets.
 
 **`rp-floating-button`** = `FloatingButton` · `@reviewpro/ui-components/FloatingButton` · Figma: FAB
 
+| Class | Code |
+|---|---|
+| `rp-floating-button-ai` | Style=AI (Figma v19 FAB): the Energetic Green FAB with the AI chat icon (rp-icon-ai-chat) |
+
 One per page, fixed at the bottom right. icon = the .rp-icon; children = the menu it opens (data-rp-menu). Icon-only: set aria-label.
 
 **`rp-toggle-button-group`** = `ToggleButtonGroup` · `@reviewpro/ui-components/ToggleButtonGroup` · Figma: Toggle Button_New (🆕 New Toggle Button style, 10053:837) · no class = `size="large" (48px)`
@@ -232,7 +236,7 @@ The Upload file action is an rp-ghost-button rp-ghost-button-size-medium with rp
 
 Goes in an rp-dialog. data-rp-image-editor="zoom | rotation" on the slider inputs, "rotate | flip-horizontal | flip-vertical" on the buttons. JS: rpImageEditorLoad(editor, src, state), rpImageEditorState(editor), rpImageEditorCrop(editor, width).
 
-**`rp-transfer-list`** = `TransferList` · `(check the code: no transfer list found in @reviewpro/ui-components; Figma has no component)` · Figma: —
+**`rp-transfer-list`** = `TransferList` · `(check the code: no transfer list found in @reviewpro/ui-components; Figma has no component)` · Figma: Two list/Checkboxes
 
 | Class | Code |
 |---|---|
@@ -252,7 +256,21 @@ Goes in an rp-dialog. data-rp-image-editor="zoom | rotation" on the slider input
 | `rp-transfer-list-item-negative` | a negative topic: grey row, red-60 semibold label |
 | `rp-transfer-list-item-checked` | a checked row (shared.js): green-10 for a positive topic, red-10 for a negative one, no change for other items |
 
-Two-list selection. Panels: data-rp-transfer-side. Select all: data-rp-transfer-all. Filters: .rp-select[data-rp-transfer-filter="key"] keeps items whose data-key is the value (data-rp-filter-all = no filter). Move: button[data-rp-transfer-move]. Status: data-rp-label-added / -added-one / -removed / -removed-one on the component. Event: rp-transfer-change (detail: selected, moved, to). JS: rpTransferSelected(el), rpTransferSync(el).
+Two-list selection. Panels: data-rp-transfer-side. Select all: data-rp-transfer-all. Filters: .rp-select[data-rp-transfer-filter="key"] keeps items whose data-key is the value (data-rp-filter-all = no filter). Move: button[data-rp-transfer-move]. Status: data-rp-label-added / -added-one / -removed / -removed-one on the component. Event: rp-transfer-change (detail: selected, moved, to). JS: rpTransferSelected(el), rpTransferSync(el). Figma v19 Two list/Checkboxes; Two list/Arrows (the product's arrows) = rp-two-list.
+
+**`rp-two-list`** = `TwoList` · `@reviewpro/ui-components/TwoList` · Figma: Two list/Arrows
+
+| Class | Code |
+|---|---|
+| `rp-two-list-panel` | one list: data-rp-two-list-side="available" or "selected" |
+| `rp-two-list-title` | optional panel title |
+| `rp-two-list-search` | the Search on top of a panel (an rp-search); filters its rows |
+| `rp-two-list-items` | the list (ul role="listbox" aria-multiselectable="true" with an aria-label); scrolls |
+| `rp-two-list-item` | a row (li role="option" data-value); aria-disabled="true" = greyed, never moved |
+| `rp-two-list-buttons` | the arrow buttons between the panels: rp-icon-button with data-rp-two-list-move="right | all-right | left | all-left" (rp-icon-right, rp-icon-fast-forward, rp-icon-left, rp-icon-rewind), in two groups of two |
+| `rp-two-list-item-selected` | a selected row (shared.js, with aria-selected) |
+
+The product's two lists with arrows. Component: data-rp-two-list (+ data-rp-label-moved / -moved-one for the polite status). Click, Space or Enter selects a row; Arrow Up / Down, Home, End move between rows. Event: rp-two-list-change (detail: selected, moved, to). JS: rpTwoListSelected(el), rpTwoListSync(el). Storybook name; the import path was not checked in the code.
 
 ## Status
 
@@ -366,13 +384,22 @@ Write data-rp-tooltip="Text" on the element (title prop); shared.js draws it.
 
 **`rp-skeleton`** = `Skeleton (MUI)` · `@mui/material/Skeleton` · Figma: Skeleton
 
-**`rp-disclaimer`** = `Disclaimer` · `@reviewpro/ui-components/Disclaimer` · Figma: — · no class = `variant="default" icon=<AI size={18} />`
+**`rp-disclaimer`** = `Disclaimer` · `@reviewpro/ui-components/Disclaimer` · Figma: Disclaimer · no class = `variant="default" icon=<AI size={18} />`
 
 | Class | Code |
 |---|---|
 | `rp-disclaimer-compact` | variant="compact" |
 
 label = the text after the icon. On a dashboard it sits first in rp-content and runs edge to edge (Reviews dashboard: the Actionable Insights AI disclaimer).
+
+**`rp-globalbar`** = `Globalbar` · `@reviewpro/ui-components/Globalbar` · Figma: Global bar
+
+| Class | Code |
+|---|---|
+| `rp-globalbar-text` | content (the text) |
+| `rp-globalbar-actions` | the actions on the right: Cancel (rp-default-button) and Save (rp-main-button) |
+
+A full-width bar for a page-wide state, such as an edit mode (activityStatus, content). Storybook name; the import path was not checked in the code.
 
 ## Data
 
@@ -383,6 +410,19 @@ label = the text after the icon. On a dashboard it sits first in rp-content and 
 | `rp-volume-bar-value` | the positive share (width %) |
 | `rp-volume-bar-value-neutral` | neutral share (orange) after the positive one: a sentiment bar |
 | `rp-volume-bar-neutral` | Figma Volume-Bar Style=01 (share on a grey range) |
+
+**`rp-distribution-by-volume-chart`** = `DistributionByVolumeChart` · `@reviewpro/ui-components/DistributionByVolumeChart` · Figma: Chart/Distribution Type=Volume
+
+| Class | Code |
+|---|---|
+| `rp-distribution-by-volume-chart-row` | one item |
+| `rp-distribution-by-volume-chart-label` | the item name |
+| `rp-distribution-by-volume-chart-track` | the 0–25% axis of the row |
+| `rp-distribution-by-volume-chart-bar` | the bar: style="width: N%" of the 25% axis (21.4% → 85.6%); the first in the negative red, the others at 35% |
+| `rp-distribution-by-volume-chart-value` | the share in words (screen readers in Current; V2 shows it next to the bar) |
+| `rp-distribution-by-volume-chart-axis` | the axis labels under the rows (0%, 25%) |
+
+Horizontal bars of one colour sorted by volume. Storybook name; the import path was not checked in the code.
 
 **`rp-visually-hidden`** = `VisuallyHidden` · `@reviewpro/ui-components/VisuallyHidden` · Figma: —
 
@@ -505,6 +545,84 @@ label = the text after the icon. On a dashboard it sits first in rp-content and 
 | `rp-timeline-event-cancelled` | Event State=Cancelled (red); no class = Future (grey) |
 
 A row of stages; the last event has no line.
+
+**`rp-mini-card`** = `MiniCard` · `@reviewpro/ui-components/MiniCard` · Figma: Mini card (+ _Adornment) · no class = `color neutral (blue)`
+
+| Class | Code |
+|---|---|
+| `rp-mini-card-positive` | positive (green) |
+| `rp-mini-card-negative` | negative (red) |
+| `rp-mini-card-clickable` | onClick: on a <button> or <a>; hover, press and focus show the chevron instead of the adornment |
+| `rp-mini-card-header` | the title row: title, adornment, chevron |
+| `rp-mini-card-title` | title (optional leading 16px icon inside) |
+| `rp-mini-card-adornment` | the right side adornment: a 16px icon, a label and an optional value (<b>) in the card's colour |
+| `rp-mini-card-chevron` | rp-icon rp-icon-right of a clickable card (shown on hover, press and focus) |
+| `rp-mini-card-description` | description |
+| `rp-mini-card-selected` | selected (active): keeps the adornment and a white surface with a 2px line |
+
+The card does not know what its colour means: the page maps its data to it (the sentiment of a topic). Storybook name; the import path was not checked in the code.
+
+**`rp-data-point`** = `DataPoint` · `@reviewpro/ui-components/DataPoint` · Figma: Data point
+
+| Class | Code |
+|---|---|
+| `rp-data-point-title` | title |
+| `rp-data-point-value` | the value (the change or the share sits inside it, 8px after the number) |
+| `rp-data-point-change` | change or percentage; no class = grey, no arrow |
+| `rp-data-point-caption` | caption (the period) |
+| `rp-data-point-change-up` | trend up: green with rp-icon-arrow-up |
+| `rp-data-point-change-down` | trend down: red with rp-icon-arrow-down |
+
+The page formats the numbers (locale, sign). Up to 210px wide. Storybook name; the import path was not checked in the code.
+
+**`rp-priorities-card`** = `PrioritiesCard` · `@reviewpro/ui-components/PrioritiesCard` · Figma: Priorities card (+ _Evidence, _Recommended priorities) · no class = `priority neutral (blue marker)`
+
+| Class | Code |
+|---|---|
+| `rp-priorities-card-high` | high priority (red marker and evidence) |
+| `rp-priorities-card-medium` | medium priority (amber marker and evidence) |
+| `rp-priorities-card-header` | title block (title + meta) and the GRI chip (rp-chip rp-chip-confirmation rp-chip-size-small) |
+| `rp-priorities-card-title` | title (h3) |
+| `rp-priorities-card-meta` | the update line and the mentions link (rp-link) |
+| `rp-priorities-card-evidence` | the evidence box: h4 Evidence + p with the key figure in <b> |
+| `rp-priorities-card-recommended` | the recommended priorities box: h4 + rp-priorities-card-list |
+| `rp-priorities-card-list` | ol of actions, each li numbered with rp-badge rp-badge-inline |
+| `rp-priorities-card-topics` | h4 Topics <span>· n topics</span> + ul of rp-chip-topic-positive / -negative small chips |
+| `rp-priorities-card-actions` | the actions row: a div of ghost inherit buttons (Copy Summary, Generate PDF, Create Case), then View all related reviews (ghost primary) |
+
+One operational priority of the AI insights. Storybook name; the import path was not checked in the code.
+
+**`rp-data-list-card`** = `DataListCard` · `(check the code: Figma v19 Data list card; no Storybook story found)` · Figma: Data list card (+ _Data list item)
+
+| Class | Code |
+|---|---|
+| `rp-data-list-card-header` | icon (24px) + title + actions |
+| `rp-data-list-card-title` | title (h4) |
+| `rp-data-list-card-actions` | icon buttons, shown on hover and keyboard focus (always on touch) |
+| `rp-data-list-card-items` | the list (ul) |
+| `rp-data-list-card-item` | one insight with its dot; no class = neutral |
+| `rp-data-list-card-highlight` | the highlighted phrase (<b>), in the item's sentiment colour |
+| `rp-data-list-card-summary` | optional closing paragraph |
+| `rp-data-list-card-item-positive` | positive (green dot and highlight) |
+| `rp-data-list-card-item-negative` | negative (red dot and highlight) |
+
+The Demographic Insights and Source Analysis columns of the AI executive summary.
+
+**`rp-ai-insights`** = `AiInsights` · `(check the code: the product's AI Powered Actionable Insights tile)` · Figma: AI insights
+
+| Class | Code |
+|---|---|
+| `rp-ai-insights-first-time` | the first-time message: sparkle 48px, h3, p, Generate Insights (rp-main-button-accent-brand) |
+| `rp-ai-insights-skeleton` | the loading state (role="status"): rp-skeleton lines, and rows of a circle + a div of lines |
+| `rp-ai-insights-summary` | the Executive summary panel (data-rp-ai-insights-panel="summary") |
+| `rp-ai-insights-summary-head` | h3 AI Executive Summary + p Generated on … by … |
+| `rp-ai-insights-points` | ol of the numbered points (rp-badge rp-badge-inline + p) |
+| `rp-ai-insights-columns` | two rp-data-list-card side by side (one column under 768px) |
+| `rp-ai-insights-priorities` | the Operational priorities panel: a stack of rp-priorities-card (data-rp-ai-insights-panel="priorities") |
+| `rp-ai-insights-footer` | rating on the left, Copy Summary, Generate PDF and Regenerate Insights on the right |
+| `rp-ai-insights-rating` | Is this summary helpful? + thumbs icon buttons (data-rp-ai-rating="up | down", aria-pressed) |
+
+On an rp-tile: <section class="rp-tile rp-ai-insights">. The title row is an rp-tile-title (rp-icon-ai, the title with rp-chip rp-chip-neon rp-chip-size-small Requests n/30, then Generate Insights or the small toggle with data-rp-ai-insights-view). shared.js: the toggle shows its panel, the thumbs are pressed one at a time and fire rp-ai-rating. JS: rpAiInsightsShow(tile, view). The generate flow and the quota are page script.
 
 ## Layout
 

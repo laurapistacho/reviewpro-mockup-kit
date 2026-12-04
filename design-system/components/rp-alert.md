@@ -15,13 +15,22 @@
 | `rp-alert-actions` | AlertActions |
 | `rp-alert-close` | onClose button |
 
-**`rp-disclaimer`** = `Disclaimer` · `@reviewpro/ui-components/Disclaimer` · Figma: — · no class = `variant="default" icon=<AI size={18} />`
+**`rp-disclaimer`** = `Disclaimer` · `@reviewpro/ui-components/Disclaimer` · Figma: Disclaimer · no class = `variant="default" icon=<AI size={18} />`
 
 | Class | Code |
 |---|---|
 | `rp-disclaimer-compact` | variant="compact" |
 
 label = the text after the icon. On a dashboard it sits first in rp-content and runs edge to edge (Reviews dashboard: the Actionable Insights AI disclaimer).
+
+**`rp-globalbar`** = `Globalbar` · `@reviewpro/ui-components/Globalbar` · Figma: Global bar
+
+| Class | Code |
+|---|---|
+| `rp-globalbar-text` | content (the text) |
+| `rp-globalbar-actions` | the actions on the right: Cancel (rp-default-button) and Save (rp-main-button) |
+
+A full-width bar for a page-wide state, such as an edit mode (activityStatus, content). Storybook name; the import path was not checked in the code.
 <!-- MAP:END -->
 
 An inline message on the page or in a tile. `Alert` default is `variant="warning"`.
@@ -58,4 +67,13 @@ Inside a tile, above its title: wrap it in `<div class="rp-tile-alert">` (TileAl
   <div class="rp-disclaimer rp-disclaimer-compact" role="note"><span class="rp-icon rp-icon-ai"></span>Actionable Insight priorities are determined by an AI model and may not reflect all factors. Please validate the data before taking action.</div>
   <div class="rp-content-wrapper">…</div>
 </main>
+```
+
+## Global bar (`rp-globalbar`)
+`Globalbar` (Figma v19 Global bar): a full-width bar for a page-wide state, such as an edit mode (`activityStatus`, `content`). The text on the left; with actions, the page's Cancel and Save on the right. It is not an alert and not the AI disclaimer: one per page, under the page header.
+```html
+<div class="rp-globalbar" role="status">
+  <span class="rp-globalbar-text">You are editing the Reviews dashboard. Save to keep your changes.</span>
+  <div class="rp-globalbar-actions"><button type="button" class="rp-default-button">Cancel</button><button type="button" class="rp-main-button">Save</button></div>
+</div>
 ```

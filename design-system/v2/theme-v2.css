@@ -1,19 +1,21 @@
 /*
  * Reviewpro UI V2 · Modernised, on the UI App library. A design concept owned by the Design team (rule V2-4): a proposal to
  * compare, never "the new library" in a handoff.
- * Since 25 Nov 2026 V2 takes every colour, corner, surface and shadow from the Figma UI App library (Reviewpro colour tokens,
- * round 16: figma/UI App · final v16.fig and tokens/reviewpro-tokens.css). The blocks marked GENERATED are written by
+ * Since 25 Nov 2026 V2 takes every colour, corner, surface and shadow from the Figma UI App library (Reviewpro colour tokens:
+ * tokens/reviewpro-tokens.css). Since 2 Dec 2026 the components follow "UI App · final v18", Laura's final library (round 18 of
+ * the colour tokens work). The blocks marked GENERATED are written by
  * users/laura-casas/reviewpro-colour-tokens/work/scripts/kit_v2.py: change the library, run the script, never edit them here.
  * Loaded after shared.css + rp-icons.css in a page's -v2 copy (made by .kiro/scripts/make-v2.py). Rules: design-system/v2/README.md.
- * Kept from the design reviews: no gradients; buttons 8px corners, never pills; Energetic Green only for AI; Shiji Day Sans only
- * for display text (page title, hero numbers); the top bar colour tells the view; nothing loops; WCAG 2.2 AA in Light and Dark,
- * checked with .kiro/scripts/a11y-check.py.
+ * Kept from the design reviews: no gradients; buttons 8px corners, never pills; Energetic Green only for AI; Shiji Day Sans Aeonik
+ * only in the library's display styles (page, tile and dialog titles, hero numbers); the top bar colour tells the view; nothing
+ * loops; WCAG 2.2 AA in Light and Dark, checked with .kiro/scripts/a11y-check.py.
  * Order: 1 library tokens, 2 the kit's names, 3 components, 4 charts, 5 night, 6 motion and pictograms, 7 accessibility.
  */
 
-/* Shiji Day Sans (Aeonik), display only: the page title and single hero numbers, 20px and up (DE-2337 option B).
-   Never tables, fields, navigation, chart labels or guest content. Served from the Shiji website CDN like the brand
-   presentation kit; it falls back to Noto Sans. The product licence for display use is still to be confirmed. */
+/* Shiji Day Sans (Aeonik), display only: the library's "Aeonik (display)" text styles, all Medium (UI App v18): Page title 24/32,
+   Tile title 20/28, Display title 34/40 and Hero number 34/40 (Number 24/32: the Current score blocks only). Never body text, tables, fields,
+   navigation, chart labels or guest content (DE-2337 option B). Served from the Shiji website CDN like the brand presentation
+   kit; it falls back to Noto Sans. The product licence for display use is still to be confirmed. */
 @font-face { font-family: "Shiji Day Sans"; src: url("https://cdn.prod.website-files.com/67da8139199c44005d0f1427/67da8139199c44005d0f1b8f_ShijiDaySansAeonik-Medium.woff2") format("woff2"); font-weight: 500 600; font-style: normal; font-display: swap; }
 @font-face { font-family: "Shiji Day Sans"; src: url("https://cdn.prod.website-files.com/67da8139199c44005d0f1427/67da8139199c44005d0f1b9d_ShijiDaySansAeonik-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
 
@@ -415,13 +417,14 @@ html[data-rp-version="v2"] {
   --border-control-primary: rgb(29 78 216 / 0.65);
   --border-selected: rgb(29 78 216 / 0.4);
   --chart-track: rgb(38 38 38 / 0.08);
-  --border-container: rgb(0 0 0 / 0.0);
+  --border-container: rgb(38 38 38 / 0.05);
   --border-floating: rgb(38 38 38 / 0.08);
   --background-element-brand: #6B21A8;
   --background-element-brand-hover: #7E22CE;
   --background-element-brand-pressed: #9333EA;
   --background-element-control: rgb(38 38 38 / 0.2);
   --background-element-control-hover: rgb(38 38 38 / 0.3);
+  --background-element-control-pressed: rgb(38 38 38 / 0.4);
   --background-element-control-on: #2563EB;
   --background-element-control-on-hover: #3B82F6;
   --background-element-control-on-pressed: #1D4ED8;
@@ -443,6 +446,7 @@ html[data-rp-version="v2"] {
   --text-secondary: rgb(38 38 38 / 0.65);
   --text-placeholder: rgb(38 38 38 / 0.65);
   --text-disabled: rgb(38 38 38 / 0.3);
+  --text-disabled-strong: rgb(38 38 38 / 0.6);
   --text-active: #1E40AF;
   --text-link: #1E40AF;
   --text-error: #B91C1C;
@@ -860,6 +864,7 @@ html[data-rp-version="v2"][data-rp-theme="dark"] {
   --background-element-brand-pressed: #A855F7;
   --background-element-control: rgb(255 255 255 / 0.2);
   --background-element-control-hover: rgb(255 255 255 / 0.3);
+  --background-element-control-pressed: rgb(255 255 255 / 0.4);
   --background-element-control-on: #3B82F6;
   --background-element-control-on-hover: #2563EB;
   --background-element-control-on-pressed: #1D4ED8;
@@ -881,6 +886,7 @@ html[data-rp-version="v2"][data-rp-theme="dark"] {
   --text-secondary: rgb(255 255 255 / 0.65);
   --text-placeholder: rgb(255 255 255 / 0.65);
   --text-disabled: rgb(255 255 255 / 0.4);
+  --text-disabled-strong: rgb(255 255 255 / 0.6);
   --text-active: #93C5FD;
   --text-link: #93C5FD;
   --text-error: #FCA5A5;
@@ -996,7 +1002,7 @@ html[data-rp-version="v2"] [data-chart-palette="single"] { --chart-palette-1: va
 html[data-rp-version="v2"] {
   --shadow-xs: 0px 1px 2px 0px rgb(23 37 84 / 0.05);
   --shadow-s: 0px 1px 2px 0px rgb(23 37 84 / 0.05), 0px 2px 6px -1px rgb(23 37 84 / 0.05);
-  --shadow-sm: 0px 1px 2px 0px rgb(23 37 84 / 0.05), 0px 4px 16px 0px rgb(23 37 84 / 0.05);
+  --shadow-sm: 0px 1px 2px 0px rgb(23 37 84 / 0.05), 0px 1px 3px 0px rgb(23 37 84 / 0.08);
   --shadow-md: 0px 2px 4px -1px rgb(23 37 84 / 0.05), 0px 8px 24px -4px rgb(23 37 84 / 0.08);
   --shadow-lg: 0px 4px 8px -2px rgb(23 37 84 / 0.05), 0px 16px 40px -8px rgb(23 37 84 / 0.12);
   --shadow-xl: 0px 8px 16px -4px rgb(23 37 84 / 0.05), 0px 24px 56px -12px rgb(23 37 84 / 0.12);
@@ -1096,7 +1102,7 @@ html[data-rp-version="v2"][data-rp-theme="dark"] {
   --rp-radio-on: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Ccircle cx='9' cy='9' r='4.5' fill='%2393C5FD'/%3E%3Cpath fill='%2393C5FD' fill-rule='evenodd' d='M9 0C4.03 0 0 4.03 0 9s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9Zm0 16.2c-3.98 0-7.2-3.22-7.2-7.2S5.02 1.8 9 1.8s7.2 3.22 7.2 7.2-3.22 7.2-7.2 7.2Z'/%3E%3C/svg%3E");
 }
 
-/* ═══ 3. Components: the library's tokens on the kit's components (UI App v16, page by page) ═══ */
+/* ═══ 3. Components: the library's tokens on the kit's components (UI App v16, page by page; v18 changes marked "v18") ═══ */
 html[data-rp-version="v2"] body { -webkit-font-smoothing: antialiased; }
 
 /* Top bar (Navigation, TopNav): the colour tells the view and is the same in both themes: establishment navigation/establishment
@@ -1108,7 +1114,7 @@ html[data-rp-version="v2"] :is(.rp-top-bar-corporate, .rp-top-bar-settings) { --
 html[data-rp-version="v2"] .rp-top-bar-qa { --v2-topbar-bg: var(--navigation-qa); }
 html[data-rp-version="v2"] .rp-top-bar :is(.rp-menu, .rp-popover, [class*="-popover"], [class*="-menu"]) { --text-inverse: var(--foreground-inverse-strong); }
 html[data-rp-version="v2"] .rp-top-bar .rp-avatar { background: var(--color-white); color: var(--text-active); border-radius: var(--radius-xs); }
-html[data-rp-version="v2"] .rp-top-bar .rp-badge-content { box-shadow: 0 0 0 2px var(--v2-topbar-bg); color: var(--foreground-inverse-strong); }   /* the library's inverse text, readable on the Night badge colours */
+html[data-rp-version="v2"] .rp-top-bar .rp-badge-content { --text-inverse: var(--foreground-inverse-strong); box-shadow: 0 0 0 2px var(--v2-topbar-bg); color: var(--text-inverse); }   /* the library's inverse text (the bar's own white is reset here), readable on the Night badge colours */
 /* App launcher: solid corporate blue (the library image is a gradient, and V2 has none) */
 html[data-rp-version="v2"] .rp-top-bar-apps-popover, html[data-rp-version="v2"] .rp-top-bar .rp-top-bar-apps-popover { background: var(--navigation-corporate); --text-inverse: var(--navigation-foreground); }
 
@@ -1118,33 +1124,48 @@ html[data-rp-version="v2"] .rp-top-bar-apps-popover, html[data-rp-version="v2"] 
 html[data-rp-version="v2"] :is(.rp-side-bar, .rp-side-bar-panel) { background-color: var(--background-app); box-shadow: inset 0 0 0 100vmax var(--navigation-side-bar); border-right-color: var(--navigation-side-bar-border); }
 html[data-rp-version="v2"] .rp-side-bar-item { border-radius: var(--radius-item); color: var(--navigation-item-foreground); }
 html[data-rp-version="v2"] .rp-side-bar-item:hover { background: var(--navigation-item-hover); }
-html[data-rp-version="v2"] :is(.rp-side-bar-item-active, .rp-side-bar-item-active:hover) { background: var(--navigation-item-selected); color: var(--foreground-primary); }
+html[data-rp-version="v2"] :is(.rp-side-bar-item-active, .rp-side-bar-item-active:hover) { background: var(--navigation-item-selected); color: var(--text-active); }
 html[data-rp-version="v2"] .rp-side-bar-knowledge-hub-glyph { border-radius: var(--radius-item); background: var(--background-element-primary); }
-html[data-rp-version="v2"] .rp-side-bar .rp-side-bar-knowledge-hub-glyph .rp-icon { color: var(--foreground-inverse-strong); }
+html[data-rp-version="v2"] .rp-side-bar .rp-side-bar-knowledge-hub-glyph .rp-icon { color: var(--text-inverse); }
 html[data-rp-version="v2"] .rp-side-bar-panel-list { padding: 0 8px; gap: 2px; }
 html[data-rp-version="v2"] .rp-side-bar-panel-item { border-radius: var(--radius-item); }
 html[data-rp-version="v2"] .rp-side-bar-panel-item:hover { background: var(--navigation-item-hover); }
-html[data-rp-version="v2"] :is(.rp-side-bar-panel-item-active, .rp-side-bar-panel-item-active:hover) { background: var(--navigation-item-selected); color: var(--foreground-primary); font-weight: 600; }
+html[data-rp-version="v2"] :is(.rp-side-bar-panel-item-active, .rp-side-bar-panel-item-active:hover) { background: var(--navigation-item-selected); color: var(--text-active); font-weight: 600; }
 html[data-rp-version="v2"] .rp-side-bar-panel-divider { background: var(--border); }
 
-/* Page: background/app; more air; the page title is the one display text (with the hero numbers) */
+/* Page: background/app; more air. Display text uses the library's Aeonik (display) styles, Medium (v18): the page title (page
+   header, headerPageContainer) Page title 24/32; tile and dialog titles Tile title 20/28 (Tile, Card, Dialog); drawer and side
+   panel titles Page title 24/32 (SidebarDrawer, SidebarPanel); single hero numbers Hero number 34/40 with tabular figures.
+   Every tile title takes Tile title, also a heading set in the title row as rp-text-subtitle2 (the 14px widget titles of the
+   current UI: Laura, 2 Dec 2026, "the tile titles don't have the design"). Headings inside the content stay Noto Sans.
+   A chip or badge inside a title keeps Noto Sans */
 html[data-rp-version="v2"] .rp-content { padding: 24px 32px; }
-html[data-rp-version="v2"] :is(.rp-page-title, .rp-content h1) { font-family: var(--v2-font-display); font-size: 28px; line-height: 36px; font-weight: 700; letter-spacing: 0; }
+/* Full width (the library's Layout; Laura, 2 Dec 2026; DE-2498): every page takes the whole width right of the side bar, with only
+   the page padding around it. The product's narrow centred column (rp-content-wrapper-constrained: 80% wide, at most 1660px) is
+   full width in V2 */
+html[data-rp-version="v2"] .rp-content-wrapper-constrained { width: 100%; max-width: none; }
+html[data-rp-version="v2"] :is(.rp-page-title, .rp-page-header-title, .rp-content h1) { font-family: var(--v2-font-display); font-size: 24px; line-height: 32px; font-weight: 500; letter-spacing: 0; }
+html[data-rp-version="v2"] :is(.rp-tile-title-label, .rp-tile-title-text :is(h1, h2, h3, h4), .rp-dialog-title-label) { font-family: var(--v2-font-display); font-size: 20px; line-height: 28px; font-weight: 500; letter-spacing: 0; }
+html[data-rp-version="v2"] .rp-drawer-title-label { font-family: var(--v2-font-display); font-size: 24px; line-height: 32px; font-weight: 500; letter-spacing: 0; }
+html[data-rp-version="v2"] :is(.rp-tile-title-label, .rp-tile-title-text :is(h1, h2, h3, h4), .rp-dialog-title-label, .rp-drawer-title-label) :is(.rp-chip, .rp-badge, .rp-text-caption, .rp-text-body2, .rp-tag) { font-family: "Noto Sans", system-ui, sans-serif; }
 html[data-rp-version="v2"] .kit-kpi-value { font-family: var(--v2-font-display); font-weight: 500; font-variant-numeric: tabular-nums; }
 html[data-rp-version="v2"] .rp-page-header-tabs { border-bottom-color: var(--border-strong); }
-/* Breadcrumbs (bc-item): links text/active, the current page text/primary */
-html[data-rp-version="v2"] .rp-breadcrumb-link { color: var(--text-active); }
-html[data-rp-version="v2"] .rp-breadcrumb-text { color: var(--text-primary); }
-html[data-rp-version="v2"] .rp-breadcrumb-separator { color: var(--foreground-subtle); }
+/* Breadcrumbs (bc-item, v18): links text/active SemiBold (Body01 - Semibold (New)), the current page text/primary Regular; a link
+   takes the hover layer (overlay) with 8px corners (radius/item) and 4px on each side, without moving the row */
+html[data-rp-version="v2"] .rp-breadcrumb-link { color: var(--text-active); font-weight: 600; margin: 0 -4px; padding: 0 4px; border-radius: var(--radius-item); }
+html[data-rp-version="v2"] .rp-breadcrumb-link:hover { background: var(--overlay-hover); text-decoration: none; }
+html[data-rp-version="v2"] .rp-breadcrumb-text { color: var(--text-primary); font-weight: 400; }
+html[data-rp-version="v2"] .rp-breadcrumb-separator { color: var(--text-secondary); }
 
-/* Tiles (Tile, Card): background/elevated (the kit's --background-paper, § 2), the border/container hairline (none in Day, 8% white
-   in Night), shadow-sm, 16px corners (radius/tile); edit tiles background/informational-subtle (Card Edit, the kit's --background-edit).
-   V2 spacing: 24px padding and gaps; a tile with only its title row gets even padding */
+/* Tiles (Tile, Card): background/elevated (the kit's --background-paper, § 2), the border/container hairline (5% ink in Day, 8%
+   white in Night: "very, very subtle, almost invisible", round 17), shadow-sm (Daylight's section shadow, 0 1 2 at 5% and 0 1 3
+   at 8%), 16px corners (radius/tile); edit tiles background/informational-subtle (Card Edit, the kit's --background-edit).
+   V2 spacing: 24px padding and gaps; a tile whose only visible part is its title row (the rest [hidden], like the AI insights
+   tile before Generate Insights) gets even padding. The title: Tile title (above) */
 html[data-rp-version="v2"] .rp-tile { border-radius: var(--radius-tile); box-shadow: var(--shadow-sm); }
 html[data-rp-version="v2"] .rp-tile:not(.rp-tile-outlined, .rp-tile-secondary) { border-color: var(--border-container); }
 html[data-rp-version="v2"] .rp-tile-title { margin: 20px 24px 8px; }
-html[data-rp-version="v2"] .rp-tile > .rp-tile-title:only-child { margin: 20px 24px; }
-html[data-rp-version="v2"] .rp-tile-title-label { font-size: 18px; line-height: 26px; font-weight: 600; letter-spacing: 0; }
+html[data-rp-version="v2"] .rp-tile > .rp-tile-title:not(:has(~ :not([hidden]))) { margin: 20px 24px; }
 html[data-rp-version="v2"] .rp-tile-content { margin: 16px 0 24px; padding: 0 24px; }
 html[data-rp-version="v2"] .rp-tile-actions { margin: 16px 24px 24px; }
 html[data-rp-version="v2"] .rp-tile-table:last-child { border-radius: 0 0 var(--radius-tile) var(--radius-tile); }
@@ -1157,7 +1178,7 @@ html[data-rp-version="v2"] .kit-stack { gap: 24px; }
    with text/inverse; Secondary background/elevated/inverse; Danger background/element/alert; AI ai/background with text/ai.
    Outlined (1px): border/control-primary with text/active, border/control with text/primary, state/alert with text/error. Ghost:
    text/active, or the text around it. Outlined and ghost buttons take a layer on hover (overlay) and when pressed (overlay-primary).
-   Disabled: state/subtle-disabled with state/strong-disabled text, or text/disabled. One primary action per area (V2-2) */
+   Disabled: state/subtle-disabled with text/disabled-strong text (v19), or text/disabled. One primary action per area (V2-2) */
 html[data-rp-version="v2"] .rp-main-button { background: var(--background-element-primary); color: var(--text-inverse); }
 html[data-rp-version="v2"] .rp-main-button:hover { background: var(--background-element-primary-hover); box-shadow: none; }
 html[data-rp-version="v2"] .rp-main-button:active { background: var(--background-element-primary-pressed); box-shadow: none; }
@@ -1174,7 +1195,7 @@ html[data-rp-version="v2"] .rp-main-button-accent:active { background: var(--ai-
 html[data-rp-version="v2"] .rp-main-button-tertiary, html[data-rp-version="v2"] .rp-main-button-tertiary:hover { background: var(--navigation-corporate); color: var(--navigation-foreground); }
 html[data-rp-version="v2"] :is(.rp-main-button-accent-brand, .rp-main-button-accent-brand:hover, .rp-main-button-accent-brand:active) { background: var(--navigation-establishment); color: var(--navigation-foreground); }
 html[data-rp-version="v2"] :is(.rp-main-button-accent-brand, .rp-main-button-tertiary) .rp-icon { color: var(--ai-background); }
-html[data-rp-version="v2"] :is(.rp-main-button:disabled, .rp-main-button-disabled) { background: var(--state-subtle-disabled); color: var(--state-strong-disabled); box-shadow: none; }
+html[data-rp-version="v2"] :is(.rp-main-button:disabled, .rp-main-button-disabled) { background: var(--state-subtle-disabled); color: var(--text-disabled-strong); box-shadow: none; }
 html[data-rp-version="v2"] .rp-default-button { border-width: 1px; padding: 0 15px; border-color: var(--border-control); color: var(--text-primary); background: transparent; }
 html[data-rp-version="v2"] .rp-default-button-size-small { padding: 0 11px; }
 html[data-rp-version="v2"] .rp-default-button:has(> .rp-icon:first-child) { padding-left: 11px; }
@@ -1194,11 +1215,11 @@ html[data-rp-version="v2"] .rp-ghost-button-inherit { color: inherit; }
 html[data-rp-version="v2"] .rp-ghost-button-danger { color: var(--text-error); }
 html[data-rp-version="v2"] .rp-ghost-button-danger:active { background: var(--overlay-alert-selected); }
 html[data-rp-version="v2"] :is(.rp-ghost-button:disabled, .rp-ghost-button-disabled) { color: var(--text-disabled); background: transparent; }
-html[data-rp-version="v2"] .rp-icon-button-primary { color: var(--foreground-primary); }
+html[data-rp-version="v2"] .rp-icon-button-primary { color: var(--text-active); }
 html[data-rp-version="v2"] :is(.rp-icon-button:disabled, .rp-icon-button-disabled) { color: var(--state-disabled); }
 html[data-rp-version="v2"] .rp-floating-button { background: var(--background-element-primary); color: var(--text-inverse); }
 html[data-rp-version="v2"] .rp-floating-button:hover { background: var(--background-element-primary-hover); }
-html[data-rp-version="v2"] .rp-floating-button:disabled { background: var(--state-subtle-disabled); color: var(--state-strong-disabled); }
+html[data-rp-version="v2"] .rp-floating-button:disabled { background: var(--state-subtle-disabled); color: var(--text-disabled-strong); }
 
 /* Toggle buttons (Toggle Button): the group outline field/border, 8px corners; the selected option a 30% blue layer
    (overlay-primary-selected) with a border/selected outline and text/active; hover and pressed are layers too */
@@ -1208,19 +1229,24 @@ html[data-rp-version="v2"] :is(.rp-toggle-button:hover, .rp-toggle-button:active
 html[data-rp-version="v2"] .rp-toggle-button:hover::before { border-color: transparent; background: var(--overlay-hover); }
 html[data-rp-version="v2"] .rp-toggle-button:active::before { border-color: transparent; background: var(--overlay-primary-selected-pressed); }
 html[data-rp-version="v2"] .rp-toggle-button-selected { color: var(--text-active); font-weight: 600; }
-html[data-rp-version="v2"] .rp-toggle-button-selected .rp-icon { color: var(--foreground-primary); }
+html[data-rp-version="v2"] .rp-toggle-button-selected .rp-icon { color: var(--text-active); }
 html[data-rp-version="v2"] .rp-toggle-button-selected::before { border-color: var(--border-selected); background: var(--overlay-primary-selected); }
 html[data-rp-version="v2"] .rp-toggle-button-selected:hover::before { border-color: var(--border-selected); background: var(--overlay-primary-selected-hover); }
 html[data-rp-version="v2"] .rp-toggle-button-selected:active::before { border-color: var(--border-selected); background: var(--overlay-primary-selected-pressed); }
 html[data-rp-version="v2"] .rp-toggle-button:focus-visible::after { border-color: var(--state-focus); }
 html[data-rp-version="v2"] .rp-toggle-button:disabled { color: var(--text-disabled); }
 html[data-rp-version="v2"] .rp-toggle-button-selected:disabled::before { border: 1px solid var(--state-subtle-disabled); background: var(--state-minimal-disabled); }
+html[data-rp-version="v2"] :is(.rp-toggle-button-selected:disabled, .rp-toggle-button-selected:disabled .rp-icon) { color: var(--text-disabled-strong); }
 html[data-rp-version="v2"] .rp-toggle-button-group:has(.rp-toggle-button:disabled):not(:has(.rp-toggle-button:not(:disabled))) { box-shadow: inset 0 0 0 1px var(--field-disabled); }
 
-/* Fields (Field, Outlined): 6px corners; field/border, field/hover on hover, a 2px state/focus border and the focus-glow effect when
-   focused (the label then text/active); field/error, field/warning; disabled field/disabled over field/disabled-fill. The label
-   cuts the outline with the surface around the field (--rp-surface: background/app on the page, background/elevated in a card) */
-html[data-rp-version="v2"] .rp-field-box { border-color: var(--field-border); border-radius: 6px; }
+/* Fields (Field, Searcher, Autocomplete, TextArea, FieldState; Laura's fix in the v18 library, 2 Dec 2026): 8px corners on every
+   field (V2 had 6px). The label is the same on every field: 12px from the left edge with 4px padding, so its text lines up with the
+   value 16px in (shared.css already places it there). field/border, field/hover on hover, a 2px state/focus border and the
+   focus-glow effect when focused (the label then text/active); field/error, field/warning; disabled field/disabled over
+   field/disabled-fill. The label cuts the outline with the surface around the field (--rp-surface: background/app on the page,
+   background/elevated in a card) */
+html[data-rp-version="v2"] .rp-field-box { border-color: var(--field-border); border-radius: 8px; }
+html[data-rp-version="v2"] .rp-field-label { left: 12px; padding: 0 4px; }
 html[data-rp-version="v2"] :not(.rp-text-field-error, .rp-select-error, .rp-text-area-error, .rp-date-picker-error, .rp-text-field-disabled, .rp-select-disabled, .rp-search-disabled, .rp-text-area-disabled, .rp-date-picker-disabled) > .rp-field-box:hover:not(:focus-within) { border-color: var(--field-hover); box-shadow: none; }
 html[data-rp-version="v2"] :is(.rp-field-box:focus-within, .rp-select.open > .rp-field-box) { border: 2px solid var(--state-focus); padding: 0 14px; box-shadow: var(--shadow-focus-glow); }
 html[data-rp-version="v2"] :is(.rp-text-field-error, .rp-select-error, .rp-text-area-error, .rp-date-picker-error) > .rp-field-box { border-color: var(--field-error); }
@@ -1230,48 +1256,53 @@ html[data-rp-version="v2"] :is(:focus-within > .rp-field-label, .open > .rp-fiel
 html[data-rp-version="v2"] .rp-field-helper { color: var(--text-secondary); }
 html[data-rp-version="v2"] .rp-select-placeholder, html[data-rp-version="v2"] :is(.rp-field-input, .rp-menu-search input)::placeholder { color: var(--text-placeholder); }
 
-/* Switch (Switch, round 16): no outline. Off: the background/element/control track (hover control-hover) and a control-knob-off
-   knob with a foreground/inverse-strong cross. On: the control-on track (hover control-on-hover) and a white knob
-   (background/element/static-strong) with a control-on check. Disabled: control-disabled or control-on-disabled, the off knob
-   control-knob-off-disabled. Focused: the field/active ring, and the on track lighter (control-on-hover) so the ring shows.
-   One knob size in every state (Medium 20px, Small 16px), as the kit draws it */
+/* Switch (Switch, rounds 16 and 17): no outline. Off: the background/element/control track (20%; hover control-hover 30%, pressed
+   control-pressed 40%) and a control-knob-off knob with a foreground/inverse-strong cross. On: the control-on track (hover
+   control-on-hover, pressed control-on-pressed) and a white knob (background/element/static-strong) with a control-on check.
+   Disabled: control-disabled or control-on-disabled, the off knob control-knob-off-disabled. Focused: the 2px state/focus ring of
+   every control, 2px away from the track (§ 7), and the on track lighter (control-on-hover). One knob size in every state
+   (Medium 20px, Small 16px), as the kit draws it. A plain knob: the library's "Show icon" is off by default (Laura, round 14);
+   add v2-switch-icon to a switch to show the check or the cross on its knob */
+html[data-rp-version="v2"] .rp-switch:not(.v2-switch-icon)::before { display: none; }
 html[data-rp-version="v2"] .rp-switch { border-color: transparent; background: var(--background-element-control); }
 html[data-rp-version="v2"] .rp-switch:hover { background: var(--background-element-control-hover); }
+html[data-rp-version="v2"] .rp-switch:active:not(:disabled, .rp-switch-disabled) { background: var(--background-element-control-pressed); }
 html[data-rp-version="v2"] :is(.rp-switch, .rp-switch:hover)::after { background: var(--background-element-control-knob-off); box-shadow: none; }
 html[data-rp-version="v2"] .rp-switch::before, html[data-rp-version="v2"] .rp-switch:not(.rp-switch-checked)::before { background: var(--foreground-inverse-strong); }
 html[data-rp-version="v2"] .rp-switch-checked { background: var(--background-element-control-on); border-color: transparent; }
 html[data-rp-version="v2"] .rp-switch-checked:hover { background: var(--background-element-control-on-hover); }
+html[data-rp-version="v2"] .rp-switch-checked:active:not(:disabled, .rp-switch-disabled) { background: var(--background-element-control-on-pressed); }
 html[data-rp-version="v2"] :is(.rp-switch-checked, .rp-switch-checked:hover)::after { background: var(--background-element-static-strong); }
 html[data-rp-version="v2"] .rp-switch-checked::before { background: var(--background-element-control-on); }
 html[data-rp-version="v2"] :is(.rp-switch:disabled, .rp-switch-disabled) { background: var(--background-element-control-disabled); border-color: transparent; }
 html[data-rp-version="v2"] :is(.rp-switch:disabled, .rp-switch-disabled)::after { background: var(--background-element-control-knob-off-disabled); }
 html[data-rp-version="v2"] :is(.rp-switch-checked:disabled, .rp-switch-checked.rp-switch-disabled) { background: var(--background-element-control-on-disabled); }
 html[data-rp-version="v2"] :is(.rp-switch-checked:disabled, .rp-switch-checked.rp-switch-disabled)::after { background: var(--background-element-static-strong); }
-html[data-rp-version="v2"] .rp-switch:focus-visible { outline-color: var(--field-active); }
 html[data-rp-version="v2"] .rp-switch-checked:focus-visible { background: var(--background-element-control-on-hover); }
 
 /* Chips (Chip): round by default (--chip-radius), square with rp-chip-squared (4px). Primary background/element/primary with
    text/inverse; Outlined border/control-primary with text/active; status chips a 30% layer of their colour (overlay-*-selected)
-   with a status outline and text/primary; Neutral background/element/neutral; Neon (AI) ai/background-subtle with ai/border; Brand
-   background/element/brand; the topic chips background/*-subtle with text/success or text/error. Clickable chips keep their fill
-   and take the hover (overlay) and pressed (overlay-primary) layers over it */
+   with the semantic status outline (border/success, border/warning, border/alert, border/informational: round 17, Blanca's
+   comment) and text/primary; Neutral background/element/neutral; Neon (AI) ai/background-subtle with ai/border; Brand
+   background/element/brand, no outline; the topic chips background/*-subtle with text/success or text/error. Clickable chips keep
+   their fill and take the hover (overlay) and pressed (overlay-primary) layers over it */
 html[data-rp-version="v2"] .rp-chip { --v2-chip-bg: var(--background-element-primary); border-radius: var(--chip-radius); background: var(--v2-chip-bg); border-color: var(--background-element-primary); color: var(--text-inverse); }
 html[data-rp-version="v2"] .rp-chip-squared { border-radius: 4px; }
 html[data-rp-version="v2"] .rp-chip-secondary { --v2-chip-bg: transparent; border-color: var(--border-control-primary); color: var(--text-active); }
-html[data-rp-version="v2"] .rp-chip-confirmation { --v2-chip-bg: var(--overlay-success-selected); border-color: var(--theme-pesto500); color: var(--text-primary); }
-html[data-rp-version="v2"] .rp-chip-warning { --v2-chip-bg: var(--overlay-warning-selected); border-color: var(--theme-mustard300); color: var(--text-primary); }
-html[data-rp-version="v2"] .rp-chip-error { --v2-chip-bg: var(--overlay-alert-selected); border-color: var(--theme-ketchup500); color: var(--text-primary); }
-html[data-rp-version="v2"] .rp-chip-info { --v2-chip-bg: var(--overlay-primary-selected); border-color: var(--theme-blue400); color: var(--text-primary); }
+html[data-rp-version="v2"] .rp-chip-confirmation { --v2-chip-bg: var(--overlay-success-selected); border-color: var(--border-success); color: var(--text-primary); }
+html[data-rp-version="v2"] .rp-chip-warning { --v2-chip-bg: var(--overlay-warning-selected); border-color: var(--border-warning); color: var(--text-primary); }
+html[data-rp-version="v2"] .rp-chip-error { --v2-chip-bg: var(--overlay-alert-selected); border-color: var(--border-alert); color: var(--text-primary); }
+html[data-rp-version="v2"] .rp-chip-info { --v2-chip-bg: var(--overlay-primary-selected); border-color: var(--border-informational); color: var(--text-primary); }
 html[data-rp-version="v2"] .rp-chip-deactivated { --v2-chip-bg: var(--background-element-neutral); border-color: var(--border-strong); color: var(--text-primary); }
 html[data-rp-version="v2"] .rp-chip-neon { --v2-chip-bg: var(--ai-background-subtle); border-color: var(--ai-border); color: var(--text-primary); }
 html[data-rp-version="v2"] .rp-chip-brand { --v2-chip-bg: var(--background-element-brand); border-color: var(--background-element-brand); color: var(--text-inverse); }
 html[data-rp-version="v2"] .rp-chip-topic-positive { --v2-chip-bg: var(--background-success-subtle); border-color: var(--theme-pesto300); color: var(--text-success); }
 html[data-rp-version="v2"] .rp-chip-topic-negative { --v2-chip-bg: var(--background-alert-subtle); border-color: var(--theme-ketchup300); color: var(--text-error); }
-html[data-rp-version="v2"] .rp-chip-disabled { --v2-chip-bg: var(--state-minimal-disabled); border-color: var(--border); color: var(--text-disabled); }
-html[data-rp-version="v2"] .rp-chip-confirmation > .rp-icon { color: var(--foreground-success); }
-html[data-rp-version="v2"] .rp-chip-error > .rp-icon { color: var(--foreground-alert); }
-html[data-rp-version="v2"] .rp-chip-warning > .rp-icon { color: var(--foreground-warning); }
-html[data-rp-version="v2"] .rp-chip-info > .rp-icon { color: var(--foreground-primary); }
+html[data-rp-version="v2"] .rp-chip-disabled { --v2-chip-bg: var(--state-minimal-disabled); border-color: var(--border); color: var(--text-disabled-strong); }
+html[data-rp-version="v2"] .rp-chip-confirmation > .rp-icon { color: var(--text-success); }
+html[data-rp-version="v2"] .rp-chip-error > .rp-icon { color: var(--text-error); }
+html[data-rp-version="v2"] .rp-chip-warning > .rp-icon { color: var(--text-warning); }
+html[data-rp-version="v2"] .rp-chip-info > .rp-icon { color: var(--text-active); }
 html[data-rp-version="v2"] .rp-chip.rp-chip-clickable:hover { background: var(--v2-chip-bg); box-shadow: inset 0 0 0 100vmax var(--overlay-hover); }
 html[data-rp-version="v2"] .rp-chip.rp-chip-clickable:active { background: var(--v2-chip-bg); box-shadow: inset 0 0 0 100vmax var(--overlay-primary-selected-pressed); }
 html[data-rp-version="v2"] .rp-chip-delete:hover { background: var(--overlay-pressed); }
@@ -1286,19 +1317,26 @@ html[data-rp-version="v2"] .rp-badge-neutral .rp-badge-content { background: var
 html[data-rp-version="v2"] .rp-badge-no-background .rp-badge-content { background: transparent; color: inherit; box-shadow: none; }
 
 /* Alert: square (radius/alert = 0); success background/success, warning background/warning, error background/alert, info the 30%
-   blue layer (overlay-primary-selected); the marker and the icon foreground/success, -warning-subtle, -alert or -primary */
-html[data-rp-version="v2"] .rp-alert { border-radius: var(--radius-alert); background: var(--background-warning); color: var(--text-primary); }
-html[data-rp-version="v2"] :is(.rp-alert::before, .rp-alert > .rp-icon) { background-color: var(--foreground-warning-subtle); color: var(--foreground-warning-subtle); }
+   blue layer (overlay-primary-selected); the border/container hairline inside (AlertState, round 17); the 4px marker and the icon
+   foreground/success, -warning-subtle, -alert or -primary; the icon its text token text/success, -error or -active, the amber
+   warning icon stays foreground/warning-subtle (v19: icons take the text token of their role; the inline alert keeps its marker
+   in v18; the snackbar lost it) */
+html[data-rp-version="v2"] .rp-alert { border-radius: var(--radius-alert); background: var(--background-warning); color: var(--text-primary); box-shadow: inset 0 0 0 1px var(--border-container); }
+html[data-rp-version="v2"] .rp-alert::before { background-color: var(--foreground-warning-subtle); }
+html[data-rp-version="v2"] .rp-alert > .rp-icon { color: var(--foreground-warning-subtle); }
 html[data-rp-version="v2"] .rp-alert-confirmation { background: var(--background-success); }
-html[data-rp-version="v2"] :is(.rp-alert-confirmation::before, .rp-alert-confirmation > .rp-icon) { background-color: var(--foreground-success); color: var(--foreground-success); }
+html[data-rp-version="v2"] .rp-alert-confirmation::before { background-color: var(--foreground-success); }
+html[data-rp-version="v2"] .rp-alert-confirmation > .rp-icon { color: var(--text-success); }
 html[data-rp-version="v2"] .rp-alert-error { background: var(--background-alert); }
-html[data-rp-version="v2"] :is(.rp-alert-error::before, .rp-alert-error > .rp-icon) { background-color: var(--foreground-alert); color: var(--foreground-alert); }
+html[data-rp-version="v2"] .rp-alert-error::before { background-color: var(--foreground-alert); }
+html[data-rp-version="v2"] .rp-alert-error > .rp-icon { color: var(--text-error); }
 html[data-rp-version="v2"] .rp-alert-info { background: var(--overlay-primary-selected); }
-html[data-rp-version="v2"] :is(.rp-alert-info::before, .rp-alert-info > .rp-icon) { background-color: var(--foreground-primary); color: var(--foreground-primary); }
+html[data-rp-version="v2"] .rp-alert-info::before { background-color: var(--foreground-primary); }
+html[data-rp-version="v2"] .rp-alert-info > .rp-icon { color: var(--text-active); }
 
-/* AI disclaimer: a flat bar on background/(default) with a border/(default) hairline, the icon foreground/primary */
+/* AI disclaimer: a flat bar on background/(default) with a border/(default) hairline, the icon text/active (v19) */
 html[data-rp-version="v2"] .rp-disclaimer { box-shadow: none; border-bottom: 1px solid var(--border); background: var(--background-elevated); color: var(--text-secondary); }
-html[data-rp-version="v2"] .rp-disclaimer > .rp-icon:first-child { color: var(--foreground-primary); }
+html[data-rp-version="v2"] .rp-disclaimer > .rp-icon:first-child { color: var(--text-active); }
 html[data-rp-version="v2"] .rp-content > .rp-disclaimer:first-child,
 html[data-rp-version="v2"] .rp-content > .rp-content-wrapper:not(.rp-content-wrapper-constrained):first-child > .rp-disclaimer:first-child { margin: -24px -32px 24px; padding: 0 32px; }
 
@@ -1331,38 +1369,64 @@ html[data-rp-version="v2"] .rp-table .rp-table-row-tertiary > :is(td, .rp-table-
    items 4px in from the edge (radius/menu-inset) with 8px highlights (radius/item): hover overlay, pressed overlay-primary, selected
    the 30% blue layer and SemiBold (one selected item per group); danger text/error; section titles text/secondary */
 html[data-rp-version="v2"] :is(.rp-menu, .rp-popover) { border: 1px solid var(--border-floating); border-radius: var(--radius-menu); box-shadow: var(--shadow-md); }
-html[data-rp-version="v2"] .rp-menu { padding: var(--radius-menu-inset) 0; }
+/* the 4px inset above and below is for menus of items; a popover (rp-popover: the date period, KPI and filter popovers, the app
+   launcher) keeps its own padding. The inset used to reach popovers too and took away their side padding (round 19) */
+html[data-rp-version="v2"] .rp-menu:not(.rp-popover) { padding: var(--radius-menu-inset) 0; }
 html[data-rp-version="v2"] .rp-menu-item { margin: 0 var(--radius-menu-inset); width: calc(100% - 2 * var(--radius-menu-inset)); border-radius: var(--radius-item); color: var(--text-primary); }
 html[data-rp-version="v2"] :is(.rp-menu-item:hover, .rp-menu-item:focus-visible, .rp-menu-item-focused) { background: var(--overlay-hover); }
 html[data-rp-version="v2"] .rp-menu-item:active { background: var(--overlay-primary-selected-pressed); }
 html[data-rp-version="v2"] :is(.rp-menu-item-selected, .rp-menu-item-selected:hover) { background: var(--overlay-primary-selected); font-weight: 600; }
 html[data-rp-version="v2"] :is(.rp-ghost-button-danger, .rp-menu-item-danger), html[data-rp-version="v2"] .rp-menu-item-danger .rp-icon { color: var(--text-error); }
 html[data-rp-version="v2"] .rp-list-subheader { color: var(--text-secondary); }
+/* Date period popover (DateRange-Calendar, v18): a 424px column with 16px padding and 24px between the rows; the title in Tile
+   title (Aeonik Medium 20/28); From and To 12px apart with no dash, each field with the calendar on the left and the down
+   chevron on the right (a 16px box: "17 Nov 2026" fits the 190px field); Set as default in Body01; Apply full width, 48px.
+   The library's close X and its "Compare with" label are not in the current UI, so V2 keeps the product's markup (V2-2) */
+html[data-rp-version="v2"] .rp-menu.open.rp-top-bar-date-popover { display: flex; flex-direction: column; gap: 24px; padding: 16px; }
+html[data-rp-version="v2"] .rp-top-bar-date-title { margin: 0; font-family: var(--v2-font-display); font-size: 20px; line-height: 28px; font-weight: 500; letter-spacing: 0; }
+html[data-rp-version="v2"] .rp-top-bar-date-row { gap: 12px; margin: 0; }
+html[data-rp-version="v2"] .rp-top-bar-date-row > .rp-date-picker { flex: 1; min-width: 0; }
+html[data-rp-version="v2"] .rp-top-bar-date-separator { display: none; }
+html[data-rp-version="v2"] .rp-top-bar-date-popover .rp-date-picker .rp-field-box::after { content: ""; flex: none; width: 16px; height: 32px; margin-left: -4px; background: var(--neutral-60); -webkit-mask: var(--rp-glyph-down) center / 32px 32px no-repeat; mask: var(--rp-glyph-down) center / 32px 32px no-repeat; pointer-events: none; }
+html[data-rp-version="v2"] .rp-top-bar-date-popover .rp-form-control-label { margin: 0; line-height: 24px; }
 
 /* Dialogs and drawers (Dialog, SidebarDrawer): background/elevated (--background-paper), a border/container hairline, 20px corners
    (radius/dialog), shadow-lg; drawers shadow-xl; the backdrop background/overlay/static (--backdrop) */
 html[data-rp-version="v2"] .rp-dialog { border: 1px solid var(--border-container); border-radius: var(--radius-dialog); box-shadow: var(--shadow-lg); }
 html[data-rp-version="v2"] .rp-drawer { box-shadow: var(--shadow-xl); }
 
-/* Tooltip (8px, radius/tooltip) and toast (Toast, 12px, radius/snackbar): background/elevated/inverse with text/inverse; the
-   coloured snackbars are the library's tinted ones (background/success, -warning, -alert) with text/primary */
+/* Tooltip (8px, radius/tooltip): background/elevated/inverse with text/inverse.
+   Snackbar (Snackbar, SnackState, v18): the library's tinted snackbar for every feedback, success background/success, warning
+   background/warning, error background/alert, info the 30% blue layer (overlay-primary-selected), with a 1px status border
+   (border/success, -warning, -alert, border/informational) instead of the left marker; 12px corners (radius/snackbar), shadow-md,
+   8px 12px padding, text/primary, the icon in its status colour. The library has no dark (Neutral) snackbar any more. The tint
+   sits on background/elevated, so a snackbar never shows what is under it (the Night tints are 15%) */
 html[data-rp-version="v2"] .rp-tooltip { border-radius: var(--radius-tooltip); background: var(--background-elevated-inverse); color: var(--text-inverse); box-shadow: var(--shadow-md); }
-html[data-rp-version="v2"] .rp-snackbar { border-radius: var(--radius-snackbar); background: var(--background-elevated-inverse); color: var(--text-inverse); box-shadow: var(--shadow-md); }
-html[data-rp-version="v2"] .rp-snackbar .rp-icon-button { color: var(--text-inverse); --rp-icon-button-halo: var(--overlay-inverse-hover); --rp-icon-button-press: var(--overlay-inverse-pressed); }
-html[data-rp-version="v2"] .rp-snackbar-confirmation { background: var(--background-success); color: var(--text-primary); }
-html[data-rp-version="v2"] .rp-snackbar-warning { background: var(--background-warning); color: var(--text-primary); }
-html[data-rp-version="v2"] .rp-snackbar-error { background: var(--background-alert); color: var(--text-primary); }
-html[data-rp-version="v2"] :is(.rp-snackbar-confirmation, .rp-snackbar-warning, .rp-snackbar-error) :is(.rp-icon-button, .rp-snackbar-action) { color: var(--text-primary); --rp-icon-button-halo: var(--overlay-hover); --rp-icon-button-press: var(--overlay-pressed); }
+html[data-rp-version="v2"] .rp-snackbar { --v2-snack-tint: var(--background-success); --v2-snack-border: var(--border-success); padding: 7px 11px; border: 1px solid var(--v2-snack-border); border-radius: var(--radius-snackbar); background: var(--background-elevated); box-shadow: inset 0 0 0 100vmax var(--v2-snack-tint), var(--shadow-md); color: var(--text-primary); }
+html[data-rp-version="v2"] .rp-snackbar-warning { --v2-snack-tint: var(--background-warning); --v2-snack-border: var(--border-warning); }
+html[data-rp-version="v2"] .rp-snackbar-error { --v2-snack-tint: var(--background-alert); --v2-snack-border: var(--border-alert); }
+html[data-rp-version="v2"] .rp-snackbar-info { --v2-snack-tint: var(--overlay-primary-selected); --v2-snack-border: var(--border-informational); }
+html[data-rp-version="v2"] .rp-snackbar > .rp-icon { color: var(--text-success); }
+html[data-rp-version="v2"] .rp-snackbar-warning > .rp-icon { color: var(--foreground-warning-subtle); }
+html[data-rp-version="v2"] .rp-snackbar-error > .rp-icon { color: var(--text-error); }
+html[data-rp-version="v2"] .rp-snackbar-info > .rp-icon { color: var(--text-active); }
+html[data-rp-version="v2"] .rp-snackbar :is(.rp-icon-button, .rp-snackbar-action) { color: var(--text-primary); --rp-icon-button-halo: var(--overlay-hover); --rp-icon-button-press: var(--overlay-pressed); }
 
-/* Accordion: 12px corners (radius/accordion), background/(default) with a border/container hairline; the summary takes the hover layer */
-html[data-rp-version="v2"] .rp-accordion:not(.rp-accordion-secondary, .rp-accordion-show-dividers) { border-radius: var(--radius-accordion); border: 1px solid var(--border-container); box-shadow: var(--shadow-s); }
-html[data-rp-version="v2"] .rp-accordion-summary:hover { background: var(--overlay-hover); }
+/* Accordion (Accordion, background status, v18): 12px corners (radius/accordion), background/(default) with the border/container
+   hairline and shadow-sm, open or closed one single card; the summary takes the subtle hover layer (overlay subtle-hover, 3%) */
+html[data-rp-version="v2"] .rp-accordion:not(.rp-accordion-secondary, .rp-accordion-show-dividers) { border-radius: var(--radius-accordion); border: 1px solid var(--border-container); box-shadow: var(--shadow-sm); }
+html[data-rp-version="v2"] .rp-accordion-summary:hover { background: var(--overlay-subtle-hover); }
 html[data-rp-version="v2"] .rp-accordion-show-dividers { border-bottom-color: var(--border); }
 
 /* Progress (Progress Bar): 8px, 4px corners; the track chart/track, the value state/informational (ongoing). Set on the component
-   through the kit's names, so a page's own bar colours (the GRI impact bars) still win. Volume bars: 4px corners */
+   through the kit's names, so a page's own bar colours (the GRI impact bars) still win.
+   Bars (Chart/Data bar, _Chart/Bar segment, round 17): round at their two ends only (4px), square where two parts meet, 2px of the
+   card between the parts of a split (the sentiment volume bar: positive, neutral, the negative rest); a single value on a track
+   (the neutral volume bar, a progress bar) keeps its round tip */
 html[data-rp-version="v2"] :is(.rp-progress-bar, .rp-progress-bar-track) { --neutral-10: var(--chart-track); --blue-main: var(--state-informational); }
 html[data-rp-version="v2"] .rp-volume-bar { overflow: hidden; border-radius: 4px; }
+html[data-rp-version="v2"] .rp-volume-bar:not(.rp-volume-bar-neutral) > :is(.rp-volume-bar-value, .rp-volume-bar-value-neutral):not([style*="width: 0"], [style*="width:0"], [style*="width: 100%"]) { box-sizing: border-box; border-right: 2px solid var(--rp-surface, var(--background-elevated)); }
+html[data-rp-version="v2"] .rp-volume-bar-neutral > .rp-volume-bar-value { border-radius: 4px; }
 
 /* Steps (Stepper, round 15): the current step background/element/primary, done steps background/element/success, the others the
    neutral element; the number and the check text/inverse (text/primary on the neutral one); errors background/element/alert */
@@ -1378,19 +1442,164 @@ html[data-rp-version="v2"] .rp-avatar:not(.rp-top-bar .rp-avatar) { background: 
 /* Timeline: the current stage background/informational-subtle, the done ones state/passive; titles foreground/(default), the events text/secondary */
 html[data-rp-version="v2"] .rp-timeline-stage { border-color: var(--border-informational-subtle); background: var(--background-informational-subtle); }
 html[data-rp-version="v2"] .rp-timeline-stage-completed { border-color: var(--border); background: var(--state-passive); }
-html[data-rp-version="v2"] .rp-timeline-title { color: var(--foreground); }
+html[data-rp-version="v2"] .rp-timeline-title { color: var(--text-primary); }
 html[data-rp-version="v2"] .rp-timeline-event-text { color: var(--text-secondary); }
 /* Uploader, skeleton: lines border/strong, the drop zone the 30% blue layer, skeletons background/element/neutral */
 html[data-rp-version="v2"] .rp-uploader-zone { border-color: var(--border-strong); }
 html[data-rp-version="v2"] .rp-uploader-dragover .rp-uploader-zone { border-color: var(--border-selected); background: var(--overlay-primary-selected); }
 html[data-rp-version="v2"] .rp-skeleton { background: var(--background-element-neutral); animation: v2-pulse 1.6s ease-in-out 3; }
 
+/* Round 20 (4 Dec 2026): AI Compositions, Two list, Global bar, Distribution, AI FAB (library v19, the UI App page "AI Compositions";
+   sizes and tokens from the token project's r20_ai.py, r20_twolist.py and r20_misc.py). Icons take the text token of their role;
+   marks (dots, markers, bars) stay on foreground and chart tokens */
+/* Mini card (Mini card, v19): 12px corners (radius/accordion), 12px padding, 4px gap; the sentiment's subtle background, border and
+   text (neutral = the informational blue, title text/active); hover and pressed the sentiment's selected overlay on top (an inset
+   layer, never a gradient); focus 2px state/focus outside; selected background/(default) with a 2px primary/primary-dark line */
+html[data-rp-version="v2"] .rp-mini-card { --rp-mini-card-text: var(--text-active); --rp-mini-card-fill: var(--background-informational-subtle); --rp-mini-card-border: var(--border-informational); --v2-mini-hover: var(--overlay-primary-selected-hover); --v2-mini-press: var(--overlay-primary-selected-pressed); border-radius: var(--radius-accordion); }
+html[data-rp-version="v2"] .rp-mini-card-positive { --rp-mini-card-text: var(--text-success); --rp-mini-card-fill: var(--background-success-subtle); --rp-mini-card-border: var(--border-success); --v2-mini-hover: var(--overlay-success-selected-hover); --v2-mini-press: var(--overlay-success-selected-pressed); }
+html[data-rp-version="v2"] .rp-mini-card-negative { --rp-mini-card-text: var(--text-error); --rp-mini-card-fill: var(--background-alert-subtle); --rp-mini-card-border: var(--border-alert); --v2-mini-hover: var(--overlay-alert-selected-hover); --v2-mini-press: var(--overlay-alert-selected-pressed); }
+html[data-rp-version="v2"] .rp-mini-card-description { color: var(--text-primary); }
+html[data-rp-version="v2"] .rp-mini-card-clickable:hover { background: var(--rp-mini-card-fill); box-shadow: inset 0 0 0 100vmax var(--v2-mini-hover); }
+html[data-rp-version="v2"] .rp-mini-card-clickable:active { background: var(--rp-mini-card-fill); box-shadow: inset 0 0 0 100vmax var(--v2-mini-press); }
+html[data-rp-version="v2"] .rp-mini-card-clickable:focus-visible { outline: 2px solid var(--state-focus); outline-offset: 0; }
+html[data-rp-version="v2"] :is(.rp-mini-card-selected, .rp-mini-card-selected:hover, .rp-mini-card-selected:active) { border-color: var(--color-primary-dark); background: var(--background); box-shadow: none; }
+/* Data point (Data point, v19): 12px 16px padding, 8px gap, background/(default) with the border/(default) line, radius/accordion; the
+   value in the library's Number style (Aeonik Medium 24/32, tabular, V2-10); the change Caption SemiBold in text/success or text/error
+   with its arrow on the same token, a share in text/secondary */
+html[data-rp-version="v2"] .rp-data-point { gap: 8px; padding: 11px 15px; border-color: var(--border); border-radius: var(--radius-accordion); background: var(--background); }
+html[data-rp-version="v2"] .rp-data-point-title { color: var(--text-secondary); }
+html[data-rp-version="v2"] .rp-data-point-value { font-family: var(--v2-font-display); font-weight: 500; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+html[data-rp-version="v2"] .rp-data-point-change { font-weight: 600; color: var(--text-secondary); }
+html[data-rp-version="v2"] .rp-data-point-change .rp-icon { width: 16px; height: 16px; }
+html[data-rp-version="v2"] .rp-data-point-change-up { color: var(--text-success); }
+html[data-rp-version="v2"] .rp-data-point-change-down { color: var(--text-error); }
+html[data-rp-version="v2"] .rp-data-point-caption { color: var(--text-secondary); }
+/* Priorities card (Priorities card + _Evidence + _Recommended priorities, v19): background/elevated, radius/accordion, 16 16 16 20
+   padding, 16px gap; the line and the 4px marker follow the priority (neutral border/informational + foreground/primary, high
+   border/alert + foreground/alert, medium border/warning + foreground/warning-subtle: a marker, not an icon); the evidence the
+   priority's subtle background, the recommended priorities background/strong, both 16px padding, 8px gap, radius/accordion;
+   the title in Tile title (Aeonik Medium 20/28), the box titles Body 2 SemiBold, the mentions text/link SemiBold */
+html[data-rp-version="v2"] .rp-priorities-card { --rp-priorities-card-marker: var(--foreground-primary); --rp-priorities-card-border: var(--border-informational); --rp-priorities-card-evidence: var(--background-informational-subtle); --rp-priorities-card-evidence-border: var(--border-informational); border-radius: var(--radius-accordion); background: var(--background-elevated); --rp-surface: var(--background-elevated); }
+html[data-rp-version="v2"] .rp-priorities-card-high { --rp-priorities-card-marker: var(--foreground-alert); --rp-priorities-card-border: var(--border-alert); --rp-priorities-card-evidence: var(--background-alert-subtle); --rp-priorities-card-evidence-border: var(--border-alert); }
+html[data-rp-version="v2"] .rp-priorities-card-medium { --rp-priorities-card-marker: var(--foreground-warning-subtle); --rp-priorities-card-border: var(--border-warning); --rp-priorities-card-evidence: var(--background-warning-subtle); --rp-priorities-card-evidence-border: var(--border-warning); }
+html[data-rp-version="v2"] .rp-priorities-card-title { font-family: var(--v2-font-display); font-weight: 500; letter-spacing: 0; color: var(--text-primary); }
+html[data-rp-version="v2"] .rp-priorities-card-meta { color: var(--text-secondary); }
+html[data-rp-version="v2"] .rp-priorities-card-meta .rp-link { color: var(--text-link); font-weight: 600; }
+html[data-rp-version="v2"] :is(.rp-priorities-card-evidence, .rp-priorities-card-recommended) { padding: 15px; border-radius: var(--radius-accordion); }
+html[data-rp-version="v2"] .rp-priorities-card-recommended { border-color: var(--border); background: var(--background-strong); }
+html[data-rp-version="v2"] .rp-priorities-card :is(.rp-priorities-card-evidence, .rp-priorities-card-recommended, .rp-priorities-card-topics) > :is(h4, h5, p:first-child) { font-size: 14px; line-height: 22px; font-weight: 600; letter-spacing: 0.0025em; color: var(--text-primary); }
+html[data-rp-version="v2"] .rp-priorities-card-topics > :is(h4, h5, p:first-child) > span { color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+html[data-rp-version="v2"] .rp-priorities-card-actions { border-top-color: var(--border); }
+/* Data list card (Data list card + _Data list item, v19): background/(default), border/(default), radius/accordion, 16px padding,
+   8px gap; the header icon text/active, the title Body 1 SemiBold; the 6px dots foreground/success, foreground/alert or
+   foreground/primary (marks, 3:1); the highlighted phrase SemiBold in text/success or text/error; dividers border/(default) */
+html[data-rp-version="v2"] .rp-data-list-card { border-color: var(--border); border-radius: var(--radius-accordion); background: var(--background); }
+html[data-rp-version="v2"] :is(.rp-data-list-card-header, .rp-data-list-card-item + .rp-data-list-card-item, .rp-data-list-card-summary) { border-color: var(--border); }
+html[data-rp-version="v2"] .rp-data-list-card-header > .rp-icon { color: var(--text-active); }
+html[data-rp-version="v2"] .rp-data-list-card-item { --rp-data-list-card-dot: var(--foreground-primary); }
+html[data-rp-version="v2"] .rp-data-list-card-item-positive { --rp-data-list-card-dot: var(--foreground-success); }
+html[data-rp-version="v2"] .rp-data-list-card-item-negative { --rp-data-list-card-dot: var(--foreground-alert); }
+html[data-rp-version="v2"] .rp-data-list-card-item-positive .rp-data-list-card-highlight { color: var(--text-success); }
+html[data-rp-version="v2"] .rp-data-list-card-item-negative .rp-data-list-card-highlight { color: var(--text-error); }
+/* AI insights (AI insights, v19): the tile look is the theme's (V2-12); the header 16px 24px, the panels 16px 24px with 16px gaps,
+   the footer 8px 24px 16px; the sparkle in the AI colour (ai/background); the title in Tile title; the dividers border/(default);
+   skeletons flat chart/track, as the library's Loading state (V2-5). Its two calls to action, Generate Insights and Regenerate Insights, are the library's AI
+   button (Button Style=AI: ai/background with text/ai, V2-7); the Requests chip is the theme's neon chip */
+html[data-rp-version="v2"] .rp-tile.rp-ai-insights > .rp-tile-title { margin: 0; padding: 16px 24px; border-bottom-color: var(--border); }
+html[data-rp-version="v2"] .rp-ai-insights > .rp-tile-title > .rp-icon:first-child, html[data-rp-version="v2"] .rp-ai-insights-first-time > .rp-icon { color: var(--ai-background); }
+html[data-rp-version="v2"] .rp-ai-insights .rp-tile-title-label { font-weight: 500; }
+html[data-rp-version="v2"] :is(.rp-ai-insights-summary, .rp-ai-insights-priorities, .rp-ai-insights-skeleton) { padding: 16px 24px; }
+html[data-rp-version="v2"] .rp-ai-insights-skeleton .rp-skeleton { background: var(--chart-track); }
+html[data-rp-version="v2"] .rp-ai-insights-summary-head > p, html[data-rp-version="v2"] .rp-ai-insights-rating { color: var(--text-secondary); }
+html[data-rp-version="v2"] .rp-ai-insights-footer { padding: 8px 24px 16px; border-top-color: var(--border); }
+html[data-rp-version="v2"] .rp-ai-insights-rating .rp-icon-button { color: var(--text-secondary); }
+html[data-rp-version="v2"] .rp-ai-insights-rating .rp-icon-button[aria-pressed="true"] { color: var(--text-active); }
+html[data-rp-version="v2"] .rp-ai-insights .rp-main-button-accent-brand { background: var(--ai-background); color: var(--text-ai); }
+html[data-rp-version="v2"] .rp-ai-insights .rp-main-button-accent-brand:hover { background: var(--ai-background-hover); }
+html[data-rp-version="v2"] .rp-ai-insights .rp-main-button-accent-brand:active { background: var(--ai-background-pressed); }
+html[data-rp-version="v2"] .rp-ai-insights .rp-main-button-accent-brand .rp-icon { color: var(--text-ai); }
+/* Global bar (Global bar, v19): background/informational-subtle with a border/informational line (the edit state of tiles), 64px,
+   16px sides, the text Body 1 text/primary, centred with the actions */
+html[data-rp-version="v2"] .rp-globalbar { align-items: center; min-height: 64px; padding: 12px 16px; border-color: var(--border-informational); background: var(--background-informational-subtle); color: var(--text-primary); }
+/* Two list (Two list/Arrows, v19): panels background/(default) with border/(default), radius/accordion, 8px padding and gap, 400px
+   high, 24px from the arrows; rows 8px 12px with 8px corners (radius/item), Body 2: hover the overlay layer, selected the 30% blue
+   layer (overlay-primary-selected) in SemiBold, used elsewhere text/disabled; the arrows text/secondary */
+html[data-rp-version="v2"] .rp-two-list-panel { height: 400px; border-color: var(--border); border-radius: var(--radius-accordion); background: var(--background); --rp-surface: var(--background); }
+html[data-rp-version="v2"] .rp-two-list-item { padding: 8px 12px; border-radius: var(--radius-item); color: var(--text-primary); font-size: 14px; line-height: 22px; letter-spacing: 0.0025em; }
+html[data-rp-version="v2"] .rp-two-list-item:hover { background: var(--overlay-hover); }
+html[data-rp-version="v2"] :is(.rp-two-list-item-selected, .rp-two-list-item-selected:hover) { background: var(--overlay-primary-selected); font-weight: 600; }
+html[data-rp-version="v2"] .rp-two-list-item[aria-disabled="true"] { color: var(--text-disabled); background: none; }
+html[data-rp-version="v2"] .rp-two-list-buttons .rp-icon-button { color: var(--text-secondary); }
+/* Distribution by volume (Chart/Distribution Type=Volume, Style=V2): the bars chart/sentiment/negative, round at their tip (4px), the
+   first full, the others at 40%; the axis line border/strong, the 25% line border/(default), labels text/secondary; each row writes
+   its share after the bar (V2-9: the value is not told by the bar alone) */
+html[data-rp-version="v2"] .rp-distribution-by-volume-chart-row { grid-template-columns: var(--rp-distribution-by-volume-chart-label) minmax(0, 1fr) 48px; min-height: 28px; }
+html[data-rp-version="v2"] .rp-distribution-by-volume-chart-label { color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+html[data-rp-version="v2"] .rp-distribution-by-volume-chart-track { border-left-color: var(--border-strong); border-right-color: var(--border); }
+html[data-rp-version="v2"] .rp-distribution-by-volume-chart-bar { height: 12px; border-radius: 0 4px 4px 0; background: var(--chart-negative); }
+html[data-rp-version="v2"] .rp-distribution-by-volume-chart-row + .rp-distribution-by-volume-chart-row .rp-distribution-by-volume-chart-bar { opacity: .4; }
+html[data-rp-version="v2"] .rp-distribution-by-volume-chart-value { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; align-self: center; color: var(--text-primary); font-size: 12px; line-height: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+html[data-rp-version="v2"] .rp-distribution-by-volume-chart-axis { padding-right: 60px; color: var(--text-secondary); }
+/* AI FAB (FAB Style=AI, v19): ai/background, its hover and pressed, the AI chat icon text/ai */
+html[data-rp-version="v2"] .rp-floating-button-ai { background: var(--ai-background); color: var(--text-ai); }
+html[data-rp-version="v2"] :is(.rp-floating-button-ai:hover, .rp-floating-button-ai[aria-expanded="true"]) { background: var(--ai-background-hover); }
+html[data-rp-version="v2"] .rp-floating-button-ai:active { background: var(--ai-background-pressed); }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-rp-version="v2"]:not(.dl-tweaking) :is(.rp-mini-card-clickable, .rp-two-list-item) { transition: background-color .15s, box-shadow .15s, color .15s; }
+}
+
 /* ═══ 4. Charts (inline SVG in the pages): the library's chart tokens (chart/series through --chart-palette-*, chart/sentiment
        through the kit's --green-main, --orange-main and --red-main, chart/track, chart/volume, chart/other) with the V2 shape:
        3px lines with round joins, 13px gauges with round caps, a dashed light grid ═══ */
 html[data-rp-version="v2"] svg circle[pathLength], html[data-rp-version="v2"] svg circle[r] { stroke-linecap: round; }
-html[data-rp-version="v2"] .summary-donut circle { stroke-width: 13 !important; }
+/* Split donuts: every part has its four corners rounded, a quarter of the ring (3.5px on a 14px ring), with 2px of the card
+   between the parts (Chart/KPI donut and Chart/Donut, v18; Laura, 3 Dec 2026). The page draws each part as one circle with
+   square ends; motion-v2.js draws it again as three bands (class v2-donut-band, never saved by Tweak). While the bands are
+   there, the page's own circles are hidden: they stay the source the bands follow */
+html[data-rp-version="v2"] svg:has(circle.v2-donut-band) circle[pathLength]:not(.v2-donut-band) { visibility: hidden; }
+html[data-rp-version="v2"] circle.v2-donut-band { pointer-events: none; }
+/* KPI donuts (Chart/KPI donut, Style=V2, v18; the kit's svg.summary-donut, viewBox 140): the library's geometry, 140px with a
+   14px ring (20% of the radius) on the chart/track. One value: round ends. A split (two parts or more): rounded parts (above)
+   with 2px of the card between them, no track behind (the page draws each part 0.5 shorter and 0.25 later, pathLength 100).
+   The middle (Laura's v18 fix): the value in Hero number (Aeonik Medium 34/40, tabular) exactly in the centre of the ring, baseline
+   at 82, the change under it in Caption 12 text/secondary, baseline at 99, without an icon */
+html[data-rp-version="v2"] .summary-donut { width: 140px; height: 140px; }
+html[data-rp-version="v2"] .summary-donut circle { r: 63px; stroke-width: 14 !important; }
 html[data-rp-version="v2"] .summary-donut circle:not([pathLength]) { stroke: var(--chart-track) !important; }
+html[data-rp-version="v2"] .summary-donut:has(circle[pathLength] ~ circle[pathLength]) circle[pathLength] { stroke-linecap: butt; }
+html[data-rp-version="v2"] .summary-donut:has(circle[pathLength] ~ circle[pathLength]) circle:not([pathLength]) { stroke: transparent !important; }
+html[data-rp-version="v2"] .summary-donut text:first-of-type { font-family: var(--v2-font-display); font-size: 34px !important; font-weight: 500; font-variant-numeric: tabular-nums; transform: translateY(6px); }
+html[data-rp-version="v2"] .summary-donut text:nth-of-type(2) { font-size: 12px !important; fill: var(--text-secondary) !important; }
+/* the goal under a KPI donut or ring (v18): a small status chip, the goal icon and the status in words ("On track · Goal 77.7%",
+   rp-chip-confirmation; "Off track", rp-chip-error), the date 4px under it, centred: markup <div class="v2-kpi-goal"> chip, date */
+html[data-rp-version="v2"] .v2-kpi-goal { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+html[data-rp-version="v2"] .v2-kpi-goal > .rp-chip { white-space: nowrap; }
+html[data-rp-version="v2"] .v2-kpi-goal-date { color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+html[data-rp-version="v2"] .summary-item > :is(.v2-kpi-goal, .v2-legend-values) { min-height: 40px; }
+/* legend values (Chart/Legend value, Style=V2): one column per part, the 10px square (3px corners) and the share in bold, the
+   name under it in text/secondary; markup <div class="kit-legend v2-legend-values"> then per part <span class="v2-legend-value">
+   <span class="v2-legend-value-row"> kit-legend-mark, share </span> name </span> (kit-legend: the checkers read it as the chart's legend) */
+html[data-rp-version="v2"] .v2-legend-values { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 40px; }
+html[data-rp-version="v2"] .v2-legend-value { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+html[data-rp-version="v2"] .v2-legend-value-row { display: inline-flex; align-items: center; gap: 4px; color: var(--text-primary); font-weight: 700; font-variant-numeric: tabular-nums; }
+html[data-rp-version="v2"] .v2-legend-value .kit-legend-mark { width: 10px; height: 10px; border-radius: 3px; }
+/* ring KPIs (.kit-kpi-ring, the value in the middle of a drawn ring): the same middle as the KPI donut, the value in the exact
+   centre (an empty row the height of the change above it, as in the library's centre block), the change in Caption 12 */
+html[data-rp-version="v2"] .kit-kpi-ring-text { gap: 8px; }
+html[data-rp-version="v2"] .kit-kpi-ring-text::before { content: ""; height: 9px; }
+html[data-rp-version="v2"] .kit-kpi-ring .kit-kpi-value { font-size: 34px; line-height: 40px; text-box: trim-both cap alphabetic; }
+html[data-rp-version="v2"] .kit-kpi-ring-text > :not(.kit-kpi-value) { font-size: 12px; line-height: 18px; text-box: trim-both cap alphabetic; }
+/* the change of a KPI value (Chart/Delta, Style=V2, Colour=Status): the library's trend icon (16px, Trend_Positive or
+   Trend_Negative) before the number, Caption 12 Bold, text/success or text/error. A word instead of a number ("High", "Low")
+   takes v2-delta-word and no icon */
+html[data-rp-version="v2"] {
+  --v2-trend-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='none'%3E%3Cpath d='M25.1 16.5C25.1 17.1 24.7 17.5 24.1 17.5C23.6 17.5 23.1 17.1 23.1 16.5V14.4L17.8 19.7C17.4 20.1 16.8 20.1 16.4 19.7L12.6 15.9L7.8 20.7C7.4 21.1 6.8 21.1 6.4 20.7C6 20.3 6 19.7 6.4 19.3L11.9 13.8L12 13.7C12.4 13.4 13 13.4 13.3 13.8L17.1 17.6L21.7 13H19.6C19.1 13 18.6 12.6 18.6 12C18.6 11.4 19.1 11 19.6 11H24.1C24.7 11 25.1 11.4 25.1 12V16.5Z' fill='%23000'/%3E%3C/g%3E%3C/svg%3E");
+  --v2-trend-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='none'%3E%3Cpath d='M25.1 15.5C25.1 14.9 24.7 14.5 24.1 14.5C23.6 14.5 23.1 14.9 23.1 15.5V17.6L17.8 12.3C17.4 11.9 16.8 11.9 16.4 12.3L12.6 16.1L7.8 11.3C7.4 10.9 6.8 10.9 6.4 11.3C6 11.7 6 12.3 6.4 12.7L11.9 18.2L12 18.3C12.4 18.6 13 18.6 13.3 18.2L17.1 14.4L21.7 19H19.6C19.1 19 18.6 19.4 18.6 20C18.6 20.6 19.1 21 19.6 21H24.1C24.7 21 25.1 20.6 25.1 20V15.5Z' fill='%23000'/%3E%3C/g%3E%3C/svg%3E");
+}
+html[data-rp-version="v2"] :is(.kit-kpi-delta-up, .kit-kpi-delta-down) { display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; font-size: 12px; line-height: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+html[data-rp-version="v2"] :is(.kit-kpi-delta-up, .kit-kpi-delta-down):not(.v2-delta-word, :has(> .rp-icon))::before { content: ""; flex: none; width: 16px; height: 16px; background: currentColor; -webkit-mask: var(--v2-trend-up) center / contain no-repeat; mask: var(--v2-trend-up) center / contain no-repeat; }
+html[data-rp-version="v2"] .kit-kpi-delta-down:not(.v2-delta-word, :has(> .rp-icon))::before { -webkit-mask-image: var(--v2-trend-down); mask-image: var(--v2-trend-down); }
+html[data-rp-version="v2"] :is(.kit-kpi-delta-up, .kit-kpi-delta-down) > .rp-icon { width: 16px; height: 16px; }
 html[data-rp-version="v2"] .kit-chart polyline, html[data-rp-version="v2"] .kit-chart path[fill="none"] { stroke-width: 3 !important; stroke-linejoin: round; stroke-linecap: round; }
 html[data-rp-version="v2"] .kit-chart line { stroke: var(--border) !important; stroke-dasharray: 4 4; }
 html[data-rp-version="v2"] .kit-chart rect { rx: 3px; }
@@ -1402,7 +1611,7 @@ html[data-rp-version="v2"] .kit-chart path:not([fill="none"]):not([style*="fill:
 /* a comparison series (dashed, the previous period or the competition) is chart/other, 3:1 or more, not a light grey */
 html[data-rp-version="v2"] .kit-chart :is(polyline, path)[style*="dasharray"] { stroke: var(--chart-other) !important; }
 html[data-rp-version="v2"] .kit-legend-mark[style*="--neutral-40"] { background: var(--chart-other) !important; }
-html[data-rp-version="v2"] .kit-chart text { fill: var(--foreground-subtle); }
+html[data-rp-version="v2"] .kit-chart text { fill: var(--text-secondary); }
 
 /* ═══ 5. Night: html[data-rp-theme="dark"], set by the version switch. The library's Dark mode does it through the tokens of § 1
        (background/app #111111, cards background/elevated, light blue accents, softened status colours); what is left: ═══ */
@@ -1488,7 +1697,9 @@ html[data-rp-version="v2"] :is(.rp-main-button, .rp-default-button, .rp-ghost-bu
 html[data-rp-version="v2"] :is(.rp-menu-item, .rp-side-bar-panel-item, .rp-tab, .kit-settings-nav-item, .kit-setting-card, .rp-accordion-summary, .rp-list-item):focus-visible { outline-offset: -2px; }
 html[data-rp-version="v2"] :is(.rp-top-bar, .rp-top-bar-apps-popover) :focus-visible { outline-color: var(--navigation-foreground); }
 html[data-rp-version="v2"] .rp-top-bar :is(.rp-menu, .rp-popover, [class*="-popover"]:not(.rp-top-bar-apps-popover), [class*="-menu"]) :focus-visible { outline-color: var(--v2-focus); }
-html[data-rp-version="v2"] :is(.rp-tooltip, .rp-snackbar:not(.rp-snackbar-confirmation, .rp-snackbar-warning, .rp-snackbar-error)) :focus-visible { outline-color: var(--text-inverse); }
+html[data-rp-version="v2"] .rp-tooltip :focus-visible { outline-color: var(--text-inverse); }
+/* checkbox and radio (Checkbox State=Focus, v18): the ring 3px from the 18px glyph, 2px corners on a checkbox, round on a radio */
+html[data-rp-version="v2"] :is(.rp-checkbox, .rp-radio):focus-visible { outline-offset: 0; }
 html[data-rp-version="v2"] :is(.kit-version-switch :focus-visible, .kit-version-switch-option:focus-visible) { outline-color: var(--background-element-static-strong); }
 html[data-rp-version="v2"] .rp-field-box:focus-visible, html[data-rp-version="v2"] .rp-field-box :focus-visible { outline: none; }
 /* Skip link (2.4.1): the first Tab stop of every V2 page with the app shell, hidden until it has focus; make-v2.py adds it */

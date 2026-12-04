@@ -2,7 +2,7 @@
 
 > **A concept for discussion, owned by the Design team.** V2 is not the UI App library and not a decision to build anything. Use it only if you work in Design, to explore and compare ideas. Product managers and developers build from the Current UI (the library) and read V2 screens as proposals. Every V2 page carries a **Concept** tag in the switch at the bottom.
 
-V2 is a modernised version of the Reviewpro admin app, built on the **UI App library** (Figma): its colour tokens, corners, surfaces and shadows, Light and Dark, plus thicker charts, restrained motion (charts and the Perkins pictograms play once) and full accessibility (WCAG 2.2 AA). Since 25 Nov 2026 V2 follows the library instead of its own palette: what was the V2 brand palette (Reviewpro Blue `#0030FF`, slate greys, `#F5F8FC` canvas, 10px buttons) is now the library's (primary blue 800 `#1E40AF`, neutral greys, `background/app` `#EEF0F2`, 8px buttons). It is always a separate copy of a finished mockup, so the two versions can be compared screen by screen with the switch at the bottom of the page (Current UI | Modernised, Light | Dark, Alt+Shift+V).
+V2 is a modernised version of the Reviewpro admin app, built on the **UI App library** (Figma): its colour tokens, corners, surfaces and shadows, Light and Dark, plus thicker charts, restrained motion (charts and the Perkins pictograms play once) and full accessibility (WCAG 2.2 AA). Since 25 Nov 2026 V2 follows the library instead of its own palette: what was the V2 brand palette (Reviewpro Blue `#0030FF`, slate greys, `#F5F8FC` canvas, 10px buttons) is now the library's (primary blue 800 `#1E40AF`, neutral greys, `background/app` `#EEF0F2`, 8px buttons). Since 2 Dec 2026 the components follow the final library, "UI App · final v18" (Laura's version with her own fixes): its Aeonik display styles, the KPI donuts, bars and changes of the Charts page, the tinted snackbars, the hairline and the softer shadow. It is always a separate copy of a finished mockup, so the two versions can be compared screen by screen with the switch at the bottom of the page (Current UI | Modernised, Light | Dark, Alt+Shift+V).
 
 What it would take to build, in parts and with the difficulty of each: [`MODERNISATION-PLAN.md`](MODERNISATION-PLAN.md), and the same content as Confluence wiki markup in `modernisation-plan.confluence.txt` (`python3 .kiro/scripts/md-to-confluence.py` makes it from the Markdown). Both are internal: they stay in the kit repository and on Confluence, never on the public website or in the zip (if you downloaded the kit, read the plan on Confluence). Published page: [UI Modernisation (V2): What It Contains and What It Takes](https://confluence.shijidev.com/pages/viewpage.action?pageId=926010279) (Design space, User experience and interface). Related: [Design Language Analysis: UI App, Daylight and KTW Workshop Proposals](https://confluence.shijidev.com/pages/viewpage.action?pageId=926194529).
 
@@ -48,30 +48,31 @@ Hard rules. Every V2 page and every change to `theme-v2.css` follows them. The n
 | V2-7 | **Energetic Green only for the AI call to action** (Generate Insights) and its quota chip. Never the avatar, the Knowledge Hub, navigation, decoration or a chart. | Review 17 Nov |
 | V2-8 | **States are layers.** Hover is the grey `overlay (--opacity-hover)` layer, pressed and selected the blue `overlay-primary` layers, over the element's own colour (library rule). No new hex values in pages: use a token. | UI App library |
 | V2-9 | **Never colour alone.** Status says it in words or with an icon and text ("On track", chips); charts with more than one colour have a legend with the values. | WCAG 1.4.1 |
+| V2-23 | **Icons take the text token of their role**, like the text next to them: `text/primary`, `text/secondary`, `text/active`, `text/success`, `text/error`, `text/warning`, `text/inverse`, `text/ai`; labels and icons of disabled filled controls `text/disabled-strong`. `foreground/` stays only for marks: alert and card markers, dots, the switch knob, the amber warning icon (`foreground/warning-subtle`), the AI sparkle and logos. | UI App library v19 (4 Dec 2026) |
 
 ### Type, shape and layout
 
 | # | Rule | Source |
 |---|---|---|
-| V2-10 | **Shiji Day Sans is display only**: the page title and single hero numbers ("super display"). Noto Sans for everything else. Numbers in Aeonik use tabular figures. | DE-2337 option B |
-| V2-11 | **Buttons get 8px corners, never pills** (the library's buttons). Fields 6px; chips and badges stay round (chip shape). | Review 17 Nov; library |
-| V2-12 | **Cards, not boxes**: `background/elevated`, 16px corners (`radius/tile`), the `border/container` hairline (none in Light), the `shadow-sm` effect, 24px padding and gaps. A tile with only its title row gets even padding. | Review 17 Nov; library |
-| V2-13 | **The page stays light**: `background/app` (`#EEF0F2`, `#111111` in Dark) with the same container padding. No darker containers. | Review 17 Nov; library |
+| V2-10 | **Shiji Day Sans Aeonik only in the library's display styles**, all Medium: Page title 24/32 (the page header, drawers and side panels), Tile title 20/28 (every tile title, whatever class the current page gives it; cards, dialogs, the date period popover), Display title 34/40 (full-page messages), Hero number 34/40 (single hero numbers: KPI values, donut centres) and Number 24/32 (the value of a Data point, library v19). Noto Sans for everything else, including chips or badges inside a title. Numbers in Aeonik use tabular figures. | DE-2337 option B; UI App library v18 (2 Dec 2026) |
+| V2-11 | **Buttons get 8px corners, never pills** (the library's buttons). Fields 8px too (Laura's fix in the library, 2 Dec 2026; they were 6px); chips and badges stay round (chip shape). | Review 17 Nov; library v18 |
+| V2-12 | **Cards, not boxes**: `background/elevated`, 16px corners (`radius/tile`), the `border/container` hairline (5% ink in Light, "almost invisible but there"; 8% white in Dark), the `shadow-sm` effect (Daylight's section shadow), 24px padding and gaps. A tile with only its title row gets even padding. Accordions, alerts and dialogs carry the same hairline. | Review 17 Nov; library round 17 |
+| V2-13 | **The page stays light and full width**: `background/app` (`#EEF0F2`, `#111111` in Dark) with the same container padding. No darker containers. Every page takes the whole width right of the side bar, with only the page padding around it: no side margins, no centred column (the library's Layout; the product's `rp-content-wrapper-constrained` is full width in V2). | Review 17 Nov; library |
 | V2-14 | **The page header keeps its divider**: title row, divider, 24px, then the selectors (PageHeader). | Review 17 Nov (2) |
-| V2-15 | **Fields are outlined, with no fill.** `field/border` (3:1), 6px corners, the label takes the surface around it, focus is a 2px `state/focus` border with the focus-glow effect. | Review 17 Nov (2), WCAG 1.4.11; library |
+| V2-15 | **Fields are outlined, with no fill.** `field/border` (3:1), 8px corners, the value 16px in; the label is the same on every field (Field, Searcher, Autocomplete, TextArea): 12px from the left edge with 4px padding, so its text lines up with the value, and it takes the surface around it; focus is a 2px `state/focus` border with the focus-glow effect. | Review 17 Nov (2), WCAG 1.4.11; library |
 
 ### Navigation
 
 | # | Rule | Source |
 |---|---|---|
 | V2-16 | **The top bar colour tells the view**, the same in both themes: establishment view `navigation/establishment` (blue 900 `#1E3A8A`), account (corporate) view `navigation/corporate` (blue 950 `#172554`). Two clearly different blues; never grey. | Reviews 17 Nov (1, 2); library |
-| V2-17 | **Side bar**: the library's side bar tokens (`navigation/side-bar`, `item-hover`, `item-selected`), 8px highlights, `foreground/primary` icon for the current section; each icon grows a little on hover; "Expand navigation" is also a 32px button at the bottom of the rail. | Review 17 Nov (2), WCAG 2.5.8; library |
+| V2-17 | **Side bar**: the library's side bar tokens (`navigation/side-bar`, `item-hover`, `item-selected`), 8px highlights, `text/active` icon for the current section (V2-23); each icon grows a little on hover; "Expand navigation" is also a 32px button at the bottom of the rail. | Review 17 Nov (2), WCAG 2.5.8; library |
 
 ### Charts and motion
 
 | # | Rule | Source |
 |---|---|---|
-| V2-18 | **Calm data**: 3px lines with round joins, 13px gauges with round caps, dashed light grid, the library's chart tokens (`chart/series`, `chart/sentiment`, `chart/track`, `chart/volume`), comparison series in `chart/other`, filled areas with a 3:1 edge. | Principle, WCAG 1.4.11; library |
+| V2-18 | **Calm data**: 3px lines with round joins, dashed light grid, the library's chart tokens (`chart/series`, `chart/sentiment`, `chart/track`, `chart/volume`), comparison series in `chart/other`, filled areas with a 3:1 edge. **KPI donuts** (Chart/KPI donut V2): 140px with a 14px ring (20% of the radius) on the track; one value with round ends; the parts of a split (also the KPI rings of a dashboard card) with their four corners rounded, a quarter of the ring (3.5px on 14px), 2px of the card between them and no track: `motion-v2.js` draws the rounded parts over the page's circles, so a page writes plain circles; the value in Hero number exactly in the centre of the ring, the change 8px under it in Caption 12 grey; the goal as a small status chip ("On track · Goal 77.7%") with the date under it; legends as one column per part (the share in bold, the name under it). **Bars**: round at their two ends only, square where two parts meet, 2px between the parts of a split. **The change of a KPI value**: the trend icon (Trend_Positive, Trend_Negative) before the number, Caption 12 Bold in `text/success` or `text/error`. | Principle, WCAG 1.4.11; library v18 |
 | V2-19 | **Charts draw themselves once** when they come into view (donuts sweep and count up, lines draw from left to right) and end exactly on the written values. **Pictograms play once**: the Perkins state pictograms enter and make one gesture, then stay still (under 5 s). | Review 17 Nov (2); Laura 25 Nov |
 | V2-20 | **Restrained motion**: only for feedback (press, hover) and for where things come from (menus, dialogs, drawers). Interface motion under 300ms on ease-out curves, nothing loops, nothing moves with reduced motion or while Tweak is editing. Never `transition: all`. | Review 17 Nov (2) |
 
@@ -92,7 +93,7 @@ Hard rules. Every V2 page and every change to `theme-v2.css` follows them. The n
 | Midnight top bar for every view | 17 Nov 2026 | The colour must tell establishment from account view |
 | Energetic Green avatar | 17 Nov 2026 | Green is for the AI call to action only |
 | A dark (Midnight) AI tile | 17 Nov 2026 | Too heavy; the AI tile is a normal card |
-| Shiji Day Sans on tile titles | 17 Nov 2026 | Display only (DE-2337 option B) |
+| ~~Shiji Day Sans on tile titles~~ | 17 Nov 2026 | Display only (DE-2337 option B). **Superseded on 2 Dec 2026**: the final library (v18) gives tiles, cards and dialogs the Aeonik "Tile title" style, so V2 follows it (V2-10) |
 | Blue-tinted night surfaces (`#0B1022`, `#121933`) | 17 Nov 2026 | "Too blue": dark mode is neutral |
 | A grey corporate top bar in Dark (`#1C1F2B`) | 17 Nov 2026 | Both bars must read as blue |
 | Fields with a white fill on the grey page | 17 Nov 2026 | The label showed as a white patch |
@@ -107,6 +108,10 @@ Hard rules. Every V2 page and every change to `theme-v2.css` follows them. The n
 | 17 Nov 2026 (3) | Make the skills consistent for every designer; V2 accessible and compliant, with keyboard navigation; V2 in the Design System website, marked as a concept; a plan for Confluence | V2-1, V2-3, V2-4, V2-9, V2-18, V2-22; `a11y-check.py`; the V2 checks in `check-mockup.py`; `MODERNISATION-PLAN.md` |
 | 18 Nov 2026 | Take the KTW workshop decisions (Design Language Analysis page, 4 Nov) into account, and unify the blues | Documented only, nothing applied. The differences (action blue, round buttons, page background, cards without shadow, rectangular labels, blue family) are recorded as decisions M0.1, M0.7 to M0.11 in `MODERNISATION-PLAN.md`. V2 tokens and rules V2-1 to V2-22 stay unchanged |
 | 25 Nov 2026 | "Update the mockup designer for the V2 to match this library from Figma, keep the animations for charts and add the animations to the Perkins pictograms" (colour tokens work, round 16) | V2 now takes every colour, corner, surface and shadow from the UI App library (`theme-v2.css` § 1 and § 2 generated by `kit_v2.py`): V2-6, V2-8, V2-11, V2-12, V2-13, V2-15 to V2-19, V2-21 rewritten. The chart motion is unchanged; the ten Perkins pictograms of the kit play once (V2-19). The blue button hover shadows are gone (the library changes the colour). The old `--v2-*` names stay as aliases of library tokens, so older V2 pages still work. The dashboard's AI quota chip is the library's AI chip |
+| 2 Dec 2026 | Round 17 review of the kit: "the numbers in the centre of the donuts are misaligned, the chip on the metric donuts is missing, the change is a triangle instead of the icon, several things don't match the Figma changes"; then "check v18 and use it to improve the mockup builder V2" (colour tokens work, round 18) | V2-10, V2-12 and V2-18 rewritten from "UI App · final v18". Theme regenerated (`border/container` 5% ink in Light, the softer `shadow-sm`, `control-pressed`). Type: page title 24/32, tile and dialog titles 20/28, drawer titles 24/32, all Aeonik Medium. KPI donuts: library geometry, the value in the exact centre, square joins with 2px gaps on splits, the goal chip, legend values. KPI changes with the trend icons. Bars: square joins with 2px gaps. Switch: pressed tracks and the 2px `state/focus` ring 2px off the track. Chips: semantic status outlines. Snackbar: tinted for every feedback, 1px status border, no marker. Accordion: `shadow-sm`, subtle hover. Breadcrumbs: SemiBold links with a hover layer. Checkbox and radio: the focus ring close to the glyph. Switch knobs plain, as the library's default (Show icon off). Fields: 8px corners and the label 12px from the left on every field (Laura's fix in the library, same day). Pages full width, only the padding (the library's Layout; task DE-2498). Every mockup of the kit redone in `mockups/after-v18/`, the existing folders kept as the before (`mockups/after-v18/index.html` pairs them). The rejected "Aeonik on tile titles" is superseded by the library |
+| 2 Dec 2026 | Round 19, Laura's review of the kit pages: "the calendar is broken", "the tile titles don't have the design", the Generate Insights states (skeleton, then filled), "remove the floating + button" | Popovers keep their own padding: the V2 menu inset (4px above and below, no sides) had reached every `rp-popover` and taken away its side padding (the date period, the KPI and filter popovers, the app launcher, the establishment selector). The date period popover follows the library's DateRange-Calendar. Every tile title takes Tile title, also the `rp-text-subtitle2` widget titles. A tile whose only visible part is its title row keeps even padding when the rest is `[hidden]`. On the reviews dashboard of the after set: the AI insights flow (loading skeleton, insight cards or executive summary, footer, quota) and no floating + button. The screenshots of the broken popover and the Summary tile were of the before set |
+| 3 Dec 2026 | Tweak comments on the dashboard: "the donut sections when they have more than one segment are not rounded, correct this in the mockups and in the V2 mockup kit"; the AI insights not built from the screenshots (cards, executive summary, the order of the toggle) | Split donuts: every part has its four corners rounded, a quarter of the ring, as in the library (Chart/KPI donut and Chart/Donut, v18). Kit-wide in `motion-v2.js` (rounded bands over the page's circles, also with reduced motion and in Tweak, never saved) and `theme-v2.css`; the KPI rings of the KPI interactions page draw rounded parts in their V2 copy. The dashboard's AI insights follow the product's screenshots: Executive summary first and open by default, the insight cards one under the other |
+| 4 Dec 2026 | Round 20: "add to the V2 of the mockup builder all of this" (the AI Compositions, Two list, Global bar, Distribution by volume and AI FAB of the library v19) "and any other missed update" | New kit components in Current and V2 (Mini card, Data point, Priorities card, Data list card, AI insights, Two list with arrows, Global bar, Distribution by volume, the AI FAB) with their V2 rules from v19; Disclaimer and Two list/Checkboxes mapped to their Figma names. New rule V2-23: icons take the text token of their role; the theme's icon rules moved from `foreground/` to `text/`; disabled filled controls `text/disabled-strong`. The alert markers now really take their foreground colour in V2 (the old selector never matched the marker). The top bar badge keeps its dark text in Dark. New page `mockups/after-v18/patterns/ai-compositions/`; the after set's reviews dashboard builds its AI insights tile from the kit components, with the product's labels and a feedback dialog | V2-23, V2-3, V2-7, V2-9, V2-10, V2-17 |
 
 ## Principles
 
@@ -115,7 +120,7 @@ Hard rules. Every V2 page and every change to `theme-v2.css` follows them. The n
 | The library's colours | Every colour a UI App token; the action colour `background/element/primary` |
 | Neutral, not tinted | Text and greys from the library's neutral ramp (`neutral/800` and its opacities); shadows tinted with blue 950 |
 | States are layers | Hover, pressed and selected are overlay layers over the element's own colour |
-| Cards, not boxes | 16px corners, no border, soft shadow, 24px padding and gaps |
+| Cards, not boxes | 16px corners, an almost invisible hairline, a soft shadow, 24px padding and gaps |
 | Calm data | Thicker lines, round caps, dashed light grid, an accessible palette |
 | Quiet motion | Feedback and orientation only; charts draw once |
 | Day and night | Every V2 screen works in Light and Dark |
@@ -123,10 +128,17 @@ Hard rules. Every V2 page and every change to `theme-v2.css` follows them. The n
 
 ## Typography
 
-From Laura's font analysis (DE-2337, "Shiji Day Sans Aeonik vs Noto Sans", 10 Nov 2026, option B), applied as narrowly as possible:
+The library's display styles (UI App v18, "Aeonik (display)", all Shiji Day Sans Aeonik Medium), from Laura's font analysis (DE-2337, "Shiji Day Sans Aeonik vs Noto Sans", 10 Nov 2026, option B) as she applied it in the final library:
 
-- **Shiji Day Sans (Aeonik)** only for display text of 20px and up: the page title (28/36 bold) and single hero numbers (KPI values, gauge centres, 500 with tabular figures). In the analysis, login, onboarding and empty states can use it too.
-- **Noto Sans** for everything else: tile titles (18/26 semibold), body, tables, forms, navigation, chart labels and all guest content (Aeonik covers Latin only).
+| Style | Size | Where | Kit class |
+|---|---|---|---|
+| Page title | 24/32 | the page header title; drawer and side panel titles | `.rp-page-title`, `.rp-page-header-title`, `.rp-content h1`, `.rp-drawer-title-label` |
+| Tile title | 20/28 | tiles, cards, dialogs, the date period popover (the library also uses it on the image editor and the mobile navigation title) | `.rp-tile-title-label`, any heading in `.rp-tile-title-text` (also `rp-text-subtitle2` widget titles), `.rp-dialog-title-label`, `.rp-top-bar-date-title` |
+| Display title | 34/40 | full-page messages (Message-Page) | none in the kit yet |
+| Hero number | 34/40, tabular | single hero numbers: KPI values, the centres of KPI donuts and rings | `.kit-kpi-value`, the first text of `svg.summary-donut` |
+| Number | 24/32, tabular | the library's Current score blocks and the value of a Data point (v19) | `.rp-data-point-value` |
+
+- **Noto Sans** for everything else: body, tables, forms, navigation, chart labels, chips and badges (also inside a title), headings inside the content of a tile (an insight card, a form section), and all guest content (Aeonik covers Latin only). Every tile title takes Tile title, also the widget titles the current pages set as `rp-text-subtitle2` (14px): Laura, 2 Dec 2026, "the tile titles don't have the design".
 - The font loads from the Shiji website CDN and falls back to Noto Sans. The licence for display use in the product is still to be confirmed (open question 1 of the analysis).
 
 ## Tokens
@@ -135,8 +147,8 @@ V2 uses the **UI App library tokens with their Figma names**: a variable `backgr
 
 | Group | Use it for | Examples |
 |---|---|---|
-| `text/` | every text, chosen by its use | `--text-primary`, `--text-secondary`, `--text-active`, `--text-error`, `--text-inverse` |
-| `foreground/` | icons and small shapes | `--foreground`, `--foreground-subtle`, `--foreground-primary` |
+| `text/` | every text and every icon, chosen by its use (V2-23) | `--text-primary`, `--text-secondary`, `--text-active`, `--text-error`, `--text-inverse` |
+| `foreground/` | marks and small shapes: markers, dots, the switch knob, the amber warning icon (V2-23) | `--foreground-primary`, `--foreground-alert`, `--foreground-warning-subtle` |
 | `background/` | what a layer stands on | `--background-app` (the page), `--background-elevated` (cards, menus), `--background-element-primary` (filled buttons) |
 | `border/`, `field/` | lines, outlines, field states | `--border`, `--border-strong`, `--border-control`, `--field-border`, `--field-error` |
 | `overlay/` | hover, pressed, selected layers | `--overlay-hover`, `--overlay-primary-selected`, `--overlay-primary-selected-pressed` |
@@ -155,26 +167,42 @@ Dark mode is the same names with their Dark values (`html[data-rp-theme="dark"]`
 | Top bar | RPP70 (establishment), DRPP100 (account) | `navigation/establishment` and `navigation/corporate`, the same in Dark; badges ringed in the bar colour; white focus ring |
 | Avatar | white square, RPP70 initials | Avatar TopNav: `neutrals/white`, `text/active` initials, 4px corners |
 | Side bar | grey hover, `#BFD3E3` current | `navigation/item-hover`, `navigation/item-selected` with 8px corners, blue icon, hover growth, Expand navigation button; Knowledge Hub in the primary blue |
-| Page header | h6 bold title, ghost actions, divider | the same, title in Shiji Day Sans 28/36; actions wrap under the title on small screens (the library hides them) |
-| Page title | h4 34/40 medium or h6 bold | 28/36 bold, Shiji Day Sans |
-| Tiles | 4px corners, 1px border, 16px padding | `background/elevated`, 16px corners, `border/container`, `shadow-sm`, 24px padding and gaps |
+| Page header | h6 bold title, ghost actions, divider | the same, title in Page title (Aeonik Medium 24/32); actions wrap under the title on small screens (the library hides them) |
+| Page title | h4 34/40 medium or h6 bold | Page title: Aeonik Medium 24/32 (drawers and side panels too) |
+| Page width | some pages in a centred column (80% wide, at most 1660 px) | full width: only the page padding around the content |
+| Tiles | 4px corners, 1px border, 16px padding | `background/elevated`, 16px corners, the 5% `border/container` hairline, `shadow-sm` (0 1 2 at 5%, 0 1 3 at 8%), 24px padding and gaps; the title in Tile title (Aeonik Medium 20/28), dialogs too |
 | Buttons | `#3F7BAB`, 8px corners | `background/element/primary` (hover and pressed: lighter blues), 8px corners, a 3% dip when pressed; secondary, danger and AI as in the library |
 | Focus | browser default or library rings (often under 3:1) | one solid 2px `state/focus` ring, 3:1 or more everywhere, white on the top bar |
 | Outlined button | 2px grey | 1px `border/control` (`border/control-primary` for the primary one) |
-| Fields | 1px `#777`, no fill | no fill, 1px `field/border` (3:1), 6px corners, 2px `state/focus` border and the focus glow |
-| Switch | outline, grey knob | the library switch: no outline, the `control` track, a `control-knob-off` knob; on: `control-on` with a white knob |
-| Chips | pastel fill + border | the library chips: status chips a 30% layer with a status outline; AI chip `ai/background-subtle` |
-| Alerts | flat bar, 4px marker | square (`radius/alert` 0), `background/success`, `-warning`, `-alert` or the 30% blue layer, marker in the foreground colour |
+| Fields | 1px `#777`, no fill | no fill, 1px `field/border` (3:1), 8px corners, the label 12px from the left on every field, 2px `state/focus` border and the focus glow |
+| Switch | outline, grey knob | the library switch: no outline, the `control` track (hover 30%, pressed 40%), a `control-knob-off` knob; on: `control-on` (hover and pressed: `-hover`, `-pressed`) with a white knob; a plain knob, without the check or the cross (the library's "Show icon" is off by default, Laura's round 14 decision; `v2-switch-icon` shows it); focus the 2px `state/focus` ring 2px off the track |
+| Chips | pastel fill + border | the library chips: status chips a 30% layer with the semantic outline (`border/success`, `-warning`, `-alert`, `border/informational`); Brand without outline; AI chip `ai/background-subtle` |
+| Alerts | flat bar, 4px marker | square (`radius/alert` 0), `background/success`, `-warning`, `-alert` or the 30% blue layer, the 5% hairline, marker in the foreground colour |
 | AI disclaimer | white bar with a shadow | flat bar on the card colour with a hairline |
 | Tabs | 2px indicator | `border/strong` divider, 2px `primary/primary-dark` indicator, the selected tab SemiBold, hover layer |
 | Tables | bold grey header | SemiBold header, hover layer, `background/row-selected` |
-| Menus, dialogs | 4px corners | `background/elevated` with `border/floating`, 12px (menus) and 20px (dialogs) corners, `shadow-md` / `shadow-lg`, ease in from their trigger; menu items 8px highlights 4px from the edge |
-| Tooltip, toast | dark grey | `background/elevated/inverse` (light grey in Dark), 8px and 12px corners |
+| Menus, dialogs | 4px corners | `background/elevated` with `border/floating`, 12px (menus) and 20px (dialogs) corners, `shadow-md` / `shadow-lg`, ease in from their trigger; menu items 8px highlights 4px from the edge (menus only: popovers keep their own padding) |
+| Date period popover | the product's spacing, a dash between From and To | the library's DateRange-Calendar: 424px, 16px padding, 24px between rows, the title in Tile title, From and To 12px apart with no dash, a chevron on each date field, Apply 48px full width |
+| Tooltip | dark grey | `background/elevated/inverse` (light grey in Dark), 8px corners |
+| Snackbar (toast) | dark grey, coloured icon | the library's tinted snackbar for every feedback (success, info, warning, error), a 1px status border instead of the marker, 12px corners, `shadow-md`, the icon in its status colour; opaque in Dark too |
+| Accordion | 4px corners, shadow | one card open or closed: 12px corners, the hairline, `shadow-sm`; the summary takes the subtle 3% hover layer |
+| Breadcrumbs | links in RPP70, bold current page | links `text/active` SemiBold with a hover layer (8px corners), the current page `text/primary` Regular |
+| Checkbox, radio | focus ring of the browser | the 2px `state/focus` ring close to the glyph (2px corners, round on a radio) |
 | App launcher | gradient image | solid `navigation/corporate` |
-| Charts | 2px lines, 7px gauges, solid grid, colour-only donuts | 3px lines, 13px gauges with round caps, dashed grid, legends with values, the library's chart tokens, draw once |
+| Charts | 2px lines, 7px gauges, solid grid, colour-only donuts | 3px lines, dashed grid, the library's chart tokens, draw once; KPI donuts as the library's V2 (14px ring, value in the exact centre, split parts with rounded corners and 2px gaps, goal chip, legend values); KPI changes with the trend icon |
 | Pictograms | static, steel blue | the library's Perkins drawings, animated once (§ Motion); light blue on the card in Dark |
-| Progress and volume bars | 8px square | the track `chart/track`, the value `state/informational`, 4px corners |
+| Progress and volume bars | 8px square | the track `chart/track`, the value `state/informational`, round at the two ends only, square joins with 2px of the card between the parts |
 | Loading skeleton | gradient shimmer, endless | flat pulse, three times, then still |
+| Icons | the library's icon colours | the text token of their role, as the text next to them; foreground only for marks (V2-23) |
+| Mini card (round 20) | the sentiment's light fill and border, 8px corners | the sentiment's subtle background, border and text, 12px corners (`radius/accordion`); hover and pressed the sentiment's selected overlay layer; selected `background` with a 2px `primary/primary-dark` line; the chevron replaces the adornment on hover |
+| Data point (round 20) | white box, grey caption, bold value | `background` with the `border` line, 12px corners, the value in Number (Aeonik Medium 24/32, tabular), the change in `text/success` or `text/error` with its arrow on the same token |
+| Priorities card (round 20) | white card, 4px priority marker, light blue evidence | `background/elevated`, 12px corners, the marker in `foreground/primary`, `-alert` or `-warning-subtle`, the evidence on the priority's subtle background, the recommended priorities on `background/strong`, the title in Tile title |
+| Data list card (round 20) | white box, sentiment dots, bold coloured phrase | `background` with the `border` line, 12px corners, dots `foreground/success` or `-alert` (marks), the phrase SemiBold `text/success` or `text/error` |
+| AI insights (round 20) | the product's tile: sparkle, Requests chip, the small toggle, footer with rating and actions | the theme's tile (V2-12) with 16/24px padding per part; Generate and Regenerate Insights the library's AI button, the chip the AI chip (V2-7); the skeleton flat on `chart/track` |
+| Two list (round 20) | two bordered 400px lists with arrows between them | `background` panels with the `border` line, 12px corners; rows with 8px corners, the hover layer and the 30% blue selected layer; arrows `text/secondary` |
+| Global bar (round 20) | full-width bar under the top bar, edit tint | `background/informational-subtle` with a `border/informational` line, 64px |
+| Distribution by volume (round 20) | red bars, the first full, the others lighter | `chart/negative` bars round at the tip, the first full, the others at 40%, the share written after each bar (V2-9) |
+| AI FAB (round 20) | neon round button | `ai/background` with its hover and pressed, the AI chat icon `text/ai` |
 | Small screens | side bar, date range and page actions hidden below 768px | everything stays: 48px rail, calendar button, wrapped actions, one-column grids |
 
 ## Motion
@@ -254,8 +282,9 @@ Not received yet. When the list arrives, add it here as a table (request, V2 rul
 ## Open questions
 
 - **The switch and the accessibility check** (25 Nov 2026): keep the library's switch without an outline and change `a11y-check.py` (`a11y-audit.js`) to accept a knob with 3:1, or give the V2 switch an outline? See Accessibility, accepted exceptions.
-- **Shiji Day Sans** stays for the page title and hero numbers (DE-2337 option B), though the library has no display font. Keep it in V2, or Noto Sans everywhere like the library? The product licence for display use is also still open (DE-2337 open question 1).
 - **Night pictograms**: the dark colours (blue 300 lines, blue 400 tints) are a proposal; the library's Perkins pictograms have no Dark version.
 - Success green: settled by the library (`pesto`); the old V2 greens derived from Energetic Green are gone.
 - Unify the blues: settled by the library (one blue ramp; the action colour blue 800, the top bar blue 900 and 950).
 - Legal scope: does the European Accessibility Act, or a customer contract, require EN 301 549 for the admin app? `[TBD — Requires Input]`
+- **Ring KPIs of the KPI interactions pattern** (2 Dec 2026): their middle now follows the library (value centred, change under it), but the page draws its own thin rings (8% of the radius, square ends). Draw them like the KPI donut (14px ring, round ends on one value) in its V2 copy?
+- **Shiji Day Sans** stays in the library's display styles (above); the product licence for display use is still open (DE-2337 open question 1).
