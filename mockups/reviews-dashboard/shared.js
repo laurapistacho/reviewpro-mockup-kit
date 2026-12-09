@@ -2418,6 +2418,134 @@
   function init() { all('[data-rp-transfer]').forEach(setup); }
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init); else init();
 })();
+// Two list (rp-two-list: Storybook TwoList, Figma v19 Two list/Arrows). Markup:
+//   .rp-two-list[data-rp-two-list]            data-rp-label-moved="{n} items moved" (+ data-rp-label-moved-one) for the polite status
+//     .rp-two-list-panel[data-rp-two-list-side="available | selected"]
+//       .rp-two-list-search input             filters the rows of its panel as the user types
+//       ul.rp-two-list-items[role="listbox"][aria-multiselectable="true"][aria-label] > li.rp-two-list-item[role="option"][data-value]
+//                                             aria-disabled="true": a greyed row that is never selected or moved
+//     .rp-two-list-buttons button[data-rp-two-list-move="right | all-right | left | all-left"]
+// Click, Space or Enter selects a row (rp-two-list-item-selected + aria-selected); Arrow Up / Down, Home and End move between the rows
+// of a list (one tab stop per list). A move takes the selected rows (or all the shown rows) to the other panel in their first order,
+// unselected, and fires rp-two-list-change on the component (detail: selected = the data-value of every row of the Selected panel,
+// moved, to). rpTwoListSelected(el) returns those values; rpTwoListSync(el) refreshes the rows after the page changes them.
+(function () {
+  'use strict';
+  var doc = document;
+  function all(sel, root) { return Array.prototype.slice.call((root || doc).querySelectorAll(sel)); }
+  function side(t, name) { return t.querySelector('[data-rp-two-list-side="' + name + '"]'); }
+  function rows(panel) { return panel ? all('.rp-two-list-item', panel) : []; }
+  function shown(panel) { return rows(panel).filter(function (r) { return !r.hidden; }); }
+  function off(r) { return r.getAttribute('aria-disabled') === 'true'; }
+  function value(r) { return r.getAttribute('data-value') || r.textContent.trim(); }
+  function of(el) { return el && el.closest ? el.closest('[data-rp-two-list]') : null; }
+  function filter(panel) {
+    var input = panel.querySelector('.rp-two-list-search input'), q = input ? input.value.trim().toLowerCase() : '';
+    rows(panel).forEach(function (r) { r.hidden = !!q && r.textContent.toLowerCase().indexOf(q) < 0; });
+  }
+  function rove(panel, to) {
+    var list = shown(panel);
+    var cur = to || list.filter(function (r) { return r.tabIndex === 0; })[0] || list[0];
+    rows(panel).forEach(function (r) { r.tabIndex = r === cur && !r.hidden ? 0 : -1; });
+  }
+  function select(r, on) {
+    if (off(r)) on = false;
+    r.classList.toggle('rp-two-list-item-selected', on);
+    r.setAttribute('aria-selected', on ? 'true' : 'false');
+  }
+  function sync(t) {
+    ['available', 'selected'].forEach(function (name) {
+      var panel = side(t, name);
+      if (!panel) return;
+      filter(panel);
+      rows(panel).forEach(function (r) {
+        if (!r.hasAttribute('role')) r.setAttribute('role', 'option');
+        select(r, r.classList.contains('rp-two-list-item-selected'));
+      });
+      rove(panel);
+    });
+  }
+  function selected(t) { return rows(side(t, 'selected')).map(value); }
+  function announce(t, n) {
+    var live = t.querySelector('.rp-two-list-status');
+    if (!live) { live = doc.createElement('span'); live.className = 'rp-two-list-status rp-visually-hidden'; live.setAttribute('aria-live', 'polite'); live.setAttribute('data-dl-runtime', ''); t.appendChild(live); }
+    var one = t.getAttribute('data-rp-label-moved-one');
+    live.textContent = ((n === 1 && one) || t.getAttribute('data-rp-label-moved') || (n === 1 ? '{n} item moved' : '{n} items moved')).replace('{n}', n);
+  }
+  function move(t, how) {
+    var from = /right/.test(how) ? 'available' : 'selected', to = from === 'available' ? 'selected' : 'available';
+    var a = side(t, from), ul = side(t, to) && side(t, to).querySelector('.rp-two-list-items');
+    if (!a || !ul) return;
+    var moving = shown(a).filter(function (r) { return !off(r) && (/all/.test(how) || r.classList.contains('rp-two-list-item-selected')); });
+    if (!moving.length) return;
+    moving.forEach(function (r) { select(r, false); });
+    rows(side(t, to)).concat(moving).sort(function (x, y) { return x._rpOrder - y._rpOrder; }).forEach(function (r) { ul.appendChild(r); });
+    sync(t);
+    announce(t, moving.length);
+    t.dispatchEvent(new CustomEvent('rp-two-list-change', { bubbles: true, detail: { selected: selected(t), moved: moving.map(value), to: to } }));
+  }
+  function setup(t) {
+    if (t._rpTwoList) return;
+    t._rpTwoList = true;
+    rows(t).forEach(function (r, n) { r._rpOrder = n; });
+    sync(t);
+  }
+  window.rpTwoListSelected = function (t) { return selected(t); };
+  window.rpTwoListSync = function (t) { setup(t); rows(t).forEach(function (r, n) { if (r._rpOrder === undefined) r._rpOrder = 1e6 + n; }); sync(t); };
+  doc.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('[data-rp-two-list-move]'), t = of(btn);
+    if (btn && t && !btn.disabled) { move(t, btn.getAttribute('data-rp-two-list-move')); return; }
+    var r = e.target.closest && e.target.closest('.rp-two-list-item');
+    if (r && of(r) && !off(r)) { select(r, !r.classList.contains('rp-two-list-item-selected')); rove(r.closest('.rp-two-list-panel'), r); }
+  });
+  doc.addEventListener('keydown', function (e) {
+    var r = e.target.closest && e.target.closest('.rp-two-list-item');
+    if (!r || !of(r)) return;
+    var panel = r.closest('.rp-two-list-panel'), list = shown(panel), i = list.indexOf(r), next = null;
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!off(r)) select(r, !r.classList.contains('rp-two-list-item-selected')); return; }
+    if (e.key === 'ArrowDown') next = list[Math.min(i + 1, list.length - 1)];
+    else if (e.key === 'ArrowUp') next = list[Math.max(i - 1, 0)];
+    else if (e.key === 'Home') next = list[0];
+    else if (e.key === 'End') next = list[list.length - 1];
+    if (next) { e.preventDefault(); rove(panel, next); next.focus(); }
+  });
+  doc.addEventListener('input', function (e) {
+    var t = of(e.target), panel = e.target.closest && e.target.closest('.rp-two-list-search') && e.target.closest('.rp-two-list-panel');
+    if (t && panel) { filter(panel); rove(panel); }
+  });
+  function init() { all('[data-rp-two-list]').forEach(setup); }
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init); else init();
+})();
+// AI insights (rp-ai-insights, the AI Powered Actionable Insights tile). Markup:
+//   .rp-toggle-button[data-rp-ai-insights-view="summary"]   an option of the tile's view toggle (the toggle selects itself)
+//   [data-rp-ai-insights-panel="summary"]                    the panel that option shows; the other panels of the tile are hidden
+//   .rp-icon-button[data-rp-ai-rating="up | down"]           the thumbs of "Is this summary helpful?": one pressed at a time
+//                                                            (aria-pressed), a second click releases it; fires rp-ai-rating on the
+//                                                            button (detail: rating = "up", "down" or null)
+// Loading, the quota and what a rating opens (the feedback dialog) are the page's. JS: rpAiInsightsShow(tile, view).
+(function () {
+  'use strict';
+  var doc = document;
+  function all(sel, root) { return Array.prototype.slice.call((root || doc).querySelectorAll(sel)); }
+  function show(tile, view) {
+    all('[data-rp-ai-insights-view]', tile).forEach(function (b) {
+      var on = b.getAttribute('data-rp-ai-insights-view') === view;
+      b.classList.toggle('rp-toggle-button-selected', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    all('[data-rp-ai-insights-panel]', tile).forEach(function (p) { p.hidden = p.getAttribute('data-rp-ai-insights-panel') !== view; });
+  }
+  window.rpAiInsightsShow = show;
+  doc.addEventListener('click', function (e) {
+    var opt = e.target.closest && e.target.closest('[data-rp-ai-insights-view]'), tile = opt && opt.closest('.rp-ai-insights');
+    if (opt && tile && !opt.disabled) { show(tile, opt.getAttribute('data-rp-ai-insights-view')); return; }
+    var thumb = e.target.closest && e.target.closest('[data-rp-ai-rating]');
+    if (!thumb || thumb.disabled) return;
+    var on = thumb.getAttribute('aria-pressed') !== 'true', group = thumb.closest('.rp-ai-insights-rating') || thumb.parentNode;
+    all('[data-rp-ai-rating]', group).forEach(function (b) { b.setAttribute('aria-pressed', b === thumb && on ? 'true' : 'false'); });
+    thumb.dispatchEvent(new CustomEvent('rp-ai-rating', { bubbles: true, detail: { rating: on ? thumb.getAttribute('data-rp-ai-rating') : null } }));
+  });
+})();
 // Sortable (drag and drop): cards, dashboard widgets and table rows. Pointer based, so the moved item follows the cursor and the
 // others move aside with a FLIP animation; the drop settles into place. Markup:
 //   .rp-sortable[data-rp-sortable="group"]   a list; its element children are the items. Lists of one group exchange items.

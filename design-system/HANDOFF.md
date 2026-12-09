@@ -183,6 +183,8 @@ Native <input type="checkbox">: checked = checked, indeterminate = partial.
 | `rp-switch-checked` | checked |
 | `rp-switch-size-small` | size="small" |
 | `rp-switch-disabled` | disabled |
+| `rp-switch-error` | error (the message under it: rp-form-control-label's helper) |
+| `rp-switch-warning` | warning |
 
 **`rp-slider`** = `Slider` · `@reviewpro/ui-components/Slider (not found in code: Figma only)` · Figma: Slider (196:1601)
 

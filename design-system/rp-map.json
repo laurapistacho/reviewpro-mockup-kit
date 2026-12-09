@@ -282,7 +282,9 @@
    "props": {
     "rp-switch-checked": "checked",
     "rp-switch-size-small": "size=\"small\"",
-    "rp-switch-disabled": "disabled"
+    "rp-switch-disabled": "disabled",
+    "rp-switch-error": "error (the message under it: rp-form-control-label's helper)",
+    "rp-switch-warning": "warning"
    }
   },
   {

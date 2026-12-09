@@ -419,9 +419,6 @@ html[data-rp-version="v2"] {
   --chart-track: rgb(38 38 38 / 0.08);
   --border-container: rgb(38 38 38 / 0.05);
   --border-floating: rgb(38 38 38 / 0.08);
-  --background-element-brand: #6B21A8;
-  --background-element-brand-hover: #7E22CE;
-  --background-element-brand-pressed: #9333EA;
   --background-element-control: rgb(38 38 38 / 0.2);
   --background-element-control-hover: rgb(38 38 38 / 0.3);
   --background-element-control-pressed: rgb(38 38 38 / 0.4);
@@ -859,9 +856,6 @@ html[data-rp-version="v2"][data-rp-theme="dark"] {
   --chart-track: rgb(255 255 255 / 0.08);
   --border-container: rgb(255 255 255 / 0.08);
   --border-floating: rgb(255 255 255 / 0.08);
-  --background-element-brand: #D8B4FE;
-  --background-element-brand-hover: #C084FC;
-  --background-element-brand-pressed: #A855F7;
   --background-element-control: rgb(255 255 255 / 0.2);
   --background-element-control-hover: rgb(255 255 255 / 0.3);
   --background-element-control-pressed: rgb(255 255 255 / 0.4);
@@ -1113,7 +1107,8 @@ html[data-rp-version="v2"] .rp-top-bar { --v2-topbar-bg: var(--navigation-establ
 html[data-rp-version="v2"] :is(.rp-top-bar-corporate, .rp-top-bar-settings) { --v2-topbar-bg: var(--navigation-corporate); }
 html[data-rp-version="v2"] .rp-top-bar-qa { --v2-topbar-bg: var(--navigation-qa); }
 html[data-rp-version="v2"] .rp-top-bar :is(.rp-menu, .rp-popover, [class*="-popover"], [class*="-menu"]) { --text-inverse: var(--foreground-inverse-strong); }
-html[data-rp-version="v2"] .rp-top-bar .rp-avatar { background: var(--color-white); color: var(--text-active); border-radius: var(--radius-xs); }
+/* the avatar of the signed-in user: round (Laura's fix in v19, TopNav and Navigation atoms; round 21) */
+html[data-rp-version="v2"] .rp-top-bar .rp-avatar { background: var(--color-white); color: var(--text-active); border-radius: 50%; }
 html[data-rp-version="v2"] .rp-top-bar .rp-badge-content { --text-inverse: var(--foreground-inverse-strong); box-shadow: 0 0 0 2px var(--v2-topbar-bg); color: var(--text-inverse); }   /* the library's inverse text (the bar's own white is reset here), readable on the Night badge colours */
 /* App launcher: solid corporate blue (the library image is a gradient, and V2 has none) */
 html[data-rp-version="v2"] .rp-top-bar-apps-popover, html[data-rp-version="v2"] .rp-top-bar .rp-top-bar-apps-popover { background: var(--navigation-corporate); --text-inverse: var(--navigation-foreground); }
@@ -1254,37 +1249,55 @@ html[data-rp-version="v2"] :is(.rp-text-field-disabled, .rp-select-disabled, .rp
 html[data-rp-version="v2"] .rp-field-label { color: var(--text-secondary); }
 html[data-rp-version="v2"] :is(:focus-within > .rp-field-label, .open > .rp-field-label) { color: var(--text-active); }
 html[data-rp-version="v2"] .rp-field-helper { color: var(--text-secondary); }
+/* Error (9 Dec 2026, found on the login concept): the focus rule above outranks the error border (its :is() counts as
+   .rp-select.open > .rp-field-box), so a focused field in error turned blue, and the label and helper stayed grey. The library's
+   NewField State=Error: a 2px field/error outline, focused or not, the label and the message in text/error. */
+html[data-rp-version="v2"] :is(.rp-text-field-error, .rp-select-error, .rp-text-area-error, .rp-date-picker-error) > .rp-field-box.rp-field-box { border: 2px solid var(--field-error); padding: 0 14px; }
+html[data-rp-version="v2"] :is(.rp-text-field-error, .rp-select-error, .rp-text-area-error, .rp-date-picker-error) > :is(.rp-field-label, .rp-field-helper) { color: var(--text-error); }
 html[data-rp-version="v2"] .rp-select-placeholder, html[data-rp-version="v2"] :is(.rp-field-input, .rp-menu-search input)::placeholder { color: var(--text-placeholder); }
 
-/* Switch (Switch, rounds 16 and 17): no outline. Off: the background/element/control track (20%; hover control-hover 30%, pressed
-   control-pressed 40%) and a control-knob-off knob with a foreground/inverse-strong cross. On: the control-on track (hover
-   control-on-hover, pressed control-on-pressed) and a white knob (background/element/static-strong) with a control-on check.
-   Disabled: control-disabled or control-on-disabled, the off knob control-knob-off-disabled. Focused: the 2px state/focus ring of
-   every control, 2px away from the track (§ 7), and the on track lighter (control-on-hover). One knob size in every state
-   (Medium 20px, Small 16px), as the kit draws it. A plain knob: the library's "Show icon" is off by default (Laura, round 14);
-   add v2-switch-icon to a switch to show the check or the cross on its knob */
-html[data-rp-version="v2"] .rp-switch:not(.v2-switch-icon)::before { display: none; }
-html[data-rp-version="v2"] .rp-switch { border-color: transparent; background: var(--background-element-control); }
-html[data-rp-version="v2"] .rp-switch:hover { background: var(--background-element-control-hover); }
-html[data-rp-version="v2"] .rp-switch:active:not(:disabled, .rp-switch-disabled) { background: var(--background-element-control-pressed); }
-html[data-rp-version="v2"] :is(.rp-switch, .rp-switch:hover)::after { background: var(--background-element-control-knob-off); box-shadow: none; }
-html[data-rp-version="v2"] .rp-switch::before, html[data-rp-version="v2"] .rp-switch:not(.rp-switch-checked)::before { background: var(--foreground-inverse-strong); }
-html[data-rp-version="v2"] .rp-switch-checked { background: var(--background-element-control-on); border-color: transparent; }
-html[data-rp-version="v2"] .rp-switch-checked:hover { background: var(--background-element-control-on-hover); }
-html[data-rp-version="v2"] .rp-switch-checked:active:not(:disabled, .rp-switch-disabled) { background: var(--background-element-control-on-pressed); }
+/* Switch (Switch, round 21, library v20: the switch of AC Components, Daylight; Robert on the v19 Switch page, "the 2 colours were
+   irritating me, the Daylight solution also for warning seems smart"). Off: a white track (background) with a 1px border/strong
+   outline and a small control-knob-off knob; hover adds the 5% overlay and a 2px outline, pressed the 10% overlay. On: the
+   control-on track (hover -hover, pressed -pressed) and a white knob (static-strong). Error and warning colour the whole switch
+   (add rp-switch-error or rp-switch-warning): off, a 2px field/error or field/warning outline and a knob of that colour; on, a
+   state/alert or foreground/warning-subtle track (#D17D00, 3:1 on white; AC's amber is lighter). Disabled: a border outline and the
+   knob at 30%; on, a state/disabled track. The knob is 16px (Small 10px), 5px from the edges, with AC's faint shadow (--shadow-xs), without the
+   check or the cross. Focus: the 2px state/focus ring of every control, 2px off the track (§ 7); on, the lighter control-on-hover track (Laura) */
+html[data-rp-version="v2"] .rp-switch::before { display: none; }
+html[data-rp-version="v2"] .rp-switch { border-color: var(--border-strong); background: var(--background); box-shadow: none; }
+html[data-rp-version="v2"] .rp-switch::after { top: 4px; left: 4px; width: 16px; height: 16px; background: var(--background-element-control-knob-off); box-shadow: var(--shadow-xs); }
+html[data-rp-version="v2"] .rp-switch-size-small::after { top: 4px; left: 4px; width: 10px; height: 10px; }
+html[data-rp-version="v2"] .rp-switch-checked::after { left: 24px; }
+html[data-rp-version="v2"] .rp-switch-size-small.rp-switch-checked::after { left: 20px; }
+html[data-rp-version="v2"] .rp-switch:hover::after { background: var(--background-element-control-knob-off); }
+html[data-rp-version="v2"] .rp-switch:not(.rp-switch-checked, :disabled, .rp-switch-disabled):hover { box-shadow: inset 0 0 0 1px var(--border-strong), inset 0 0 0 100vmax var(--overlay-hover); }
+html[data-rp-version="v2"] .rp-switch:not(.rp-switch-checked, :disabled, .rp-switch-disabled):active { box-shadow: inset 0 0 0 1px var(--border-strong), inset 0 0 0 100vmax var(--overlay-pressed); }
+html[data-rp-version="v2"] .rp-switch-checked { border-color: var(--background-element-control-on); background: var(--background-element-control-on); }
+html[data-rp-version="v2"] .rp-switch-checked:hover { border-color: var(--background-element-control-on-hover); background: var(--background-element-control-on-hover); }
+html[data-rp-version="v2"] .rp-switch-checked:active:not(:disabled, .rp-switch-disabled) { border-color: var(--background-element-control-on-pressed); background: var(--background-element-control-on-pressed); }
 html[data-rp-version="v2"] :is(.rp-switch-checked, .rp-switch-checked:hover)::after { background: var(--background-element-static-strong); }
-html[data-rp-version="v2"] .rp-switch-checked::before { background: var(--background-element-control-on); }
-html[data-rp-version="v2"] :is(.rp-switch:disabled, .rp-switch-disabled) { background: var(--background-element-control-disabled); border-color: transparent; }
+html[data-rp-version="v2"] .rp-switch-checked:focus-visible { border-color: var(--background-element-control-on-hover); background: var(--background-element-control-on-hover); }
+html[data-rp-version="v2"] .rp-switch.rp-switch-error:not(.rp-switch-checked) { border-color: var(--field-error); box-shadow: inset 0 0 0 1px var(--field-error); }
+html[data-rp-version="v2"] .rp-switch.rp-switch-error:not(.rp-switch-checked, :disabled, .rp-switch-disabled):hover { box-shadow: inset 0 0 0 1px var(--field-error), inset 0 0 0 100vmax var(--overlay-hover); }
+html[data-rp-version="v2"] .rp-switch.rp-switch-error:not(.rp-switch-checked, :disabled, .rp-switch-disabled):active { box-shadow: inset 0 0 0 1px var(--field-error), inset 0 0 0 100vmax var(--overlay-pressed); }
+html[data-rp-version="v2"] .rp-switch.rp-switch-error:not(.rp-switch-checked)::after { background: var(--state-alert); }
+html[data-rp-version="v2"] .rp-switch.rp-switch-error.rp-switch-checked, html[data-rp-version="v2"] .rp-switch.rp-switch-error.rp-switch-checked:is(:hover, :active) { border-color: var(--state-alert); background: var(--state-alert); }
+html[data-rp-version="v2"] .rp-switch.rp-switch-warning:not(.rp-switch-checked) { border-color: var(--field-warning); box-shadow: inset 0 0 0 1px var(--field-warning); }
+html[data-rp-version="v2"] .rp-switch.rp-switch-warning:not(.rp-switch-checked, :disabled, .rp-switch-disabled):hover { box-shadow: inset 0 0 0 1px var(--field-warning), inset 0 0 0 100vmax var(--overlay-hover); }
+html[data-rp-version="v2"] .rp-switch.rp-switch-warning:not(.rp-switch-checked, :disabled, .rp-switch-disabled):active { box-shadow: inset 0 0 0 1px var(--field-warning), inset 0 0 0 100vmax var(--overlay-pressed); }
+html[data-rp-version="v2"] .rp-switch.rp-switch-warning:not(.rp-switch-checked)::after { background: var(--foreground-warning-subtle); }
+html[data-rp-version="v2"] .rp-switch.rp-switch-warning.rp-switch-checked, html[data-rp-version="v2"] .rp-switch.rp-switch-warning.rp-switch-checked:is(:hover, :active) { border-color: var(--foreground-warning-subtle); background: var(--foreground-warning-subtle); }
+html[data-rp-version="v2"] :is(.rp-switch:disabled, .rp-switch-disabled) { border-color: var(--border); background: var(--background); box-shadow: none; }
 html[data-rp-version="v2"] :is(.rp-switch:disabled, .rp-switch-disabled)::after { background: var(--background-element-control-knob-off-disabled); }
-html[data-rp-version="v2"] :is(.rp-switch-checked:disabled, .rp-switch-checked.rp-switch-disabled) { background: var(--background-element-control-on-disabled); }
+html[data-rp-version="v2"] :is(.rp-switch-checked:disabled, .rp-switch-checked.rp-switch-disabled) { border-color: transparent; background: var(--state-disabled); }   /* a see-through grey: no border over it */
 html[data-rp-version="v2"] :is(.rp-switch-checked:disabled, .rp-switch-checked.rp-switch-disabled)::after { background: var(--background-element-static-strong); }
-html[data-rp-version="v2"] .rp-switch-checked:focus-visible { background: var(--background-element-control-on-hover); }
 
 /* Chips (Chip): round by default (--chip-radius), square with rp-chip-squared (4px). Primary background/element/primary with
    text/inverse; Outlined border/control-primary with text/active; status chips a 30% layer of their colour (overlay-*-selected)
    with the semantic status outline (border/success, border/warning, border/alert, border/informational: round 17, Blanca's
-   comment) and text/primary; Neutral background/element/neutral; Neon (AI) ai/background-subtle with ai/border; Brand
-   background/element/brand, no outline; the topic chips background/*-subtle with text/success or text/error. Clickable chips keep
+   comment) and text/primary; Neutral background/element/neutral; Neon (AI) ai/background-subtle with ai/border; the brand chip (the
+   New chip of the side bar, Chip/New) a Primary chip: the library's purple Brand chip is gone (round 21, v20); the topic chips background/*-subtle with text/success or text/error. Clickable chips keep
    their fill and take the hover (overlay) and pressed (overlay-primary) layers over it */
 html[data-rp-version="v2"] .rp-chip { --v2-chip-bg: var(--background-element-primary); border-radius: var(--chip-radius); background: var(--v2-chip-bg); border-color: var(--background-element-primary); color: var(--text-inverse); }
 html[data-rp-version="v2"] .rp-chip-squared { border-radius: 4px; }
@@ -1295,7 +1308,7 @@ html[data-rp-version="v2"] .rp-chip-error { --v2-chip-bg: var(--overlay-alert-se
 html[data-rp-version="v2"] .rp-chip-info { --v2-chip-bg: var(--overlay-primary-selected); border-color: var(--border-informational); color: var(--text-primary); }
 html[data-rp-version="v2"] .rp-chip-deactivated { --v2-chip-bg: var(--background-element-neutral); border-color: var(--border-strong); color: var(--text-primary); }
 html[data-rp-version="v2"] .rp-chip-neon { --v2-chip-bg: var(--ai-background-subtle); border-color: var(--ai-border); color: var(--text-primary); }
-html[data-rp-version="v2"] .rp-chip-brand { --v2-chip-bg: var(--background-element-brand); border-color: var(--background-element-brand); color: var(--text-inverse); }
+html[data-rp-version="v2"] .rp-chip-brand { --v2-chip-bg: var(--background-element-primary); border-color: var(--background-element-primary); color: var(--text-inverse); }
 html[data-rp-version="v2"] .rp-chip-topic-positive { --v2-chip-bg: var(--background-success-subtle); border-color: var(--theme-pesto300); color: var(--text-success); }
 html[data-rp-version="v2"] .rp-chip-topic-negative { --v2-chip-bg: var(--background-alert-subtle); border-color: var(--theme-ketchup300); color: var(--text-error); }
 html[data-rp-version="v2"] .rp-chip-disabled { --v2-chip-bg: var(--state-minimal-disabled); border-color: var(--border); color: var(--text-disabled-strong); }
@@ -1552,19 +1565,24 @@ html[data-rp-version="v2"] .rp-floating-button-ai:active { background: var(--ai-
        through the kit's --green-main, --orange-main and --red-main, chart/track, chart/volume, chart/other) with the V2 shape:
        3px lines with round joins, 13px gauges with round caps, a dashed light grid ═══ */
 html[data-rp-version="v2"] svg circle[pathLength], html[data-rp-version="v2"] svg circle[r] { stroke-linecap: round; }
-/* Split donuts: every part has its four corners rounded, a quarter of the ring (3.5px on a 14px ring), with 2px of the card
-   between the parts (Chart/KPI donut and Chart/Donut, v18; Laura, 3 Dec 2026). The page draws each part as one circle with
-   square ends; motion-v2.js draws it again as three bands (class v2-donut-band, never saved by Tweak). While the bands are
-   there, the page's own circles are hidden: they stay the source the bands follow */
-html[data-rp-version="v2"] svg:has(circle.v2-donut-band) circle[pathLength]:not(.v2-donut-band) { visibility: hidden; }
-html[data-rp-version="v2"] circle.v2-donut-band { pointer-events: none; }
-/* KPI donuts (Chart/KPI donut, Style=V2, v18; the kit's svg.summary-donut, viewBox 140): the library's geometry, 140px with a
-   14px ring (20% of the radius) on the chart/track. One value: round ends. A split (two parts or more): rounded parts (above)
+/* Split donuts: every part has its four corners rounded, a quarter of the ring (2.5px on a 10px ring), with 2px of the card
+   between the parts, the same width all along (Chart/KPI donut and Chart/Donut, v20; Laura, 3 and 7 Dec 2026: "the cut is not
+   always the same"). The page draws each part as one circle with square ends; motion-v2.js draws it again as one filled shape
+   whose two ends run parallel to the radius, as the library's (class v2-donut-band, never saved by Tweak). While the shapes are
+   there, the page's own circles are hidden: they stay the source the shapes follow */
+html[data-rp-version="v2"] svg:has(.v2-donut-band) circle[pathLength]:not(.v2-donut-band) { visibility: hidden; }
+html[data-rp-version="v2"] .v2-donut-band { pointer-events: none; }
+/* while a split donut draws itself once (motion-v2.js), its own circles sweep and the rounded shapes wait */
+html[data-rp-version="v2"] svg.v2-donut-sweeping circle[pathLength]:not(.v2-donut-band) { visibility: visible; }
+html[data-rp-version="v2"] svg.v2-donut-sweeping .v2-donut-band { visibility: hidden; }
+/* KPI donuts (Chart/KPI donut, Style=V2, v20; the kit's svg.summary-donut, viewBox 140): the library's geometry, 140px with a
+   10px ring (14% of the radius; round 21, Robert: "thinner rings ... saving space for center numbers"; Current keeps 11%) on the
+   chart/track. One value: round ends. A split (two parts or more): rounded parts (above)
    with 2px of the card between them, no track behind (the page draws each part 0.5 shorter and 0.25 later, pathLength 100).
    The middle (Laura's v18 fix): the value in Hero number (Aeonik Medium 34/40, tabular) exactly in the centre of the ring, baseline
    at 82, the change under it in Caption 12 text/secondary, baseline at 99, without an icon */
 html[data-rp-version="v2"] .summary-donut { width: 140px; height: 140px; }
-html[data-rp-version="v2"] .summary-donut circle { r: 63px; stroke-width: 14 !important; }
+html[data-rp-version="v2"] .summary-donut circle { r: 65px; stroke-width: 10 !important; }
 html[data-rp-version="v2"] .summary-donut circle:not([pathLength]) { stroke: var(--chart-track) !important; }
 html[data-rp-version="v2"] .summary-donut:has(circle[pathLength] ~ circle[pathLength]) circle[pathLength] { stroke-linecap: butt; }
 html[data-rp-version="v2"] .summary-donut:has(circle[pathLength] ~ circle[pathLength]) circle:not([pathLength]) { stroke: transparent !important; }
@@ -1576,13 +1594,16 @@ html[data-rp-version="v2"] .v2-kpi-goal { display: flex; flex-direction: column;
 html[data-rp-version="v2"] .v2-kpi-goal > .rp-chip { white-space: nowrap; }
 html[data-rp-version="v2"] .v2-kpi-goal-date { color: var(--text-secondary); font-size: 12px; line-height: 18px; }
 html[data-rp-version="v2"] .summary-item > :is(.v2-kpi-goal, .v2-legend-values) { min-height: 40px; }
-/* legend values (Chart/Legend value, Style=V2): one column per part, the 10px square (3px corners) and the share in bold, the
+/* legend values (Chart/Legend value, Style=V2): one column per part, the 10px dot and the share in bold, the
    name under it in text/secondary; markup <div class="kit-legend v2-legend-values"> then per part <span class="v2-legend-value">
    <span class="v2-legend-value-row"> kit-legend-mark, share </span> name </span> (kit-legend: the checkers read it as the chart's legend) */
 html[data-rp-version="v2"] .v2-legend-values { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 40px; }
 html[data-rp-version="v2"] .v2-legend-value { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; color: var(--text-secondary); font-size: 12px; line-height: 18px; }
 html[data-rp-version="v2"] .v2-legend-value-row { display: inline-flex; align-items: center; gap: 4px; color: var(--text-primary); font-weight: 700; font-variant-numeric: tabular-nums; }
-html[data-rp-version="v2"] .v2-legend-value .kit-legend-mark { width: 10px; height: 10px; border-radius: 3px; }
+html[data-rp-version="v2"] .v2-legend-value .kit-legend-mark { width: 10px; height: 10px; border-radius: 50%; }
+/* every legend mark of a chart is a dot (Chart/Legend item Style=V2, v20: Robert, "have you tested to use dots here instead? Less
+   visual clutter"); the line, dashed, dotted and area marks of line charts keep their shape */
+html[data-rp-version="v2"] .kit-legend-mark:not(.kit-legend-mark-line, .kit-legend-mark-dashed, .kit-legend-mark-dotted, .kit-legend-mark-area) { width: 10px; height: 10px; border-radius: 50%; }
 /* ring KPIs (.kit-kpi-ring, the value in the middle of a drawn ring): the same middle as the KPI donut, the value in the exact
    centre (an empty row the height of the change above it, as in the library's centre block), the change in Caption 12 */
 html[data-rp-version="v2"] .kit-kpi-ring-text { gap: 8px; }

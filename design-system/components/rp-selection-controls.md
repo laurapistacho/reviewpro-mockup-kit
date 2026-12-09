@@ -31,6 +31,8 @@ Native <input type="checkbox">: checked = checked, indeterminate = partial.
 | `rp-switch-checked` | checked |
 | `rp-switch-size-small` | size="small" |
 | `rp-switch-disabled` | disabled |
+| `rp-switch-error` | error (the message under it: rp-form-control-label's helper) |
+| `rp-switch-warning` | warning |
 <!-- MAP:END -->
 
 ## Markup
@@ -42,6 +44,9 @@ Native <input type="checkbox">: checked = checked, indeterminate = partial.
 <!-- Switch: a button with role switch. Table cells use size small -->
 <button type="button" class="rp-switch rp-switch-size-small rp-switch-checked" role="switch" aria-checked="true" aria-label="Active"></button>
 <label class="rp-form-control-label"><button type="button" class="rp-switch rp-switch-checked" role="switch" aria-checked="true"></button> Send a reminder after 3 days</label>
+<!-- Error or warning (Switch State=Error / State=Warning, library v20): the message says what to do -->
+<label class="rp-form-control-label"><button type="button" class="rp-switch rp-switch-error" role="switch" aria-checked="false" aria-invalid="true" aria-describedby="reminderMsg"></button> Send a reminder after 3 days</label>
+<p class="rp-field-helper" id="reminderMsg">Changes can't be saved.</p>
 ```
 
 ## Behavior (shared.js)
@@ -51,3 +56,4 @@ Native <input type="checkbox">: checked = checked, indeterminate = partial.
 ## Rules
 - Checkbox for several independent choices, radio for one of a few (2–5) visible options, switch for something that applies at once (on / off).
 - Never a checkbox or switch without a text or an `aria-label`.
+- An error or a warning on a switch (`rp-switch-error`, `rp-switch-warning`) always comes with its message in words. Today's UI rings the track in the colour; the V2 copy colours the whole switch, as AC Components (Daylight) does (library v20, round 21).

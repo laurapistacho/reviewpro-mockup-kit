@@ -53,51 +53,81 @@
   function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
   function num(v) { return Math.round(v * 1000) / 1000; }
 
-  /* ── Split donuts with rounded parts (Chart/KPI donut and Chart/Donut, v18: every part of a split has its four corners
-     rounded, a quarter of the ring, 3.5px on the KPI donut's 14px ring, with 2px of the card between the parts).
-     A page draws each part as one circle[pathLength] with square ends (each part 0.5 shorter and 0.25 later). This draws
-     the part again as three strokes on the same circle: the middle band (half the ring) at the full length with square
-     ends, and a quarter-ring band at the inner and at the outer edge with round caps, shorter by the corner at each end.
-     Together they are the library's part with four rounded corners. The bands carry data-dl-runtime, so Tweak never
-     saves them; the page's circles stay the source (theme-v2.css hides them while bands exist) and the bands follow
-     every change a page script makes to them. A part shorter than two corners keeps square ends. ── */
+  /* ── Split donuts with rounded parts (Chart/KPI donut and Chart/Donut, v20: every part of a split has its four corners
+     rounded, a quarter of the ring, 2.5px on the KPI donut's 10px ring, with 2px of the card between the parts, the same width
+     all along). A page draws each part as one circle[pathLength] with square ends (each part 0.5 shorter and 0.25 later). This
+     draws the part again as one filled shape on the same circle, the library's: the outer and inner arcs, both ends parallel to
+     the radius 1px inside the boundary between two parts (so every cut is the same 2px, at the edge as in the middle; round 21,
+     Laura: "the cut is not always the same"), the four corners rounded. The boundary is the middle of the page's own gap. The
+     shapes carry data-dl-runtime, so Tweak never saves them; the page's circles stay the source (theme-v2.css hides them while
+     shapes exist) and the shapes follow every change a page script makes to them. A part too short for its corners keeps square
+     ends; one shorter than the gap is not drawn. ── */
   function roundDonuts() {
-    var NS = 'http://www.w3.org/2000/svg', ATTRS = ['stroke-dasharray', 'stroke-dashoffset', 'style', 'class', 'transform'];
+    var NS = 'http://www.w3.org/2000/svg', ATTRS = ['stroke-dasharray', 'stroke-dashoffset', 'style', 'class', 'transform'], GAP = 1;
     function parts(svg) {
       return [].filter.call(svg.querySelectorAll('circle[pathLength][stroke-dasharray]'), function (c) { return !c.hasAttribute('data-dl-runtime'); });
     }
     function concentric(svg) {
       var cs = svg.querySelectorAll('circle');
-      if (!cs.length || svg.querySelector('path, polyline, polygon, line, rect, ellipse, image')) return false;
+      if (!cs.length || svg.querySelector('polyline, polygon, line, rect, ellipse, image') || svg.querySelector('path:not(.v2-donut-band)')) return false;
       for (var i = 1; i < cs.length; i++) {
         for (var a = 0, at = ['cx', 'cy', 'r']; a < 3; a++) if (cs[i].getAttribute(at[a]) !== cs[0].getAttribute(at[a])) return false;
       }
       return true;
     }
+    function xy(cx, cy, d, t) { return num(cx + d * Math.cos(t)) + ' ' + num(cy + d * Math.sin(t)); }
+    /* the outline of a part from angle a0 to a1 (radians, clockwise from the circle's start): ends parallel to the radius, `GAP` inside
+       a0 and a1, corners of radius rc (0: square ends); null when the part is shorter than its gap and corners */
+    function sector(cx, cy, ro, ri, a0, a1, rc) {
+      rc = Math.max(0, Math.min(rc, (ro - ri) / 2 - 0.01));
+      var dO = ro - rc, dI = ri + rc, so = (GAP + rc) / dO, si = (GAP + rc) / dI;
+      if (so >= 1 || si >= 1) return null;
+      var t0o = a0 + Math.asin(so), t1o = a1 - Math.asin(so), t0i = a0 + Math.asin(si), t1i = a1 - Math.asin(si);
+      if (t1o <= t0o + 1e-4 || t1i <= t0i + 1e-4) return null;
+      var up = function (c, t) { return [c[0] + rc * Math.cos(t), c[1] + rc * Math.sin(t)]; };
+      var c1o = [cx + dO * Math.cos(t1o), cy + dO * Math.sin(t1o)], c1i = [cx + dI * Math.cos(t1i), cy + dI * Math.sin(t1i)];
+      var c0o = [cx + dO * Math.cos(t0o), cy + dO * Math.sin(t0o)], c0i = [cx + dI * Math.cos(t0i), cy + dI * Math.sin(t0i)];
+      var A = function (r, big, sweep, pt) { return ' A' + num(r) + ' ' + num(r) + ' 0 ' + big + ' ' + sweep + ' ' + num(pt[0]) + ' ' + num(pt[1]); };
+      var e1 = up(c1o, a1 + Math.PI / 2), e2 = up(c1i, a1 + Math.PI / 2), e3 = up(c0i, a0 - Math.PI / 2), e4 = up(c0o, a0 - Math.PI / 2);
+      var d = 'M' + xy(cx, cy, ro, t0o) + A(ro, t1o - t0o > Math.PI ? 1 : 0, 1, [cx + ro * Math.cos(t1o), cy + ro * Math.sin(t1o)]);
+      d += rc > 0 ? A(rc, 0, 1, e1) + ' L' + num(e2[0]) + ' ' + num(e2[1]) + A(rc, 0, 1, [cx + ri * Math.cos(t1i), cy + ri * Math.sin(t1i)])
+        : ' L' + xy(cx, cy, ri, t1i);
+      d += A(ri, t1i - t0i > Math.PI ? 1 : 0, 0, [cx + ri * Math.cos(t0i), cy + ri * Math.sin(t0i)]);
+      d += rc > 0 ? A(rc, 0, 1, e3) + ' L' + num(e4[0]) + ' ' + num(e4[1]) + A(rc, 0, 1, [cx + ro * Math.cos(t0o), cy + ro * Math.sin(t0o)]) : '';
+      return d + ' Z';
+    }
     function draw(svg) {
-      [].forEach.call(svg.querySelectorAll('circle.v2-donut-band'), function (b) { b.parentNode.removeChild(b); });
+      [].forEach.call(svg.querySelectorAll('.v2-donut-band'), function (b) { b.parentNode.removeChild(b); });
       var ps = parts(svg).filter(function (c) { return parseFloat(c.getAttribute('stroke-dasharray')) > 0; });
       if (ps.length < 2) return;
-      ps.forEach(function (p) {
-        var cs = getComputedStyle(p), w = parseFloat(cs.strokeWidth), r = parseFloat(cs.r), P = parseFloat(p.getAttribute('pathLength'));
-        var len = parseFloat(p.getAttribute('stroke-dasharray')), start = -parseFloat(p.getAttribute('stroke-dashoffset') || '0');
-        if (!(w > 0 && r > 0 && P > 0 && len > 0) || isNaN(start)) return;
-        var k = w / 4, colour = p.style.getPropertyValue('stroke') || p.getAttribute('stroke') || cs.stroke;
-        var bands = len / P * 2 * Math.PI * r < 2 * k + 1 ? [[r, w, 0, 'butt']]
-          : [[r, w - 2 * k, 0, 'butt'], [r - w / 2 + k, 2 * k, k, 'round'], [r + w / 2 - k, 2 * k, k, 'round']];
-        var after = p;
-        bands.forEach(function (b) {
-          var d = b[2] / (2 * Math.PI * b[0]) * P, e = doc.createElementNS(NS, 'circle');
-          ['cx', 'cy', 'r', 'transform', 'pathLength'].forEach(function (a) { if (p.hasAttribute(a)) e.setAttribute(a, p.getAttribute(a)); });
-          e.setAttribute('class', 'v2-donut-band');
-          e.setAttribute('data-dl-runtime', '');
-          e.setAttribute('aria-hidden', 'true');
-          e.setAttribute('stroke-dasharray', num(Math.max(0.01, len - 2 * d)) + ' ' + P);
-          e.setAttribute('stroke-dashoffset', String(num(-(start + d))));
-          e.setAttribute('style', 'fill: none; stroke: ' + colour + '; stroke-width: ' + num(b[1]) + 'px !important; r: ' + num(b[0]) + 'px; stroke-linecap: ' + b[3]);
-          after.parentNode.insertBefore(e, after.nextSibling);
-          after = e;
-        });
+      var seg = ps.map(function (p) {
+        var P = parseFloat(p.getAttribute('pathLength')), len = parseFloat(p.getAttribute('stroke-dasharray'));
+        var start = -parseFloat(p.getAttribute('stroke-dashoffset') || '0');
+        return { p: p, P: P, s: ((start % P) + P) % P, e: ((start % P) + P) % P + len };
+      }).filter(function (x) { return x.P > 0 && !isNaN(x.s) && x.e > x.s; }).sort(function (x, y) { return x.s - y.s; });
+      seg.forEach(function (x, i) {
+        /* the boundaries: the middle of the page's gap to the next and the previous part (when they nearly touch) */
+        var nx = seg[(i + 1) % seg.length], pv = seg[(i - 1 + seg.length) % seg.length], P = x.P;
+        var gapN = (nx.s + (i + 1 === seg.length ? P : 0)) - x.e, gapP = x.s - (pv.e - (i === 0 ? P : 0));
+        x.b1 = gapN >= 0 && gapN < P * 0.02 ? x.e + gapN / 2 : x.e;
+        x.b0 = gapP >= 0 && gapP < P * 0.02 ? x.s - gapP / 2 : x.s;
+      });
+      seg.forEach(function (x) {
+        var p = x.p, cs = getComputedStyle(p), w = parseFloat(cs.strokeWidth), r = parseFloat(cs.r);
+        if (!(w > 0 && r > 0)) return;
+        var cx = parseFloat(p.getAttribute('cx')) || 0, cy = parseFloat(p.getAttribute('cy')) || 0;
+        var colour = p.style.getPropertyValue('stroke') || p.getAttribute('stroke') || cs.stroke;
+        var a0 = x.b0 / x.P * 2 * Math.PI, a1 = x.b1 / x.P * 2 * Math.PI, ro = r + w / 2, ri = r - w / 2;
+        var d = sector(cx, cy, ro, ri, a0, a1, w / 4) || sector(cx, cy, ro, ri, a0, a1, 0);
+        if (!d) return;
+        var e = doc.createElementNS(NS, 'path');
+        if (p.hasAttribute('transform')) e.setAttribute('transform', p.getAttribute('transform'));
+        e.setAttribute('class', 'v2-donut-band');
+        e.setAttribute('data-dl-runtime', '');
+        e.setAttribute('aria-hidden', 'true');
+        e.setAttribute('d', d);
+        e.setAttribute('style', 'fill: ' + colour + '; stroke: none');
+        p.parentNode.insertBefore(e, p.nextSibling);
       });
     }
     var donuts = [].filter.call(doc.querySelectorAll('svg'), function (svg) {
@@ -136,7 +166,7 @@
   /* ── what each chart animates: a list of { el, frames, timing } plus counters driven by the same eased clock ── */
   function isDonut(svg) {
     var circles = svg.querySelectorAll('circle');
-    if (!circles.length || !svg.querySelector('text') || svg.querySelector('path, polyline, polygon, line, rect, ellipse, image')) return false;
+    if (!circles.length || !svg.querySelector('text') || svg.querySelector('path:not(.v2-donut-band), polyline, polygon, line, rect, ellipse, image')) return false;
     for (var i = 1; i < circles.length; i++) {
       for (var a = 0, at = ['cx', 'cy', 'r']; a < 3; a++) if (circles[i].getAttribute(at[a]) !== circles[0].getAttribute(at[a])) return false;
     }
@@ -170,7 +200,8 @@
         parts.push({ el: t, frames: [{ opacity: 0 }, { opacity: 1 }], timing: { duration: FADE_MS, delay: DONUT_MS * 0.45, easing: UI_EASE, fill: 'backwards' } });
       }
     });
-    return { parts: parts, counters: counters, duration: DONUT_MS };
+    /* a split donut drawn by roundDonuts: the page's circles sweep (class v2-donut-sweeping shows them), then the rounded parts are back */
+    return { parts: parts, counters: counters, duration: DONUT_MS, split: !!svg.querySelector('.v2-donut-band') };
   }
   function lineChart(svg) {
     var parts = [], lines = [], areas = [], x0 = Infinity, x1 = -Infinity;
@@ -229,6 +260,7 @@
       el: el,
       arm: function () {
         if (anims || over) return;
+        if (plan.split) el.classList.add('v2-donut-sweeping');
         anims = plan.parts.map(function (p) { var a = p.el.animate(p.frames, p.timing); a.pause(); return a; });
       },
       play: function (delay) {
@@ -250,6 +282,7 @@
       stop: function () {
         if (over) return;
         over = true;
+        if (plan.split) el.classList.remove('v2-donut-sweeping');
         cancelAnimationFrame(raf);
         (anims || []).forEach(function (a) { a.cancel(); });
         plan.counters.forEach(function (n) { n.restore(); });

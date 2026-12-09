@@ -40,7 +40,7 @@ Status and short labels. `Chip` default is `color="primary"` (filled blue) and `
 | Colour | Use |
 |------|-----|
 | `primary` (no class) | Selected or default value (signature "Default") |
-| `brand` | "New", "Beta" next to navigation items and links |
+| `brand` | "New", "Beta" next to navigation items and links (RPP70 today; the V2 copy shows it as a Primary chip, Chip/New: the library has no purple Brand chip since v20) |
 | `confirmation` | Active, done, positive |
 | `info` | Informative status (Replied) |
 | `warning` | Pending, waiting |

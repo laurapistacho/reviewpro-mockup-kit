@@ -28,7 +28,7 @@ Charts stay inline SVG drawn by the page (rules.md 2). The kit gives the parts a
 | Filters of a widget | `kit-filter-summary` (`-title`, `-metric`, `-name`, `-chips`) | the filter icon of a Dynamic Dashboard widget |
 | Chart tooltip | `kit-chart-tooltip` (`-title`, `-row`, `-total`, `-sub`, `-table`, `-current`), built by shared.js; `kit-chart-tooltip-dark` (`data-kit-tip-variant="dark"`) for charts that are not Highcharts | Highcharts tooltip; the Tooltip of the conversion funnel |
 | Hover parts | `data-kit-tip`, `data-kit-x`, `kit-chart-hit`, `kit-chart-marker` (`-on`), `kit-chart-hover` | Highcharts hover state, markers and halo |
-| Legend | `button.kit-legend-item[data-kit-series]` with `aria-pressed`, `kit-legend-center`, `kit-legend-columns`, marks `kit-legend-mark` (`-line`, `-dashed`, `-dotted`, `-dot`, `-area`) | Highcharts legend: a click shows or hides the series, a hover fades the others |
+| Legend | `button.kit-legend-item[data-kit-series]` with `aria-pressed`, `kit-legend-center`, `kit-legend-columns`, marks `kit-legend-mark` (`-line`, `-dashed`, `-dotted`, `-dot`, `-area`; the V2 copy draws every square mark as a 10px dot, Chart/Legend item V2 of library v20) | Highcharts legend: a click shows or hides the series, a hover fades the others |
 | Series checkbox | `rp-checkbox kit-series-checkbox[data-kit-series]` with `style="--kit-series: …"` | the coloured checkboxes of Indexes Evolution and the legend under the chart |
 | Series states | `kit-series-hidden`, `kit-series-faded` | |
 | Word cloud | `kit-word-cloud`, `kit-word-cloud-word` (font-size and colour inline, tokens only) | GRI™ Key Drivers |

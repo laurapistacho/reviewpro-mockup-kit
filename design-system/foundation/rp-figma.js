@@ -95,7 +95,7 @@
     return pick('FAB', { Size: w >= 56 ? 'Large' : w >= 48 ? 'Medium' : 'Small', Style: el.disabled ? 'Disabled' : 'Primary' });
   });
   var CHIP = [['rp-chip-secondary', 'Outlined'], ['rp-chip-confirmation', 'Success'], ['rp-chip-warning', 'Warning'], ['rp-chip-error', 'Error'],
-    ['rp-chip-info', 'Info'], ['rp-chip-deactivated', 'Neutral'], ['rp-chip-brand', 'Brand'], ['rp-chip-disabled', 'Disabled'], ['rp-chip-neon', 'Neon'],
+    ['rp-chip-info', 'Info'], ['rp-chip-deactivated', 'Neutral'], ['rp-chip-brand', 'Primary'], ['rp-chip-disabled', 'Disabled'], ['rp-chip-neon', 'Neon'],
     ['rp-chip-topic-positive', 'TopicPositive'], ['rp-chip-topic-negative', 'TopicNegative']];
   rule(function (el) { return cls(el, 'rp-chip'); }, function (el) {
     if (cls(el, 'rp-chip-squared') && cls(el, 'rp-chip-brand')) return single('Chip/New');
@@ -123,7 +123,8 @@
   });
   rule(function (el) { return cls(el, 'rp-switch'); }, function (el) {
     var on = el.getAttribute('aria-checked') === 'true' || cls(el, 'rp-switch-checked');
-    return pick('Switch', { State: el.disabled ? 'Disabled' : 'Default', Active: on ? 'On' : 'Off', Size: cls(el, 'rp-switch-size-small') ? 'Small' : 'Medium' });
+    var st = el.disabled || cls(el, 'rp-switch-disabled') ? 'Disabled' : cls(el, 'rp-switch-error') ? 'Error' : cls(el, 'rp-switch-warning') ? 'Warning' : 'Default';
+    return pick('Switch', { State: st, Active: on ? 'On' : 'Off', Size: cls(el, 'rp-switch-size-small') ? 'Small' : 'Medium' });
   });
   rule(function (el) { return (cls(el, 'rp-text-field') || cls(el, 'rp-select') || cls(el, 'rp-date-picker')) && !cls(el, 'rp-select-inline'); }, function (el) {
     var base = cls(el, 'rp-select') ? 'rp-select' : cls(el, 'rp-date-picker') ? 'rp-date-picker' : 'rp-text-field';

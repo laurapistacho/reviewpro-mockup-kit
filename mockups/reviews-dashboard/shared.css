@@ -206,6 +206,10 @@ img { display: block; max-width: 100%; }
 .rp-floating-button:active { background: var(--blue-70); }
 .rp-floating-button .rp-icon { width: 32px; height: 32px; color: inherit; }
 .rp-floating-button:disabled { background: var(--neutral-20); color: var(--neutral-40); cursor: default; }
+/* Figma v19 FAB Style=AI (AI Topic Summarization): the Energetic Green FAB with the AI chat icon (rp-icon-ai-chat), dark icon */
+.rp-floating-button-ai { background: var(--neon-main); color: var(--background-black); }
+.rp-floating-button-ai:hover, .rp-floating-button-ai[aria-expanded="true"] { background: var(--neon-50); }
+.rp-floating-button-ai:active { background: var(--neon-60); }
 
 /* ═══ TOGGLE BUTTON (ToggleButtonGroup / ToggleButton) — Figma UI App "🆕 New Toggle Button style" (Toggle Button_New, 10053:837) ═══
    The group is the outlined field (1px Neutral main, 8px corners) and the options sit inside it; each option draws its
@@ -281,6 +285,10 @@ img { display: block; max-width: 100%; }
 .rp-switch:disabled::after, .rp-switch-disabled::after { background: var(--neutral-30); }
 .rp-switch-checked:disabled, .rp-switch-checked.rp-switch-disabled { background: var(--neutral-30); border-color: var(--neutral-30); }
 .rp-switch-checked:disabled::after, .rp-switch-checked.rp-switch-disabled::after { background: var(--background-paper); }
+/* Error and warning (Switch State=Error and State=Warning, library v20): today's UI shows them as a 3px ring of the colour round the
+   track, the library's Error before v20 (the V2 copy colours the whole switch, as AC Components does) */
+.rp-switch-error { box-shadow: 0 0 0 3px var(--red-main); }
+.rp-switch-warning { box-shadow: 0 0 0 3px var(--yellow-main); }
 
 /* ═══ CHIP (Chip: color primary (no class) | brand · secondary · confirmation · info · warning · error · deactivated) ═══ */
 .rp-chip {
@@ -987,6 +995,20 @@ body:has(> .rp-drawer-overlay-persistent.open) .rp-content-wrapper-constrained {
 .rp-volume-bar-value-neutral { height: 100%; background: var(--orange-50); }
 /* Figma Volume-Bar Style=01: the share on a grey range instead of the negative red */
 .rp-volume-bar-neutral { background: var(--neutral-20); }
+/* ═══ DISTRIBUTION BY VOLUME (DistributionByVolumeChart — Figma v19 Chart/Distribution Type=Volume): one row per item, its label,
+       a horizontal bar on a 0–25% axis (the page sets the bar width as a share of the axis: style="width: 85.6%" for 21.4%),
+       the first bar in the negative red, the others the same red at 35%. The value of each row is for screen readers here
+       (V2 writes it next to the bar). The axis line and the 25% line run down the rows ═══ */
+.rp-distribution-by-volume-chart { --rp-distribution-by-volume-chart-label: 136px; display: flex; flex-direction: column; min-width: 0; margin: 0; color: var(--text-primary); font-size: 14px; line-height: 22px; }
+.rp-distribution-by-volume-chart-row { position: relative; display: grid; grid-template-columns: var(--rp-distribution-by-volume-chart-label) minmax(0, 1fr); align-items: stretch; column-gap: 12px; min-height: 39px; }
+.rp-distribution-by-volume-chart-label { align-self: center; min-width: 0; overflow-wrap: anywhere; }
+.rp-distribution-by-volume-chart-track { display: flex; align-items: center; min-width: 0; border-left: 1px solid var(--blue-20); border-right: 1px solid var(--blue-20); }
+.rp-distribution-by-volume-chart-bar { display: block; max-width: 100%; height: 14px; border-radius: 0 2px 2px 0; background: var(--red-main); }
+.rp-distribution-by-volume-chart-row + .rp-distribution-by-volume-chart-row .rp-distribution-by-volume-chart-bar { opacity: .35; }
+.rp-distribution-by-volume-chart-value { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.rp-distribution-by-volume-chart-axis { display: flex; justify-content: space-between; padding: 12px 0 0 calc(var(--rp-distribution-by-volume-chart-label) + 12px); color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+.rp-distribution-by-volume-chart-axis > :first-child { transform: translateX(-50%); }
+.rp-distribution-by-volume-chart-axis > :last-child { transform: translateX(50%); }
 
 /* ═══ APP SHELL — Figma UI App, page "Navigation (Top Bar / Side Bar)" (node 7144:36598): sizes, colours, states.
    Behaviour and labels from the product (reviewpro-ui canvas MainBarNext · SidebarNav, master 17 Nov 2026) and QA. ═══ */
@@ -1242,6 +1264,136 @@ html:has(.rp-top-bar) { scroll-padding-top: var(--top-bar-height); }
 .rp-disclaimer-compact { margin-bottom: 0; padding: 0 8px; }
 .rp-content > .rp-disclaimer:first-child,
 .rp-content > .rp-content-wrapper:not(.rp-content-wrapper-constrained):first-child > .rp-disclaimer:first-child { margin: -16px -16px 16px; }
+/* ═══ GLOBAL BAR (Globalbar — Figma v19 Global bar): a full-width bar for a page-wide state such as an edit mode (activityStatus,
+       content). Storybook: background-edit with a blue-20 line, 80px, the text 16/24 at the top left; with actions the page's
+       Cancel (DefaultButton) and Save (MainButton) on the right ═══ */
+.rp-globalbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; min-height: 80px; padding: 10px 16px; border: 1px solid var(--blue-20); background: var(--background-edit); color: var(--text-primary); font-size: 16px; line-height: 24px; letter-spacing: 0.005em; }
+.rp-globalbar-text { flex: 1 1 auto; min-width: 0; }
+.rp-globalbar-actions { display: flex; flex: none; align-self: center; align-items: center; gap: 8px; }
+/* ═══ MINI CARD (MiniCard — Figma v19 Mini card + _Adornment, AI Topic Summarization): a topic as a small bordered card: title,
+       adornment on the right (icon, label, value), description. Colour: no class = neutral (blue) | positive (green) · negative (red);
+       the page maps its own data to it. Clickable (a <button> or <a>): hover, press and keyboard focus show the chevron instead of the
+       adornment; selected keeps the adornment and the white surface with a 2px blue line ═══ */
+.rp-mini-card {
+  --rp-mini-card-text: var(--blue-60); --rp-mini-card-fill: var(--blue-05); --rp-mini-card-border: var(--blue-30);
+  --rp-mini-card-hover: var(--blue-10); --rp-mini-card-press: var(--blue-20);
+  display: flex; flex-direction: column; gap: 4px; min-width: 0; width: 100%; margin: 0; padding: 11px; border: 1px solid var(--rp-mini-card-border);
+  border-radius: var(--radius-s); background: var(--rp-mini-card-fill); color: var(--text-primary); font: inherit; font-size: 14px; line-height: 22px;
+  letter-spacing: 0.0025em; text-align: left; text-decoration: none;
+}
+.rp-mini-card-positive { --rp-mini-card-text: var(--green-60); --rp-mini-card-fill: #F7FAF8; --rp-mini-card-border: var(--green-30); --rp-mini-card-hover: var(--green-10); --rp-mini-card-press: var(--green-20); }
+.rp-mini-card-negative { --rp-mini-card-text: var(--red-60); --rp-mini-card-fill: #FEFAFA; --rp-mini-card-border: var(--red-30); --rp-mini-card-hover: var(--red-10); --rp-mini-card-press: var(--red-20); }
+.rp-mini-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; min-width: 0; }
+.rp-mini-card-title { display: flex; align-items: flex-start; gap: 8px; min-width: 0; color: var(--rp-mini-card-text); font-weight: 600; overflow-wrap: anywhere; }
+.rp-mini-card-title > .rp-icon { width: 16px; height: 16px; margin-top: 3px; color: inherit; }
+.rp-mini-card-adornment { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px; flex: 0 1 auto; color: var(--rp-mini-card-text);
+  font-size: 12px; line-height: 22px; letter-spacing: 0.004em; text-align: right; }
+.rp-mini-card-adornment .rp-icon { width: 16px; height: 16px; color: inherit; }
+.rp-mini-card-adornment b, .rp-mini-card-adornment strong { font-weight: 600; }
+.rp-mini-card-header > .rp-mini-card-chevron { display: none; width: 16px; height: 16px; margin-top: 3px; color: var(--rp-mini-card-text); }
+.rp-mini-card-description { display: block; color: var(--text-primary); }
+.rp-mini-card-clickable { cursor: pointer; }
+.rp-mini-card-clickable:hover { background: var(--rp-mini-card-hover); }
+.rp-mini-card-clickable:active { background: var(--rp-mini-card-press); }
+.rp-mini-card-clickable:is(:hover, :active, :focus-visible):not(.rp-mini-card-selected) .rp-mini-card-adornment { display: none; }
+.rp-mini-card-clickable:is(:hover, :active, :focus-visible):not(.rp-mini-card-selected) .rp-mini-card-chevron { display: inline-block; }
+.rp-mini-card-selected, .rp-mini-card-selected:is(:hover, :active) { padding: 10px; border: 2px solid var(--blue-80); background: var(--background-paper); }
+
+/* ═══ DATA POINT (DataPoint — Figma v19 Data point): a bordered box with a title, the value with its change (or a share) 8px after
+       it and an optional caption, left aligned; it takes its content's width up to 210px. The page formats the numbers.
+       Change: up green, down red (with the arrow), no class = a grey share or change without an arrow ═══ */
+.rp-data-point { display: inline-flex; flex-direction: column; gap: 4px; min-width: 0; max-width: 210px; padding: 11px 12px; border: 1px solid var(--neutral-20);
+  border-radius: var(--radius-s); background: var(--background-paper); color: var(--text-primary); vertical-align: top; }
+.rp-data-point-title { color: var(--text-secondary); font-size: 14px; line-height: 22px; }
+.rp-data-point-value { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; margin: 0; font-size: 24px; line-height: 32px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rp-data-point-change { display: inline-flex; align-items: center; gap: 2px; color: var(--text-secondary); font-family: var(--font-family); font-size: 12px; line-height: 18px; font-weight: 400; letter-spacing: 0.004em; }
+.rp-data-point-change .rp-icon { width: 12px; height: 12px; color: inherit; }
+.rp-data-point-change-up { color: var(--green-60); }
+.rp-data-point-change-down { color: var(--red-60); }
+.rp-data-point-caption { color: var(--text-secondary); font-size: 12px; line-height: 18px; letter-spacing: 0.004em; }
+
+/* ═══ PRIORITIES CARD (PrioritiesCard — Figma v19 Priorities card + _Evidence + _Recommended priorities): one operational priority.
+       A white card with a 4px marker on the left (no class = neutral blue | high red · medium amber): the title with its update line and
+       mentions link (rp-link), the GRI chip on the right (rp-chip-confirmation small), the evidence box, the recommended priorities
+       (numbered with rp-badge rp-badge-inline), the topics (rp-chip-topic-positive / -negative small) and the actions row ═══ */
+.rp-priorities-card {
+  --rp-priorities-card-marker: var(--blue-main); --rp-priorities-card-border: var(--blue-20); --rp-priorities-card-evidence: var(--blue-05); --rp-priorities-card-evidence-border: var(--blue-20);
+  position: relative; display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 16px 16px 16px 20px; overflow: hidden;
+  border: 1px solid var(--rp-priorities-card-border); border-radius: var(--radius-xs); background: var(--background-paper); color: var(--text-primary); font-size: 14px; line-height: 22px;
+}
+.rp-priorities-card::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 4px; background: var(--rp-priorities-card-marker); }
+.rp-priorities-card-high { --rp-priorities-card-marker: var(--red-main); --rp-priorities-card-border: var(--red-20); --rp-priorities-card-evidence: #FEFAFA; --rp-priorities-card-evidence-border: var(--red-20); }
+.rp-priorities-card-medium { --rp-priorities-card-marker: var(--yellow-main); --rp-priorities-card-border: var(--yellow-30); --rp-priorities-card-evidence: var(--yellow-10); --rp-priorities-card-evidence-border: var(--yellow-30); }
+.rp-priorities-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.rp-priorities-card-header > :first-child { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.rp-priorities-card-title { margin: 0; font-size: 20px; line-height: 28px; font-weight: 400; letter-spacing: 0.0015em; }
+.rp-priorities-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--text-secondary); font-size: 12px; line-height: 18px; letter-spacing: 0.004em; }
+.rp-priorities-card-meta .rp-link { font-size: 12px; line-height: 18px; }
+.rp-priorities-card-evidence, .rp-priorities-card-recommended { display: flex; flex-direction: column; gap: 8px; padding: 11px 15px; border: 1px solid var(--rp-priorities-card-evidence-border); border-radius: var(--radius-s); background: var(--rp-priorities-card-evidence); }
+.rp-priorities-card-recommended { border-color: var(--neutral-10); background: var(--neutral-05); }
+.rp-priorities-card :is(.rp-priorities-card-evidence, .rp-priorities-card-recommended, .rp-priorities-card-topics) > :is(h4, h5, p:first-child) { margin: 0; font-size: 12px; line-height: 18px; font-weight: 700; letter-spacing: 0.004em; }
+.rp-priorities-card-evidence > p + p, .rp-priorities-card-evidence > p:only-child { font-size: 14px; line-height: 22px; font-weight: 400; }
+.rp-priorities-card-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.rp-priorities-card-list > li { display: flex; align-items: flex-start; gap: 8px; }
+.rp-priorities-card-topics { display: flex; flex-direction: column; gap: 8px; }
+.rp-priorities-card-topics > :is(h4, h5, p:first-child) > span { color: var(--text-secondary); font-weight: 400; }
+.rp-priorities-card-topics > ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.rp-priorities-card-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid var(--divider); }
+.rp-priorities-card-actions > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* ═══ DATA LIST CARD (Figma v19 Data list card + _Data list item): a titled list of insights, one per row, each with a 6px sentiment
+       dot (no class = neutral blue | positive green · negative red) and its highlighted phrase (rp-data-list-card-highlight, bold in the
+       sentiment colour); an optional closing summary. Its actions (icon buttons) show on hover and keyboard focus, always on touch ═══ */
+.rp-data-list-card { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 15px; border: 1px solid var(--neutral-10); border-radius: var(--radius-xs); background: var(--background-paper); color: var(--text-primary); font-size: 14px; line-height: 22px; }
+.rp-data-list-card-header { display: flex; align-items: center; gap: 8px; min-height: 32px; padding-bottom: 8px; border-bottom: 1px solid var(--divider); }
+.rp-data-list-card-header > .rp-icon { color: var(--blue-60); }
+.rp-data-list-card-title { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; letter-spacing: 0.0015em; }
+.rp-data-list-card-actions { display: flex; flex: none; align-items: center; gap: 8px; visibility: hidden; }
+.rp-data-list-card:is(:hover, :focus-within) .rp-data-list-card-actions { visibility: visible; }
+@media (hover: none) { .rp-data-list-card-actions { visibility: visible; } }
+.rp-data-list-card-items { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.rp-data-list-card-item { --rp-data-list-card-dot: var(--blue-main); display: flex; align-items: flex-start; gap: 8px; padding: 8px 0; }
+.rp-data-list-card-item::before { content: ""; flex: none; width: 6px; height: 6px; margin-top: 8px; border-radius: 50%; background: var(--rp-data-list-card-dot); }
+.rp-data-list-card-item + .rp-data-list-card-item { border-top: 1px solid var(--divider); }
+.rp-data-list-card-item-positive { --rp-data-list-card-dot: var(--green-main); }
+.rp-data-list-card-item-negative { --rp-data-list-card-dot: var(--red-main); }
+.rp-data-list-card-highlight { font-weight: 600; }
+.rp-data-list-card-item-positive .rp-data-list-card-highlight { color: var(--green-60); }
+.rp-data-list-card-item-negative .rp-data-list-card-highlight { color: var(--red-60); }
+.rp-data-list-card-summary { margin: 0; padding-top: 8px; border-top: 1px solid var(--divider); }
+
+/* ═══ AI INSIGHTS (Figma v19 AI insights; the product's "AI Powered Actionable Insights" tile, Reviews dashboard). On an rp-tile:
+       the title row (sparkle, title with the Requests chip rp-chip-neon, then Generate Insights or the view toggle, 
+       data-rp-ai-insights-view on each option) over a divider; the first-time message, the skeleton while it generates, the summary
+       panel and the priorities panel (data-rp-ai-insights-panel; shared.js shows the panel of the selected option); the footer with the
+       rating (data-rp-ai-rating thumbs) and the actions ═══ */
+.rp-ai-insights > .rp-tile-title { align-items: center; margin: 0; padding: 16px; border-bottom: 1px solid var(--divider); }
+.rp-ai-insights > .rp-tile-title:last-child { border-bottom: 0; }
+.rp-ai-insights > .rp-tile-title > .rp-icon:first-child { width: 24px; height: 24px; color: var(--neon-50); }
+.rp-ai-insights .rp-tile-title-label { font-weight: 700; }
+.rp-ai-insights .rp-tile-title-label > .rp-chip { margin-left: 8px; }
+.rp-ai-insights-first-time { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 40px 24px; text-align: center; }
+.rp-ai-insights-first-time > .rp-icon { width: 48px; height: 48px; color: var(--neon-50); }
+.rp-ai-insights-first-time > :is(h3, h4) { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
+.rp-ai-insights-first-time > p { max-width: 720px; color: var(--text-secondary); }
+.rp-ai-insights-first-time > :is(.rp-main-button, button) { margin-top: 8px; }
+.rp-ai-insights-skeleton { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+.rp-ai-insights-skeleton > div { display: flex; align-items: flex-start; gap: 12px; }
+.rp-ai-insights-skeleton > div > .rp-skeleton:first-child { flex: none; width: 24px; height: 24px; border-radius: 50%; }
+.rp-ai-insights-skeleton > div > div { display: flex; flex: 1; flex-direction: column; gap: 8px; padding-top: 4px; }
+.rp-ai-insights-skeleton > .rp-skeleton { max-width: 100%; }
+.rp-ai-insights-summary, .rp-ai-insights-priorities { display: flex; flex-direction: column; gap: 16px; padding: 16px; }
+.rp-ai-insights-summary-head { display: flex; flex-direction: column; gap: 4px; }
+.rp-ai-insights-summary-head > :first-child { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
+.rp-ai-insights-summary-head > p { color: var(--text-secondary); font-size: 12px; line-height: 18px; letter-spacing: 0.004em; }
+.rp-ai-insights-points { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.rp-ai-insights-points > li { display: flex; align-items: flex-start; gap: 12px; }
+.rp-ai-insights-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; }
+.rp-ai-insights-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; padding: 8px 16px 16px; border-top: 1px solid var(--divider); }
+.rp-ai-insights-rating { display: flex; align-items: center; gap: 8px; margin-right: auto; color: var(--text-secondary); font-size: 12px; line-height: 18px; letter-spacing: 0.004em; }
+.rp-ai-insights-rating .rp-icon-button[aria-pressed="true"] { color: var(--blue-60); }
+@media (max-width: 767px) { .rp-ai-insights-columns { grid-template-columns: minmax(0, 1fr); } }
+
 /* ═══ SLIDER (Figma Slider 196:1601: label 12/18 #636363, values 16/24, 4px track #E4E4E4 filled #3F7BAB, 16px handle,
        pressed halo rgba(63,123,171,.1), disabled #A4A4A4 / #BBBBBB). shared.js keeps --rp-slider-value in step ═══ */
 .rp-slider { display: flex; flex-direction: column; gap: 6px; width: 284px; max-width: 100%; }
@@ -1409,6 +1561,25 @@ button.rp-uploader-thumbnail { padding: 0; border: 0; background: none; font: in
 .rp-transfer-list-action { display: block; margin-top: auto; padding: 8px 12px 12px; }
 .rp-transfer-list-action > button { width: 100%; }
 @media (max-width: 767px) { .rp-transfer-list { grid-template-columns: minmax(0, 1fr); } }
+/* ═══ TWO LIST (TwoList — Figma v19 Two list/Arrows; rp-transfer-list is Two list/Checkboxes): the product's two lists with a search
+       on top of each and four arrow buttons between them (move the selected items right, all right, left, all left). Click, Space or
+       Enter selects a row (aria-selected), the arrows move it; aria-disabled rows are greyed and stay. shared.js does it all ═══ */
+.rp-two-list { display: flex; align-items: stretch; gap: 24px; min-width: 0; }
+.rp-two-list-panel { display: flex; flex: 1 1 0; flex-direction: column; gap: 8px; min-width: 0; max-width: 400px; height: 365px; padding: 8px; border: 1px solid var(--neutral-10);
+  border-radius: var(--radius-xs); background: var(--background-paper); --rp-surface: var(--background-paper); }
+.rp-two-list-title { margin: 0; padding: 0 4px; color: var(--text-primary); font-size: 14px; line-height: 22px; font-weight: 600; }
+.rp-two-list-search { flex: none; width: 100%; }
+.rp-two-list-items { flex: 1 1 auto; min-height: 0; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.rp-two-list-items:focus-visible { outline-offset: -2px; }
+.rp-two-list-item { display: flex; align-items: center; min-height: 38px; padding: 8px; border-radius: var(--radius-xs); color: var(--text-primary); font-size: 12px; line-height: 18px; letter-spacing: 0.004em; cursor: pointer; user-select: none; }
+.rp-two-list-item[hidden] { display: none; }
+.rp-two-list-item:hover { background: var(--neutral-05); }
+.rp-two-list-item:focus-visible { outline-offset: -2px; }
+.rp-two-list-item-selected, .rp-two-list-item-selected:hover { background: var(--blue-20); }
+.rp-two-list-item[aria-disabled="true"] { color: var(--text-secondary); background: none; cursor: default; }
+.rp-two-list-buttons { display: flex; flex: none; flex-direction: column; justify-content: center; gap: 16px; }
+.rp-two-list-buttons > div { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+@media (max-width: 767px) { .rp-two-list { flex-direction: column; } .rp-two-list-panel { max-width: none; } .rp-two-list-buttons, .rp-two-list-buttons > div { flex-direction: row; justify-content: center; } }
 /* ═══ TIMELINE (Figma Timeline: stages 8px apart; a stage is #EBF2F8 + 1px #D9E5EE, radius 4, padding 16, gap 24; title 14/22 bold #777;
        172px events 8px apart: 24px badge + grey line, title 16/24 bold, text 14/22 #636363) ═══ */
 .rp-timeline { display: flex; gap: 8px; max-width: 100%; overflow-x: auto; }

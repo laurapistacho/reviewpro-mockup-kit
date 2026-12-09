@@ -285,6 +285,10 @@ img { display: block; max-width: 100%; }
 .rp-switch:disabled::after, .rp-switch-disabled::after { background: var(--neutral-30); }
 .rp-switch-checked:disabled, .rp-switch-checked.rp-switch-disabled { background: var(--neutral-30); border-color: var(--neutral-30); }
 .rp-switch-checked:disabled::after, .rp-switch-checked.rp-switch-disabled::after { background: var(--background-paper); }
+/* Error and warning (Switch State=Error and State=Warning, library v20): today's UI shows them as a 3px ring of the colour round the
+   track, the library's Error before v20 (the V2 copy colours the whole switch, as AC Components does) */
+.rp-switch-error { box-shadow: 0 0 0 3px var(--red-main); }
+.rp-switch-warning { box-shadow: 0 0 0 3px var(--yellow-main); }
 
 /* ═══ CHIP (Chip: color primary (no class) | brand · secondary · confirmation · info · warning · error · deactivated) ═══ */
 .rp-chip {

@@ -36,7 +36,7 @@ Read before writing any HTML. Non-negotiable.
 | Field | Value |
 |---|---|
 | Hotel | Grand Marina Resort &amp; Spa (Barcelona) |
-| Group | Coastal Hotels Group |
+| Group | Coastal Hotels Group. Groups inside it (group pickers, Two list): Coastal Spain, Coastal Portugal, Coastal Resorts |
 | Establishments | Grand Marina Resort &amp; Spa, Azure Bay Hotel, Seaside Palace, Harbor View Suites, Cliff Edge Resort |
 | Competitors | Riviera Grand Hotel, Sunset Beach Resort, Palm Court Hotel, Competition Average |
 | People | **The Metamorphosis** (Kafka) is the cast. **Gregor Samsa** is the signed-in user, General Manager: initials GS, gregor.samsa@coastalhotels.com. Grete Samsa (Front Office, staff), Anna (Housekeeping; the family's maid). Reviewers and guests: Mr Samsa, Mrs Samsa, the three lodgers ("the three gentlemen"), the chief clerk, the charwoman, the cook, the doctor, the locksmith, a cashier from a hat shop, a chambermaid from a provincial hotel. Longer lists (10+ users) keep the cast first; names copied from a Figma frame stay as in the frame |

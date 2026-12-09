@@ -17,10 +17,6 @@
     .summary-item { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-1); text-align: center; }
     .summary-donut { width: 150px; height: 150px; }
     .summary-goal { display: flex; align-items: center; gap: var(--spacing-1); min-height: 40px; text-align: left; }
-    .insights-title { align-items: center; }
-    .insights-title .rp-tile-title-label .rp-chip { margin-left: var(--spacing-1); }
-    /* AICardHeader: the quota chip is an info chip tinted with the neon ramp (the AI surface accent) */
-    .insights-chip { background: var(--neon-20); border-color: var(--neon-30); color: var(--neon-90); }
     .chart-legend { justify-content: center; align-items: center; margin-top: var(--spacing-1); }
     .mentions-cell { width: 160px; }
     .impact, .cqi { display: flex; align-items: center; justify-content: flex-end; gap: var(--spacing-1); }
@@ -38,14 +34,18 @@
     .segments { display: flex; gap: 2px; width: 220px; height: 8px; margin-top: var(--spacing-1); }
     .segments span { flex: 1; }
 
-    /* V2 only (reviewpro-ui-modernise): the AI quota chip is the library's AI chip (Chip Neon: ai/background-subtle, ai/border);
-       hero numbers in the display font with tabular figures (DE-2337). Page title: theme-v2.css */
-    .insights-title .rp-chip.insights-chip { background: var(--ai-background-subtle); border-color: var(--ai-border); color: var(--text-primary); }
+    /* the feedback dialog of the AI insights thumbs down: the reasons, the text area, then the thanks */
+    .feedback-body { display: flex; flex-direction: column; gap: var(--spacing-2); }
+    /* V2 only (reviewpro-ui-modernise): hero numbers in the display font with tabular figures (DE-2337). Page title, the AI
+       insights tile (AI chip, AI button, skeleton): theme-v2.css */
     .summary-donut text:first-of-type { font-family: var(--v2-font-display); font-weight: 500; font-variant-numeric: tabular-nums; }
-    /* V2 accessibility (WCAG 1.4.1): what each donut colour means is written next to it; goals say on track or off track
-       in words; the word cloud uses text colours with 4.5:1 and a legend */
-    .v2-donut-legend { justify-content: center; min-height: 40px; margin-top: 0; }
-    .v2-goal-status { font-weight: 600; }
+    /* V2 accessibility (WCAG 1.4.1): what each donut colour means is written next to it (the library's legend values); goals
+       say on track or off track in words, in the goal chip (theme-v2.css: v2-kpi-goal, v2-legend-values); the word cloud uses
+       text colours with 4.5:1 and a legend. The split donuts leave 2px between their parts (each part 0.5 shorter) */
+    .v2-donut-legend { min-height: 40px; margin-top: 0; }
+    /* the GRI scale under the competition GRI: round at its two ends only, square between the bands (bars, round 17) */
+    .segments span:first-child { border-radius: 4px 0 0 4px; }
+    .segments span:last-child { border-radius: 0 4px 4px 0; }
   </style>
   <link rel="alternate" data-rp-version="current" href="index.html" title="Current UI">
 </head>
@@ -132,30 +132,30 @@
                     <text x="70" y="76" text-anchor="middle" style="fill: var(--text-primary); font-size: 30px">88.1%</text>
                     <text x="70" y="99" text-anchor="middle" style="fill: var(--text-secondary); font-size: 12px">-1.7</text>
                   </svg>
-                  <div class="summary-goal"><span class="rp-icon rp-icon-goal rp-text-success"></span><span class="rp-text-caption"><span class="v2-goal-status rp-text-success">On track</span> · Goal 77.7%<br />by 31 Dec 2026</span></div>
+                  <div class="summary-goal v2-kpi-goal"><span class="rp-chip rp-chip-confirmation rp-chip-size-small"><span class="rp-icon rp-icon-goal"></span>On track · Goal 77.7%</span><span class="v2-kpi-goal-date">by 31 Dec 2026</span></div>
                 </div>
                 <div class="summary-item">
                   <span class="rp-text-secondary">Reviews</span>
                   <svg class="summary-donut" viewBox="0 0 140 140" role="img" aria-label="Reviews: 157, 82% positive, 9% neutral, 9% negative">
                     <circle cx="70" cy="70" r="60" style="fill: none; stroke: var(--neutral-10); stroke-width: 7" />
-                    <circle cx="70" cy="70" r="60" pathLength="100" stroke-dasharray="82.0 100" stroke-dashoffset="-0.0" transform="rotate(-90 70 70)" style="fill: none; stroke: var(--green-main); stroke-width: 7" />
-                    <circle cx="70" cy="70" r="60" pathLength="100" stroke-dasharray="9.0 100" stroke-dashoffset="-82.0" transform="rotate(-90 70 70)" style="fill: none; stroke: var(--orange-main); stroke-width: 7" />
-                    <circle cx="70" cy="70" r="60" pathLength="100" stroke-dasharray="9.0 100" stroke-dashoffset="-91.0" transform="rotate(-90 70 70)" style="fill: none; stroke: var(--red-main); stroke-width: 7" />
+                    <circle cx="70" cy="70" r="60" pathLength="100" stroke-dasharray="81.5 100" stroke-dashoffset="-0.25" transform="rotate(-90 70 70)" style="fill: none; stroke: var(--green-main); stroke-width: 7" />
+                    <circle cx="70" cy="70" r="60" pathLength="100" stroke-dasharray="8.5 100" stroke-dashoffset="-82.25" transform="rotate(-90 70 70)" style="fill: none; stroke: var(--orange-main); stroke-width: 7" />
+                    <circle cx="70" cy="70" r="60" pathLength="100" stroke-dasharray="8.5 100" stroke-dashoffset="-91.25" transform="rotate(-90 70 70)" style="fill: none; stroke: var(--red-main); stroke-width: 7" />
                     <text x="70" y="76" text-anchor="middle" style="fill: var(--text-primary); font-size: 30px">157</text>
                     <text x="70" y="99" text-anchor="middle" style="fill: var(--text-secondary); font-size: 12px">+70</text>
                   </svg>
-                  <div class="kit-legend v2-donut-legend"><span class="kit-legend-item"><span class="kit-legend-mark" style="background: var(--green-main)"></span>Positive 82%</span><span class="kit-legend-item"><span class="kit-legend-mark" style="background: var(--orange-main)"></span>Neutral 9%</span><span class="kit-legend-item"><span class="kit-legend-mark" style="background: var(--red-main)"></span>Negative 9%</span></div>
+                  <div class="kit-legend v2-legend-values v2-donut-legend"><span class="v2-legend-value"><span class="v2-legend-value-row"><span class="kit-legend-mark" style="background: var(--green-main)"></span>82%</span>Positive</span><span class="v2-legend-value"><span class="v2-legend-value-row"><span class="kit-legend-mark" style="background: var(--orange-main)"></span>9%</span>Neutral</span><span class="v2-legend-value"><span class="v2-legend-value-row"><span class="kit-legend-mark" style="background: var(--red-main)"></span>9%</span>Negative</span></div>
                 </div>
                 <div class="summary-item">
                   <span class="rp-text-secondary">Semantic Analysis</span>
                   <svg class="summary-donut" viewBox="0 0 140 140" role="img" aria-label="Semantic analysis: 71.2% positive, 28.8% negative">
                     <circle cx="70" cy="70" r="60" style="fill: none; stroke: var(--neutral-10); stroke-width: 7" />
-                    <circle cx="70" cy="70" r="60" pathLength="100" stroke-dasharray="71.2 100" stroke-dashoffset="-0.0" transform="rotate(-90 70 70)" style="fill: none; stroke: var(--green-main); stroke-width: 7" />
-                    <circle cx="70" cy="70" r="60" pathLength="100" stroke-dasharray="28.8 100" stroke-dashoffset="-71.2" transform="rotate(-90 70 70)" style="fill: none; stroke: var(--red-main); stroke-width: 7" />
+                    <circle cx="70" cy="70" r="60" pathLength="100" stroke-dasharray="70.7 100" stroke-dashoffset="-0.25" transform="rotate(-90 70 70)" style="fill: none; stroke: var(--green-main); stroke-width: 7" />
+                    <circle cx="70" cy="70" r="60" pathLength="100" stroke-dasharray="28.3 100" stroke-dashoffset="-71.45" transform="rotate(-90 70 70)" style="fill: none; stroke: var(--red-main); stroke-width: 7" />
                     <text x="70" y="76" text-anchor="middle" style="fill: var(--text-primary); font-size: 30px">71.2%</text>
                     <text x="70" y="99" text-anchor="middle" style="fill: var(--text-secondary); font-size: 12px">-2.0</text>
                   </svg>
-                  <div class="kit-legend v2-donut-legend"><span class="kit-legend-item"><span class="kit-legend-mark" style="background: var(--green-main)"></span>Positive 71.2%</span><span class="kit-legend-item"><span class="kit-legend-mark" style="background: var(--red-main)"></span>Negative 28.8%</span></div>
+                  <div class="kit-legend v2-legend-values v2-donut-legend"><span class="v2-legend-value"><span class="v2-legend-value-row"><span class="kit-legend-mark" style="background: var(--green-main)"></span>71.2%</span>Positive</span><span class="v2-legend-value"><span class="v2-legend-value-row"><span class="kit-legend-mark" style="background: var(--red-main)"></span>28.8%</span>Negative</span></div>
                 </div>
                 <div class="summary-item">
                   <span class="rp-text-secondary">Management Response</span>
@@ -165,16 +165,54 @@
                     <text x="70" y="76" text-anchor="middle" style="fill: var(--text-primary); font-size: 30px">0%</text>
                     <text x="70" y="99" text-anchor="middle" style="fill: var(--text-secondary); font-size: 12px">0</text>
                   </svg>
-                  <div class="summary-goal"><span class="rp-icon rp-icon-goal rp-text-error"></span><span class="rp-text-caption"><span class="v2-goal-status rp-text-error">Off track</span> · Goal 77.8%<br />by 18 Nov 2026</span></div>
+                  <div class="summary-goal v2-kpi-goal"><span class="rp-chip rp-chip-error rp-chip-size-small"><span class="rp-icon rp-icon-goal"></span>Off track · Goal 77.8%</span><span class="v2-kpi-goal-date">by 18 Nov 2026</span></div>
                 </div>
               </div>
             </div>
           </section>
-          <section class="rp-tile">
-            <div class="rp-tile-title insights-title">
+          <section class="rp-tile rp-ai-insights" id="insightsTile" aria-labelledby="insightsTitle">
+            <div class="rp-tile-title">
               <span class="rp-icon rp-icon-ai"></span>
-              <div class="rp-tile-title-text"><h2 class="rp-tile-title-label rp-text-bold">AI Powered Actionable Insights <span class="rp-chip rp-chip-info rp-chip-size-small rp-text-semibold insights-chip">Requests 12/30</span></h2></div>
-              <div class="rp-tile-title-actions"><button type="button" class="rp-main-button rp-main-button-accent rp-main-button-size-small" data-rp-snackbar="Generating insights. They appear here in a few minutes." data-rp-snackbar-variant="info"><span class="rp-icon rp-icon-ai"></span>Generate Insights</button></div>
+              <div class="rp-tile-title-text"><h2 class="rp-tile-title-label" id="insightsTitle">AI Powered Actionable Insights <span class="rp-chip rp-chip-neon rp-chip-size-small" data-ai-quota>Requests 12/30</span></h2></div>
+              <div class="rp-tile-title-actions">
+                <div class="rp-toggle-button-group rp-toggle-button-group-size-small" role="group" aria-label="Show" data-ai-views hidden>
+                  <button type="button" class="rp-toggle-button rp-toggle-button-selected" aria-pressed="true" data-rp-ai-insights-view="summary">AI Executive Summary</button>
+                  <button type="button" class="rp-toggle-button" aria-pressed="false" data-rp-ai-insights-view="priorities">Operational Priorities</button>
+                </div>
+              </div>
+            </div>
+            <div class="rp-ai-insights-first-time" data-ai-first><span class="rp-icon rp-icon-ai"></span><h3>AI Powered Actionable Insights</h3><p>We analyse your reviews, flag the topics with the biggest impact and give you prioritised actions with their estimated recovery. Data is based on your selected date range and may not match dashboard figures if dates differ.</p><button type="button" class="rp-main-button rp-main-button-accent-brand rp-main-button-size-small" data-ai-generate><span class="rp-icon rp-icon-ai"></span>Generate Insights</button></div>
+            <div class="rp-ai-insights-skeleton" role="status" tabindex="-1" data-ai-loading hidden><span class="rp-visually-hidden">Generating insights</span><span class="rp-skeleton" style="width: 240px; height: 20px" aria-hidden="true"></span><span class="rp-skeleton" style="width: 420px; height: 12px" aria-hidden="true"></span><div aria-hidden="true"><span class="rp-skeleton"></span><div><span class="rp-skeleton" style="width: 64%"></span><span class="rp-skeleton" style="width: 40%"></span></div></div><div aria-hidden="true"><span class="rp-skeleton"></span><div><span class="rp-skeleton" style="width: 72%"></span><span class="rp-skeleton" style="width: 58%"></span><span class="rp-skeleton" style="width: 30%"></span></div></div><div aria-hidden="true"><span class="rp-skeleton"></span><div><span class="rp-skeleton" style="width: 60%"></span><span class="rp-skeleton" style="width: 44%"></span></div></div><span class="rp-skeleton" style="width: 100%; height: 96px" aria-hidden="true"></span></div>
+            <div data-ai-result hidden>
+              <div class="rp-ai-insights-summary" data-rp-ai-insights-panel="summary">
+                <div class="rp-ai-insights-summary-head"><h3>AI Executive Summary</h3><p data-ai-stamp>Generated on 17 Nov 2026 at 12:34 by Gregor Samsa</p></div>
+                <ol class="rp-ai-insights-points"><li><span class="rp-badge rp-badge-inline" aria-hidden="true"><span class="rp-badge-content">1</span></span><p>Your GRI™ is 88.1%, <b>down 1.7 points year over year.</b> You are still 10.4 points above your 77.7% goal for 31 Dec 2026, so this is an early warning, not a crisis.</p></li><li><span class="rp-badge rp-badge-inline" aria-hidden="true"><span class="rp-badge-content">2</span></span><p>You received 157 reviews, 70 more than last year: 82% positive, 9% neutral and 9% negative. Establishment, Stay Experience and Room Features are your <b>three largest GRI drains, totalling −5.4 points</b>, and Semantic Analysis is 71.2%, 2.0 points lower.</p></li><li><span class="rp-badge rp-badge-inline" aria-hidden="true"><span class="rp-badge-content">3</span></span><p><b>No review has a reply yet:</b> management response is 0% against a goal of 77.8% by 18 Nov 2026. Reply to the 14 negative reviews first, then update the room photos on your booking pages: both are quick fixes with a direct GRI recovery of about 1–2 points within 60 days.</p></li></ol>
+                <div class="rp-ai-insights-columns"><section class="rp-data-list-card" aria-labelledby="insightsDemographic"><div class="rp-data-list-card-header"><span class="rp-icon rp-icon-globe"></span><h4 class="rp-data-list-card-title" id="insightsDemographic">Demographic Insights</h4><div class="rp-data-list-card-actions"><button type="button" class="rp-icon-button" aria-label="Copy Demographic Insights" data-rp-snackbar="Copied to the clipboard"><span class="rp-icon rp-icon-copy"></span></button></div></div><ul class="rp-data-list-card-items"><li class="rp-data-list-card-item rp-data-list-card-item-positive"><span>English-speaking guests are up 3.2 points to 87.1% GRI, <b class="rp-data-list-card-highlight">the best trend of all languages</b>; most reviews that praise the sea views come from them.</span></li><li class="rp-data-list-card-item rp-data-list-card-item-positive"><span>Spanish guests rate you 85.5%, <b class="rp-data-list-card-highlight">up 0.4 points</b>; many name Anna and the housekeeping team in their positive reviews.</span></li><li class="rp-data-list-card-item rp-data-list-card-item-negative"><span>Couples staying on the floors that face the sea report <b class="rp-data-list-card-highlight">9 negative mentions</b> about rain and noise through the windows.</span></li><li class="rp-data-list-card-item rp-data-list-card-item-negative"><span>Business travellers wait longest at check-in on Friday evenings: <b class="rp-data-list-card-highlight">5 of the 7 reception complaints</b> come from them.</span></li></ul></section><section class="rp-data-list-card" aria-labelledby="insightsSources"><div class="rp-data-list-card-header"><span class="rp-icon rp-icon-analytics"></span><h4 class="rp-data-list-card-title" id="insightsSources">Source Analysis</h4><div class="rp-data-list-card-actions"><button type="button" class="rp-icon-button" aria-label="Copy Source Analysis" data-rp-snackbar="Copied to the clipboard"><span class="rp-icon rp-icon-copy"></span></button></div></div><ul class="rp-data-list-card-items"><li class="rp-data-list-card-item rp-data-list-card-item-positive"><span><b class="rp-data-list-card-highlight">Google is up 1.3 points to 85.5%</b> and brings the most reviews; keep inviting guests to review there at checkout.</span></li><li class="rp-data-list-card-item rp-data-list-card-item-negative"><span>Expedia is down 1.3 points to 87.5%; <b class="rp-data-list-card-highlight">most mentions of rooms that differ from the photos</b> come from guests who booked there.</span></li><li class="rp-data-list-card-item rp-data-list-card-item-negative"><span>Trip.com is still your best source at 95.2% but <b class="rp-data-list-card-highlight">lost 1.4 points</b>, all from comments about value for money.</span></li><li class="rp-data-list-card-item rp-data-list-card-item-negative"><span><b class="rp-data-list-card-highlight">No review has a reply yet</b> on any source: management response is 0% against a goal of 77.8%.</span></li></ul></section></div>
+              </div>
+              <div class="rp-ai-insights-priorities" data-rp-ai-insights-panel="priorities" hidden>
+                  <article class="rp-priorities-card" aria-labelledby="insightsPrio1">
+                    <div class="rp-priorities-card-header"><div><h3 class="rp-priorities-card-title" id="insightsPrio1">Rooms Look Different from the Photos</h3><p class="rp-priorities-card-meta">30-day trend. Last update: 17 Nov 2026 at 8:38 <a class="rp-link" href="#insightsPrio1">+22 mentions</a></p></div><span class="rp-chip rp-chip-confirmation rp-chip-size-small">+1.2 GRI predicted</span></div>
+                    <div class="rp-priorities-card-evidence"><h4>Evidence</h4><p>The Establishment category costs you the most: <b>22 negative mentions with −2.1 impact.</b> Guests say the rooms look different from the photos on the booking pages: “His room, a proper human room although a little too small, lay peacefully between its four familiar walls.”</p></div>
+                    <div class="rp-priorities-card-recommended"><h4>Recommended Priorities</h4><ol class="rp-priorities-card-list"><li><span class="rp-badge rp-badge-inline" aria-hidden="true"><span class="rp-badge-content">1</span></span><span>Replace the room photos on Booking.com and Expedia.</span></li><li><span class="rp-badge rp-badge-inline" aria-hidden="true"><span class="rp-badge-content">2</span></span><span>Show the room size in m² in every room description.</span></li><li><span class="rp-badge rp-badge-inline" aria-hidden="true"><span class="rp-badge-content">3</span></span><span>Reply to the 6 reviews that mention advertising.</span></li></ol></div>
+                    <div class="rp-priorities-card-topics"><h4>Topics <span>· 4 topics</span></h4><ul><li class="rp-chip rp-chip-topic-negative rp-chip-size-small">Establishment (22)</li><li class="rp-chip rp-chip-topic-negative rp-chip-size-small">Advertising (6)</li><li class="rp-chip rp-chip-topic-negative rp-chip-size-small">Room size (5)</li><li class="rp-chip rp-chip-topic-positive rp-chip-size-small">Sea views (31)</li></ul></div>
+                    <div class="rp-priorities-card-actions"><div><button type="button" class="rp-ghost-button rp-ghost-button-inherit" data-rp-snackbar="Summary copied"><span class="rp-icon rp-icon-copy"></span>Copy summary</button><button type="button" class="rp-ghost-button rp-ghost-button-inherit" data-rp-snackbar="PDF generated"><span class="rp-icon rp-icon-pdf"></span>Generate PDF</button><button type="button" class="rp-ghost-button rp-ghost-button-inherit" data-rp-snackbar="Case created"><span class="rp-icon rp-icon-case"></span>Create case</button></div><a class="rp-ghost-button" href="#insightsPrio1"><span class="rp-icon rp-icon-forward"></span>View all related reviews</a></div>
+                  </article>
+                  <article class="rp-priorities-card" aria-labelledby="insightsPrio2">
+                    <div class="rp-priorities-card-header"><div><h3 class="rp-priorities-card-title" id="insightsPrio2">Window Noise + Air Conditioning</h3><p class="rp-priorities-card-meta">30-day trend. Last update: 17 Nov 2026 at 8:38 <a class="rp-link" href="#insightsPrio2">+18 mentions</a></p></div><span class="rp-chip rp-chip-confirmation rp-chip-size-small">+0.9 GRI predicted</span></div>
+                    <div class="rp-priorities-card-evidence"><h4>Evidence</h4><p>Room and Room Features take <b>3.0 points off your GRI™ in 18 negative mentions</b>, 5 more than last year. Guests hear the rain through the windows: “Drops of rain could be heard hitting the pane, which made him feel quite sad.”</p></div>
+                    <div class="rp-priorities-card-recommended"><h4>Recommended Priorities</h4><ol class="rp-priorities-card-list"><li><span class="rp-badge rp-badge-inline" aria-hidden="true"><span class="rp-badge-content">1</span></span><span>Check the window seals on the floors that face the sea.</span></li><li><span class="rp-badge rp-badge-inline" aria-hidden="true"><span class="rp-badge-content">2</span></span><span>Service the air conditioning before the summer.</span></li><li><span class="rp-badge rp-badge-inline" aria-hidden="true"><span class="rp-badge-content">3</span></span><span>Make the maintenance manager accountable for room condition checks.</span></li><li><span class="rp-badge rp-badge-inline" aria-hidden="true"><span class="rp-badge-content">4</span></span><span>Reply to the 4 reviews that mention windows.</span></li></ol></div>
+                    <div class="rp-priorities-card-topics"><h4>Topics <span>· 4 topics</span></h4><ul><li class="rp-chip rp-chip-topic-negative rp-chip-size-small">Window (10)</li><li class="rp-chip rp-chip-topic-negative rp-chip-size-small">Air conditioning (8)</li><li class="rp-chip rp-chip-topic-negative rp-chip-size-small">Noise (6)</li><li class="rp-chip rp-chip-topic-positive rp-chip-size-small">Friendly staff (42)</li></ul></div>
+                    <div class="rp-priorities-card-actions"><div><button type="button" class="rp-ghost-button rp-ghost-button-inherit" data-rp-snackbar="Summary copied"><span class="rp-icon rp-icon-copy"></span>Copy summary</button><button type="button" class="rp-ghost-button rp-ghost-button-inherit" data-rp-snackbar="PDF generated"><span class="rp-icon rp-icon-pdf"></span>Generate PDF</button><button type="button" class="rp-ghost-button rp-ghost-button-inherit" data-rp-snackbar="Case created"><span class="rp-icon rp-icon-case"></span>Create case</button></div><a class="rp-ghost-button" href="#insightsPrio2"><span class="rp-icon rp-icon-forward"></span>View all related reviews</a></div>
+                  </article>
+                  <article class="rp-priorities-card" aria-labelledby="insightsPrio3">
+                    <div class="rp-priorities-card-header"><div><h3 class="rp-priorities-card-title" id="insightsPrio3">Check-in Waiting Time</h3><p class="rp-priorities-card-meta">30-day trend. Last update: 17 Nov 2026 at 8:38 <a class="rp-link" href="#insightsPrio3">+7 mentions</a></p></div><span class="rp-chip rp-chip-confirmation rp-chip-size-small">+0.5 GRI predicted</span></div>
+                    <div class="rp-priorities-card-evidence"><h4>Evidence</h4><p>Reception has <b>7 negative mentions with −0.9 impact</b>, 1 fewer than last year, and most of them are about waiting time at check-in on Friday evenings. One guest left early: “I give immediate notice on my room.”</p></div>
+                    <div class="rp-priorities-card-recommended"><h4>Recommended Priorities</h4><ol class="rp-priorities-card-list"><li><span class="rp-badge rp-badge-inline" aria-hidden="true"><span class="rp-badge-content">1</span></span><span>Open a second desk from 17:00 to 20:00 on Fridays.</span></li><li><span class="rp-badge rp-badge-inline" aria-hidden="true"><span class="rp-badge-content">2</span></span><span>Send the online check-in link 2 days before arrival.</span></li><li><span class="rp-badge rp-badge-inline" aria-hidden="true"><span class="rp-badge-content">3</span></span><span>Reply to the 3 reviews about waiting time.</span></li></ol></div>
+                    <div class="rp-priorities-card-topics"><h4>Topics <span>· 4 topics</span></h4><ul><li class="rp-chip rp-chip-topic-negative rp-chip-size-small">Reception (7)</li><li class="rp-chip rp-chip-topic-negative rp-chip-size-small">Waiting time (5)</li><li class="rp-chip rp-chip-topic-negative rp-chip-size-small">Check-in (4)</li><li class="rp-chip rp-chip-topic-positive rp-chip-size-small">Staff (42)</li></ul></div>
+                    <div class="rp-priorities-card-actions"><div><button type="button" class="rp-ghost-button rp-ghost-button-inherit" data-rp-snackbar="Summary copied"><span class="rp-icon rp-icon-copy"></span>Copy summary</button><button type="button" class="rp-ghost-button rp-ghost-button-inherit" data-rp-snackbar="PDF generated"><span class="rp-icon rp-icon-pdf"></span>Generate PDF</button><button type="button" class="rp-ghost-button rp-ghost-button-inherit" data-rp-snackbar="Case created"><span class="rp-icon rp-icon-case"></span>Create case</button></div><a class="rp-ghost-button" href="#insightsPrio3"><span class="rp-icon rp-icon-forward"></span>View all related reviews</a></div>
+                  </article>
+              </div>
+              <div class="rp-ai-insights-footer"><div class="rp-ai-insights-rating">Is this summary helpful?<button type="button" class="rp-icon-button" aria-label="Helpful" aria-pressed="false" data-rp-ai-rating="up"><span class="rp-icon rp-icon-thumbs-up"></span></button><button type="button" class="rp-icon-button" aria-label="Not helpful" aria-pressed="false" data-rp-ai-rating="down"><span class="rp-icon rp-icon-thumb-down"></span></button></div><button type="button" class="rp-ghost-button rp-ghost-button-inherit" data-rp-snackbar="Summary copied"><span class="rp-icon rp-icon-copy"></span>Copy summary</button><button type="button" class="rp-ghost-button rp-ghost-button-inherit" data-rp-snackbar="PDF generated"><span class="rp-icon rp-icon-pdf"></span>Generate PDF</button><button type="button" class="rp-main-button rp-main-button-accent-brand rp-main-button-size-small" data-ai-regenerate><span class="rp-icon rp-icon-ai"></span>Regenerate Insights</button></div>
             </div>
           </section>
           <section class="rp-tile">
@@ -387,7 +425,7 @@
                 <div class="kit-kpi"><span class="kit-kpi-label">Competitor GRI™</span><span class="kit-kpi-value">89.1%</span><span class="kit-kpi-label"><span class="kit-kpi-delta-up">+0.4</span></span></div>
                 <div class="kit-kpi">
                   <span class="kit-kpi-label">GRI™</span>
-                  <div class="kit-row competition-gri"><span class="kit-kpi-value">98.8%</span><div class="summary-goal"><span class="rp-icon rp-icon-goal rp-text-success"></span><span class="rp-text-caption"><span class="v2-goal-status rp-text-success">On track</span> · Goal 88.0%<br />by 31 Dec 2026</span></div></div>
+                  <div class="kit-row competition-gri"><span class="kit-kpi-value">98.8%</span><div class="summary-goal v2-kpi-goal"><span class="rp-chip rp-chip-confirmation rp-chip-size-small"><span class="rp-icon rp-icon-goal"></span>On track · Goal 88.0%</span><span class="v2-kpi-goal-date">by 31 Dec 2026</span></div></div>
                   <span class="kit-kpi-label"><span class="kit-kpi-delta-up">+1.5</span></span>
                   <div class="segments" role="img" aria-label="Score distribution"><span style="background: var(--red-main)"></span><span style="background: var(--orange-main)"></span><span style="background: var(--yellow-main)"></span><span style="background: var(--green-40)"></span><span style="background: var(--green-main)"></span></div>
                 </div>
@@ -493,10 +531,6 @@
     <button type="button" class="rp-menu-item" role="menuitem" data-rp-snackbar="Report downloaded"><span class="rp-icon rp-icon-pdf"></span> PDF</button>
     <button type="button" class="rp-menu-item" role="menuitem" data-rp-snackbar="Report downloaded"><span class="rp-icon rp-icon-report-download"></span> Excel</button>
   </div>
-  <div class="rp-menu" id="fabMenu" role="menu" aria-label="Create" data-rp-align-right>
-    <button type="button" class="rp-menu-item" role="menuitem" data-rp-open="caseDialog"><span class="rp-icon rp-icon-case"></span> Create case</button>
-    <button type="button" class="rp-menu-item" role="menuitem" data-rp-snackbar="Note added to the dashboard"><span class="rp-icon rp-icon-notes"></span> Add note</button>
-  </div>
   <div class="rp-dialog-overlay" id="scheduleDialog">
     <div class="rp-dialog rp-dialog-max-width-md" role="dialog" aria-modal="true" aria-labelledby="scheduleDialog-title">
       <div class="rp-dialog-title">
@@ -548,48 +582,70 @@
       </div>
     </div>
   </div>
-  <div class="rp-dialog-overlay" id="caseDialog">
-    <div class="rp-dialog rp-dialog-max-width-md" role="dialog" aria-modal="true" aria-labelledby="caseDialog-title">
-      <div class="rp-dialog-title">
-        <h2 class="rp-dialog-title-label" id="caseDialog-title">Create Case</h2>
-        <button type="button" class="rp-icon-button" data-rp-close aria-label="Close"><span class="rp-icon rp-icon-close"></span></button>
-      </div>
-      <div class="rp-dialog-content" data-rp-form>
-        <div class="kit-form" style="--kit-columns: 2; padding-top: var(--spacing-1)">
-          <div class="kit-form-full">
-            <div class="rp-text-field rp-text-field-full-width">
-              <label class="rp-field-label rp-field-label-required">Case title</label>
-              <div class="rp-field-box"><input class="rp-field-input" type="text" placeholder="Noise from the pool area" aria-label="Case title" /></div>
-            </div>
-          </div>
-          <div class="rp-select rp-select-full-width" data-rp-placeholder="Select">
-            <span class="rp-field-label rp-field-label-required">Department</span>
-            <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Department"><span class="rp-select-value rp-select-placeholder">Select</span></button>
-            <div class="rp-menu" role="listbox">
-              <button type="button" class="rp-menu-item" role="option" aria-selected="false">Reception</button>
-              <button type="button" class="rp-menu-item" role="option" aria-selected="false">Housekeeping</button>
-              <button type="button" class="rp-menu-item" role="option" aria-selected="false">Maintenance</button>
-              <button type="button" class="rp-menu-item" role="option" aria-selected="false">Food and Drinks</button>
-            </div>
-          </div>
-          <div class="rp-select rp-select-full-width" data-rp-placeholder="Select">
-            <span class="rp-field-label">Assign to</span>
-            <button type="button" class="rp-field-box rp-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Assign to"><span class="rp-select-value">Grete Samsa</span></button>
-            <div class="rp-menu" role="listbox">
-              <button type="button" class="rp-menu-item" role="option" aria-selected="false">Gregor Samsa</button>
-              <button type="button" class="rp-menu-item rp-menu-item-selected" role="option" aria-selected="true">Grete Samsa</button>
-            </div>
-          </div>
-        </div>
-      </div>
+  <div class="rp-dialog-overlay" id="insightsFeedback">
+    <div class="rp-dialog rp-dialog-max-width-xs" role="dialog" aria-modal="true" aria-labelledby="insightsFeedback-title">
+      <div class="rp-dialog-title"><h2 class="rp-dialog-title-label" id="insightsFeedback-title">Is this summary helpful?</h2><button type="button" class="rp-icon-button" data-rp-close aria-label="Close"><span class="rp-icon rp-icon-close"></span></button></div>
+      <div class="rp-dialog-content feedback-body" data-ai-step="reasons"><p>Please tell us why you rated this summary down.</p><div class="rp-form-group" role="group" aria-label="Reasons"><label class="rp-form-control-label"><input type="checkbox" class="rp-checkbox" /> Wrong data</label><label class="rp-form-control-label"><input type="checkbox" class="rp-checkbox" /> Missing data</label><label class="rp-form-control-label"><input type="checkbox" class="rp-checkbox" /> Inaccurate answers</label><label class="rp-form-control-label"><input type="checkbox" class="rp-checkbox" /> Too slow to generate</label><label class="rp-form-control-label"><input type="checkbox" class="rp-checkbox" /> Summary not generated</label><label class="rp-form-control-label"><input type="checkbox" class="rp-checkbox" /> Other</label></div><div class="rp-text-area rp-text-area-full-width"><label class="rp-field-label" for="insightsFeedbackReasons">Feedback</label><div class="rp-field-box"><textarea class="rp-field-input" id="insightsFeedbackReasons" rows="3" placeholder="Tell us what was wrong"></textarea></div></div></div>
+      <div class="rp-dialog-content feedback-body" data-ai-step="thanks" hidden><p>Thanks for your feedback! Tell us more if you like.</p><div class="rp-text-area rp-text-area-full-width"><label class="rp-field-label" for="insightsFeedbackMore">Feedback</label><div class="rp-field-box"><textarea class="rp-field-input" id="insightsFeedbackMore" rows="3" placeholder="Add a comment"></textarea></div></div></div>
       <div class="rp-dialog-actions">
         <button type="button" class="rp-default-button rp-default-button-size-small" data-rp-close>Cancel</button>
-        <button type="button" class="rp-main-button rp-main-button-size-small" data-rp-validate="Case created and assigned">Create case</button>
+        <button type="button" class="rp-main-button rp-main-button-size-small" data-ai-submit>Submit</button>
       </div>
     </div>
   </div>
-  <button type="button" class="rp-floating-button" data-rp-menu="fabMenu" aria-haspopup="menu" aria-expanded="false" aria-label="Create" data-rp-tooltip="Create" data-rp-tooltip-placement="left"><span class="rp-icon rp-icon-add"></span></button>
   <script src="shared.js"></script>
+  <script>
+    /* AI Powered Actionable Insights (rp-ai-insights): Generate Insights (and Regenerate Insights) shows the loading skeleton for
+       2 seconds, then the insights; each run uses one of the 30 monthly requests (the Requests chip). The view toggle (AI Executive
+       Summary first and open by default, then Operational Priorities) and the thumbs come from shared.js; a thumbs down opens the
+       feedback dialog (the reasons, then the thanks) */
+    (function () {
+      var tile = document.getElementById('insightsTile');
+      if (!tile) return;
+      function q(s) { return tile.querySelector(s); }
+      function two(n) { return (n < 10 ? '0' : '') + n; }
+      var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      var first = q('[data-ai-first]'), loading = q('[data-ai-loading]'), result = q('[data-ai-result]');
+      var quota = q('[data-ai-quota]'), views = q('[data-ai-views]'), stamp = q('[data-ai-stamp]'), used = 12, total = 30, busy = false;
+      function generate() {
+        if (busy) return;
+        if (used >= total) { window.rpSnackbar('No requests left this month', 'error'); return; }
+        busy = true;
+        first.hidden = true; result.hidden = true; loading.hidden = false;
+        tile.setAttribute('aria-busy', 'true');
+        loading.focus();
+        setTimeout(function () {
+          var now = new Date();
+          used += 1;
+          quota.textContent = 'Requests ' + used + '/' + total;
+          stamp.textContent = 'Generated on ' + now.getDate() + ' ' + MONTHS[now.getMonth()] + ' ' + now.getFullYear() + ' at ' + two(now.getHours()) + ':' + two(now.getMinutes()) + ' by Gregor Samsa';
+          tile.querySelectorAll('[data-rp-ai-rating]').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+          views.hidden = false; loading.hidden = true; result.hidden = false;
+          tile.removeAttribute('aria-busy'); busy = false;
+          (views.querySelector('.rp-toggle-button-selected') || views).focus();
+          window.rpSnackbar('Insights generated');
+        }, 2000);
+      }
+      tile.addEventListener('click', function (e) { if (e.target.closest('[data-ai-generate], [data-ai-regenerate]')) generate(); });
+      var dialog = document.getElementById('insightsFeedback');
+      function step(name) {
+        dialog.querySelectorAll('[data-ai-step]').forEach(function (s) { s.hidden = s.getAttribute('data-ai-step') !== name; });
+      }
+      tile.addEventListener('rp-ai-rating', function (e) {
+        if (e.detail.rating === 'up') { window.rpSnackbar('Thanks for your feedback'); return; }
+        if (e.detail.rating !== 'down') return;
+        dialog.querySelectorAll('input, textarea').forEach(function (f) { if (f.type === 'checkbox') f.checked = false; else f.value = ''; });
+        step('reasons');
+        window.rpOpen('insightsFeedback');
+      });
+      dialog.querySelector('[data-ai-submit]').addEventListener('click', function () {
+        var thanks = dialog.querySelector('[data-ai-step="thanks"]');
+        if (thanks.hidden) { step('thanks'); thanks.querySelector('textarea').focus(); return; }
+        window.rpClose('insightsFeedback');
+        window.rpSnackbar('Feedback sent');
+      });
+    })();
+  </script>
   <script src="motion-v2.js"></script>
 </body>
 </html>

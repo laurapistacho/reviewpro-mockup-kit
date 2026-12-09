@@ -1,0 +1,94 @@
+/* Log in to Reviewpro: redesign concept (9 Dec 2026). Not kit components: the page around the form, like the guest landing page
+   concept (mockups/messaging-landing-page-redesign). The form itself is kit components (rp-text-field, rp-main-button, rp-link,
+   rp-select-inline, rp-icon-button). Left half: a carousel for Marketing (news, reports, events), in the shijigroup.com look:
+   midnight navy, white display type, Energetic Green only as an accent word, never on a button. Right half: the form on white.
+   Text always sits on a solid surface, never on a photo, so every text passes 4.5:1 whatever picture Marketing uses. */
+.lg { --lg-on-navy: var(--text-inverse-static, var(--text-inverse)); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100vh; margin: 0; background: var(--text-inverse); }
+
+/* ── Left: the carousel ── */
+.lg-promo { position: relative; display: flex; flex-direction: column; min-height: 100vh; padding: var(--spacing-5) var(--spacing-6) var(--spacing-4);
+  box-sizing: border-box; overflow: hidden; background: var(--brand-drpp100); color: var(--lg-on-navy); }
+.lg-promo-brand { display: flex; align-items: center; gap: var(--spacing-1-5); }
+.lg-promo-brand img { height: 40px; width: auto; }
+.lg-slides { position: relative; flex: 1; display: flex; align-items: center; margin: var(--spacing-4) 0; }
+.lg-slide { display: none; flex-direction: column; gap: var(--spacing-3); width: 100%; max-width: 560px; }
+.lg-slide.lg-slide-active { display: flex; animation: lg-in .4s ease-out; }
+.lg-kicker { align-self: flex-start; padding: 4px 12px; border: 1px solid rgb(255 255 255 / .4); border-radius: var(--radius-round);
+  font-size: 13px; line-height: 20px; font-weight: 600; letter-spacing: .2px; }
+.lg-title { margin: 0; overflow-wrap: break-word; font-family: "Shiji Day Sans", "Noto Sans", sans-serif; font-size: 40px; line-height: 48px; font-weight: 500; letter-spacing: -.4px; }
+.lg-title em { font-style: normal; color: var(--brand-energetic-green); }
+.lg-text { margin: 0; max-width: 480px; color: rgb(255 255 255 / .85); font-size: 16px; line-height: 24px; }
+.lg-visual { display: block; width: 100%; max-height: 300px; object-fit: cover; object-position: top left; border-radius: var(--radius-l);
+  border: 1px solid rgb(255 255 255 / .16); }
+.lg-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-2); }
+.lg-stat { padding: var(--spacing-2); border: 1px solid rgb(255 255 255 / .16); border-radius: var(--radius-l); background: rgb(255 255 255 / .06); }
+.lg-stat strong { display: block; font-family: "Shiji Day Sans", "Noto Sans", sans-serif; font-size: 34px; line-height: 40px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.lg-stat span { display: block; margin-top: 4px; color: rgb(255 255 255 / .8); font-size: 14px; line-height: 20px; }
+.lg-cta { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--spacing-1); height: 40px; padding: 0 var(--spacing-2);
+  border: 1px solid rgb(255 255 255 / .7); border-radius: var(--radius-s); color: inherit; font-size: 14px; font-weight: 600; text-decoration: none; }
+.lg-cta:hover { background: rgb(255 255 255 / .12); }
+.lg-cta .rp-icon { width: 20px; height: 20px; color: inherit; }
+.lg-controls { display: flex; align-items: center; gap: var(--spacing-1); }
+.lg-controls .rp-icon-button, .lg-controls .rp-icon-button .rp-icon { color: var(--lg-on-navy); }
+.lg-controls .rp-icon-button:hover { background: rgb(255 255 255 / .12); }
+.lg-dots { display: flex; align-items: center; gap: var(--spacing-1); margin-left: var(--spacing-1); }
+.lg-dot { width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--radius-round); background: transparent; cursor: pointer; display: inline-flex;
+  align-items: center; justify-content: center; }
+.lg-dot::before { content: ""; width: 8px; height: 8px; border-radius: var(--radius-round); background: rgb(255 255 255 / .5); transition: width .2s; }
+.lg-dot[aria-current="true"]::before { width: 24px; background: var(--lg-on-navy); }
+.lg-dot:hover::before { background: var(--lg-on-navy); }
+
+/* ── Right: the form ── */
+.lg-panel { display: flex; flex-direction: column; min-height: 100vh; padding: var(--spacing-4) var(--spacing-6); box-sizing: border-box; background: var(--text-inverse); }
+.lg-panel-top { display: flex; align-items: center; justify-content: flex-end; gap: var(--spacing-1-5); color: var(--text-secondary); font-size: 14px; line-height: 20px; }
+.lg-form-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: var(--spacing-5) 0; }
+.lg-form { display: flex; flex-direction: column; gap: var(--spacing-3); width: 100%; max-width: 400px; }
+.lg-form h1 { margin: 0; font-size: 32px; line-height: 40px; font-weight: 600; color: var(--brand-drpp100); }
+.lg-lead { margin: 0; color: var(--text-secondary); font-size: 16px; line-height: 24px; }
+.lg-lead strong { color: var(--text-primary); font-weight: 600; overflow-wrap: anywhere; }
+.lg-account { display: flex; align-items: center; gap: var(--spacing-1); min-width: 0; padding: var(--spacing-1) var(--spacing-1-5) var(--spacing-1) var(--spacing-1);
+  border: 1px solid var(--neutral-10); border-radius: var(--radius-round); align-self: flex-start; max-width: 100%; box-sizing: border-box; }
+.lg-account span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 20px; font-weight: 600; }
+.lg-row { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-2); }
+.lg-actions { display: flex; flex-direction: column; gap: var(--spacing-2); }
+.lg-actions .rp-link { align-self: center; }
+.lg-note { margin: 0; overflow-wrap: anywhere; color: var(--text-secondary); font-size: 14px; line-height: 20px; text-align: center; }
+.lg-status { display: flex; align-items: center; gap: var(--spacing-2); padding: var(--spacing-2); border-radius: var(--radius-m); background: var(--blue-05); }
+.lg-status[hidden] { display: none; }
+.lg-status p { margin: 0; font-size: 14px; line-height: 20px; }
+.lg-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--spacing-1-5) var(--spacing-3);
+  padding-top: var(--spacing-2); border-top: 1px solid var(--neutral-10); color: var(--text-secondary); font-size: 13px; line-height: 20px; }
+.lg-footer nav { display: flex; flex-wrap: wrap; gap: var(--spacing-1) var(--spacing-2); }
+.lg-footer nav a { color: inherit; }
+.lg-footer nav a:hover { color: var(--text-primary); }
+.lg a:focus-visible, .lg button:focus-visible { outline: 2px solid var(--brand-rpp70); outline-offset: 2px; }
+.lg-promo a:focus-visible, .lg-promo button:focus-visible { outline-color: var(--lg-on-navy); }
+
+@keyframes lg-in { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .lg-slide.lg-slide-active { animation: none; } .lg-dot::before { transition: none; } }
+
+/* Narrow screens: the form first, the carousel under it as a short band */
+@media (max-width: 1023px) {
+  .lg { grid-template-columns: minmax(0, 1fr); }
+  .lg-panel { order: 1; min-height: auto; padding: var(--spacing-3); }
+  .lg-promo { order: 2; min-height: auto; padding: var(--spacing-4) var(--spacing-3); }
+  .lg-promo-brand { display: none; }
+  .lg-visual { display: none; }
+  .lg-title { font-size: 28px; line-height: 36px; }
+  .lg-footer { flex-direction: column; align-items: flex-start; }
+}
+/* V2: the page title in the library's Aeonik Display title (34/40 Medium, V2-10) */
+html[data-rp-version="v2"] .lg-form h1 { font-family: "Shiji Day Sans", "Noto Sans", sans-serif; font-size: 34px; line-height: 40px; font-weight: 500; }
+/* V2 Dark: the form side follows the theme; the carousel stays midnight with white text in both modes */
+html[data-rp-version="v2"] .lg, html[data-rp-version="v2"] .lg-panel { background: var(--background); }
+html[data-rp-version="v2"] .lg-form h1 { color: var(--text-primary); }
+html[data-rp-version="v2"] :is(.lg-lead, .lg-note, .lg-panel-top, .lg-footer) { color: var(--text-secondary); }
+html[data-rp-version="v2"] .lg-lead strong { color: var(--text-primary); }
+html[data-rp-version="v2"] :is(.lg-footer, .lg-account) { border-color: var(--border); }
+html[data-rp-version="v2"] .lg-status { background: var(--overlay-primary, var(--blue-05)); }
+/* 400% zoom (320 px): one column of figures, less padding */
+@media (max-width: 480px) {
+  .lg-stats { grid-template-columns: 1fr; }
+  .lg-promo, .lg-panel { padding-left: var(--spacing-2); padding-right: var(--spacing-2); }
+  .lg-controls { flex-wrap: wrap; }
+}

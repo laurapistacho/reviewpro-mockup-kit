@@ -82,7 +82,6 @@
     "Style=Error": "+rp-chip-error",
     "Style=Info": "+rp-chip-info",
     "Style=Neutral": "+rp-chip-deactivated",
-    "Style=Brand": "+rp-chip-brand",
     "Style=Disabled": "+rp-chip-disabled",
     "Size=Medium": "=",
     "Size=Small": "+rp-chip-size-small",
@@ -91,7 +90,7 @@
     "Style=TopicPositive": "+rp-chip-topic-positive",
     "Style=TopicNegative": "+rp-chip-topic-negative"
    },
-   "notes": "Figma Style=Brand (light blue #AED0FF) differs from the product Chip color=\"brand\" (RPP70, rp-chip-brand): use rp-chip-brand."
+   "notes": "The library has no Style=Brand since v20 (round 21: the purple chip is gone). rp-chip-brand, the New chip of the side bar (RPP70 today), exports as Style=Primary, or as Chip/New when squared."
   },
   "Chip/New": {
    "kit": "rp-chip rp-chip-brand rp-chip-size-small rp-chip-squared",
@@ -239,7 +238,9 @@
    "variants": {
     "Active=On": "+rp-switch-checked",
     "Size=Small": "+rp-switch-size-small",
-    "State=Disabled": "attr:disabled"
+    "State=Disabled": "attr:disabled",
+    "State=Error": "+rp-switch-error",
+    "State=Warning": "+rp-switch-warning"
    }
   },
   "SwitchText": {

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reset your password · Reviewpro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="shared.css" />
+  <link rel="stylesheet" href="rp-icons.css" />
+  <link rel="stylesheet" href="login.css" />
+  <style>
+    /* Page layout only. Redesign concept, step 3: the email for the reset link. The product also shows Cloudflare's bot check
+       (Turnstile) under the field; it is a third-party widget, left out here. */
+    html, body { margin: 0; }
+  </style>
+  <link rel="alternate" data-rp-version="v2" href="forgot-v2.html" title="Modernised">
+</head>
+<body>
+  <div class="lg">
+    <main class="lg-panel" id="main-content">
+      <div class="lg-form-wrap">
+        <form class="lg-form" novalidate aria-labelledby="lgTitle">
+          <h1 id="lgTitle">Reset Your Password</h1>
+          <p class="lg-lead">Enter the email of your Reviewpro account. We’ll send you a link to set a new password.</p>
+          <div class="rp-text-field rp-text-field-full-width">
+            <label class="rp-field-label" for="email">Email</label>
+            <div class="rp-field-box"><input class="rp-field-input" id="email" name="email" type="email" autocomplete="username" placeholder="name@hotel.com" aria-describedby="emailHelp" /></div>
+            <span class="rp-field-helper" id="emailHelp" hidden></span>
+          </div>
+          <div class="lg-actions">
+            <button type="submit" class="rp-main-button rp-main-button-full-width">Send reset link</button>
+            <a class="rp-link" href="password.html" data-lg-email-link>Back to log in</a>
+          </div>
+          <p class="lg-note">Questions? Email <a class="rp-link" href="mailto:reviewpro.accountmanagement@shijigroup.com">reviewpro.accountmanagement@shijigroup.com</a></p>
+        </form>
+      </div>
+    </main>
+  </div>
+  <script src="shared.js"></script>
+  <script src="login.js"></script>
+  <script>lg('forgot');</script>
+</body>
+</html>

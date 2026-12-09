@@ -168,7 +168,7 @@ The AI Powered Actionable Insights tile: `<section class="rp-tile rp-ai-insights
       <button type="button" class="rp-icon-button" aria-label="Not helpful" aria-pressed="false" data-rp-ai-rating="down"><span class="rp-icon rp-icon-thumb-down"></span></button></div>
     <button type="button" class="rp-ghost-button rp-ghost-button-inherit"><span class="rp-icon rp-icon-copy"></span>Copy summary</button>
     <button type="button" class="rp-ghost-button rp-ghost-button-inherit"><span class="rp-icon rp-icon-pdf"></span>Generate PDF</button>
-    <button type="button" class="rp-main-button rp-main-button-accent-brand rp-main-button-size-small"><span class="rp-icon rp-icon-ai"></span>Regenerate insights</button>
+    <button type="button" class="rp-main-button rp-main-button-accent-brand rp-main-button-size-small"><span class="rp-icon rp-icon-ai"></span>Regenerate Insights</button>
   </div>
 </section>
 ```
