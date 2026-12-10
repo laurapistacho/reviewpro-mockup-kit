@@ -1,0 +1,141 @@
+/* Logging you in: redesign concept, round 5 (10 Dec 2026). An overlay, not a page: after Log in the Shiji navy and its edge light
+   fade in over the log in page and the Reviews dashboard opens under them. The Shiji cycle spins and closes into a whole ring
+   with "Logging you in…"; then "Welcome back, Gregor" stays while the dashboard shows through, blurred; then the words
+   fade, the navy and its blur dissolve, and the dashboard comes into focus. The one-line logo sits at the bottom, so the cycle
+   and the words lead. "Redirect now" skips to the dashboard, as today's page offers.
+   The cycle is Krystian and Robert's idea of 5 Nov 2024 (the Cycle as the loader for all apps): a 104px ring, a 7px arc in the
+   day and night colours with round ends and a soft glow, over a faint track, with a light behind it. Not kit components.
+   The navy's colour carries the see-through, not its opacity: with opacity the opaque navy hides the blur and the sharp page
+   shows through it, which made the round 3 fade look muddy.
+   Every animation ends by itself (the whole overlay takes about 9 s); with reduced motion the ring is whole and nothing moves. */
+@font-face { font-family: "Shiji Day Sans"; src: url("https://cdn.prod.website-files.com/67da8139199c44005d0f1427/67da8139199c44005d0f1b9c_ShijiDaySansAeonik-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Shiji Day Sans"; src: url("https://cdn.prod.website-files.com/67da8139199c44005d0f1427/67da8139199c44005d0f1b8f_ShijiDaySansAeonik-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+
+/* --ld-len: how long the arc is (from the top, clockwise); 360deg is the whole cycle */
+@property --ld-len { syntax: "<angle>"; inherits: true; initial-value: 360deg; }
+
+.ld {
+  --ld-navy: #172554; --ld-electric: #0030FF; --ld-blue-1: #1E3A8A; --ld-blue-3: #3B82F6; --ld-ice: #D5ECFF; --ld-yellow: #FFB851;
+  --ld-orange: #FF8056; --ld-purple: #7443A7; --ld-magenta: #8D3791;
+  --ld-size: 104px; --ld-w: 7px; --ld-r: calc(var(--ld-size) / 2 - var(--ld-w) / 2);
+  --ld-ease: cubic-bezier(.22, 1, .36, 1);      /* things arriving: quick start, soft landing */
+  --ld-soft: cubic-bezier(.65, 0, .35, 1);      /* the dissolve: slow in, slow out */
+  position: fixed; inset: 0; z-index: 1700; display: grid; place-items: center; color: #FFFFFF; cursor: progress;
+}
+.ld-veil { position: absolute; inset: 0; background: var(--ld-navy); }
+
+/* The light round the edges (the Shiji loading screens): soft blue at the sides, purple and a little sunset in the corners */
+.ld-glow { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.ld-glow span { position: absolute; width: 64vmax; height: 64vmax; border-radius: 50%; }
+.ld-glow span:nth-child(1) { left: -40vmax; top: 50%; margin-top: -32vmax; background: radial-gradient(closest-side, rgb(0 48 255 / .55), rgb(0 48 255 / 0)); }
+.ld-glow span:nth-child(2) { right: -40vmax; top: 50%; margin-top: -32vmax; background: radial-gradient(closest-side, rgb(59 130 246 / .4), rgb(59 130 246 / 0)); }
+.ld-glow span:nth-child(3) { right: -34vmax; top: -38vmax; background: radial-gradient(closest-side, rgb(116 67 167 / .5), rgb(116 67 167 / 0)); }
+.ld-glow span:nth-child(4) { left: -30vmax; bottom: -40vmax; background: radial-gradient(closest-side, rgb(141 55 145 / .45), rgb(255 128 86 / .08) 70%, rgb(255 128 86 / 0)); }
+
+.ld-center { position: relative; display: flex; flex-direction: column; align-items: center; padding: 0 var(--spacing-3); text-align: center; cursor: default; }
+.ld-stage { position: relative; display: flex; flex-direction: column; align-items: center; }
+
+/* The light behind the cycle (the effect round the centre of the Shiji loading screens) */
+.ld-aura { position: absolute; left: 50%; top: calc(var(--ld-size) / 2); width: 380px; height: 380px; margin: -190px 0 0 -190px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(59 130 246 / .32), rgb(116 67 167 / .14) 55%, rgb(116 67 167 / 0)); pointer-events: none; }
+
+/* The cycle: a faint track, the arc, and the same arc blurred behind it as its glow. The arc is the day and night gradient
+   masked to a ring, cut to --ld-len, with a round dot at each end (each dot shows the gradient's own colour there). */
+.ld-cycle { position: relative; width: var(--ld-size); height: var(--ld-size); }
+.ld-track, .ld-arc, .ld-halo { position: absolute; inset: 0; border-radius: 50%; }
+.ld-track { background: rgb(255 255 255 / .1);
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--ld-w)), #000 calc(100% - var(--ld-w) + .5px)); }
+.ld-arc {
+  background: conic-gradient(var(--ld-ice), var(--ld-yellow) 60deg, var(--ld-orange) 105deg, var(--ld-magenta) 160deg, var(--ld-purple) 205deg,
+    var(--ld-electric) 270deg, var(--ld-blue-3) 320deg, var(--ld-ice) 360deg);
+  mask:
+    radial-gradient(circle calc(var(--ld-w) / 2) at calc(50% + var(--ld-r) * sin(var(--ld-len))) calc(50% - var(--ld-r) * cos(var(--ld-len))), #000 96%, transparent),
+    radial-gradient(circle calc(var(--ld-w) / 2) at 50% calc(var(--ld-w) / 2), #000 96%, transparent),
+    conic-gradient(#000 var(--ld-len), transparent 0),
+    radial-gradient(farthest-side, transparent calc(100% - var(--ld-w)), #000 calc(100% - var(--ld-w) + .5px));
+  mask-composite: add, add, intersect, add;
+}
+.ld-halo { filter: blur(11px); opacity: .8; }
+
+/* The words: two messages in the same place, one after the other (what shows; screen readers hear the status region) */
+.ld-words { display: grid; justify-items: center; margin-top: var(--spacing-5); }
+.ld-words > * { grid-area: 1 / 1; }
+.ld-msg { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-1); }
+.ld-title { margin: 0; font-family: "Shiji Day Sans", "Noto Sans", sans-serif; font-size: 32px; line-height: 40px; font-weight: 500; letter-spacing: -.01em; }
+.ld-sub { margin: 0; color: rgb(255 255 255 / .8); font-size: 16px; line-height: 24px; }
+.ld-msg-welcome { opacity: 0; visibility: hidden; }
+.ld:is([data-state="welcome"], [data-state="leaving"]) .ld-msg-loading { opacity: 0; visibility: hidden; }
+.ld:is([data-state="welcome"], [data-state="leaving"]) .ld-msg-welcome { opacity: 1; visibility: visible; }
+/* Logged in: the navy thins and the dashboard shows through it, blurred */
+.ld[data-state="welcome"] .ld-veil { background-color: rgb(23 37 84 / .84); backdrop-filter: blur(28px); }
+
+/* Today's fallback link, in the writing rules' words */
+.ld-skip { margin: var(--spacing-3) 0 0; color: rgb(255 255 255 / .8); font-size: 14px; line-height: 20px; }
+.ld-skip a { color: #93C5FD; font-weight: 600; text-decoration: none; cursor: pointer; }
+.ld-skip a:hover { text-decoration: underline; }
+.ld-skip a:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; border-radius: 2px; }
+
+/* The logo, one line, at the bottom centre */
+.ld-logo { position: absolute; left: 50%; bottom: var(--spacing-5); width: 168px; height: auto; margin-left: -84px; opacity: .9; }
+
+/* The log in page's side: only the navy and the light fade in (.ld-cover), then the dashboard opens under the same look */
+.ld-cover .ld-veil, .ld-cover .ld-glow { opacity: 0; }
+.ld-cover.ld-in .ld-veil, .ld-cover.ld-in .ld-glow { opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ld-cover .ld-veil { transition: opacity .6s var(--ld-ease); }
+  .ld-cover .ld-glow { transition: opacity .6s var(--ld-ease) .05s; }
+  .ld-cover .ld-glow span { transition: transform 1s var(--ld-ease); transform: scale(.85); }
+  .ld-cover.ld-in .ld-glow span { transform: none; }
+
+  /* Comes in: the cycle and its light, then the link and the logo */
+  .ld[data-state="loading"] .ld-stage { animation: ld-in .8s var(--ld-ease) both; }
+  .ld[data-state="loading"] .ld-aura { animation: ld-aura 1.6s var(--ld-ease) both; }
+  .ld[data-state="loading"] .ld-skip { animation: ld-fade .6s ease 1.2s both; }
+  .ld[data-state="loading"] .ld-logo { animation: ld-fade .8s ease .3s both; }
+  /* Spins: the arc runs round three times, long then short, and closes into the whole cycle as it slows down */
+  .ld[data-state="loading"] .ld-cycle { animation: ld-spin 3s cubic-bezier(.45, .05, .2, 1) .2s both; }
+  .ld[data-state="loading"] .ld-arc { animation: ld-length 3s .2s both; }
+  /* Logged in: the glow and the light open once, the ring beats, the words change. The same rules hold while it clears, so
+     nothing snaps back when the words start to fade. */
+  .ld:is([data-state="welcome"], [data-state="leaving"]) .ld-halo { animation: ld-bloom 1.4s var(--ld-ease) both; }
+  .ld:is([data-state="welcome"], [data-state="leaving"]) .ld-aura { animation: ld-swell 1.6s var(--ld-ease) both; }
+  .ld:is([data-state="welcome"], [data-state="leaving"]) .ld-cycle { animation: ld-beat .8s var(--ld-ease) both; }
+  .ld-msg { transition: opacity .5s var(--ld-ease), transform .7s var(--ld-ease), visibility 0s linear .5s; }
+  .ld-msg-welcome { transform: translateY(10px); }
+  .ld:is([data-state="welcome"], [data-state="leaving"]) .ld-msg-loading { transform: translateY(-8px); }
+  .ld:is([data-state="welcome"], [data-state="leaving"]) .ld-msg-welcome { transform: none; transition: opacity .6s var(--ld-ease) .15s, transform .8s var(--ld-ease) .15s, visibility 0s; }
+  /* The dashboard shows through, blurred, while the welcome stays (the overlay only: the cover on the log in page keeps its
+     quick fade, so it is whole when the page changes) */
+  .ld[data-state] .ld-veil { transition: background-color 1.2s var(--ld-soft), backdrop-filter 1.2s var(--ld-soft); }
+  /* Clears, in two steps with no zoom: the words, the cycle, the logo and the edge light fade; then the navy and its blur
+     dissolve together, so the dashboard comes into focus */
+  .ld[data-state="leaving"] :is(.ld-center, .ld-logo) { opacity: 0; transition: opacity .7s var(--ld-soft); }
+  .ld[data-state="leaving"] .ld-glow { opacity: 0; transition: opacity 1s var(--ld-soft); }
+  .ld[data-state="leaving"] .ld-veil { background-color: rgb(23 37 84 / 0); backdrop-filter: blur(0); transition: background-color 1.8s var(--ld-soft) .3s, backdrop-filter 1.8s var(--ld-soft) .3s; }
+}
+@keyframes ld-in { from { opacity: 0; transform: translateY(14px) scale(.97); } }
+@keyframes ld-fade { from { opacity: 0; } }
+@keyframes ld-aura { from { opacity: 0; transform: scale(.6); } }
+@keyframes ld-swell { 0% { opacity: 1; transform: scale(1); } 40% { opacity: 1; transform: scale(1.18); } 100% { opacity: .9; transform: scale(1.06); } }
+@keyframes ld-spin { from { transform: rotate(0); } to { transform: rotate(1080deg); } }
+@keyframes ld-length {
+  0% { --ld-len: 16deg; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  38% { --ld-len: 250deg; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  66% { --ld-len: 70deg; animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
+  100% { --ld-len: 360deg; }
+}
+@keyframes ld-bloom { 0% { opacity: .8; transform: scale(1); } 35% { opacity: 1; transform: scale(1.3); } 100% { opacity: .8; transform: scale(1.08); } }
+@keyframes ld-beat { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
+
+@media (max-width: 480px) {
+  .ld { --ld-size: 88px; --ld-w: 6px; }
+  .ld-aura { width: 300px; height: 300px; margin: -150px 0 0 -150px; }
+  .ld-title { font-size: 26px; line-height: 34px; }
+  .ld-logo { width: 148px; margin-left: -74px; bottom: var(--spacing-4); }
+}
+/* Short screens (a phone on its side): no room for the logo under the words. It is decoration; "Logging you in…" names the
+   product in its second line. */
+@media (max-height: 560px) {
+  .ld-logo { display: none; }
+}

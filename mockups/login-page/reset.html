@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" data-rp-version="v2" data-rp-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reset your password · Reviewpro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="shared.css" />
+  <link rel="stylesheet" href="rp-icons.css" />
+  <link rel="stylesheet" href="theme-v2.css" />
+  <link rel="stylesheet" href="login-tokens.css" />
+  <link rel="stylesheet" href="login.css" />
+  <link rel="stylesheet" href="loading.css" />
+  <style>
+    /* Page layout only. Redesign concept (one look, always the Shiji navy), step 5: the new password. The product opens this page
+       from the link in the reset email; in this mockup Send again on step 4 opens it. Today's page (a card with the rules beside the
+       fields) becomes the same form as the other steps: the requirements sit under the new password, in two columns, and tick as
+       the user types. */
+    html[data-rp-version="v2"], html[data-rp-version="v2"] body { margin: 0; background: var(--brand-drpp100); }
+  </style>
+</head>
+<body>
+  <div class="lg">
+    <div class="lg-stage">
+      <main class="lg-panel" id="main-content">
+        <div class="lg-form-wrap">
+          <form class="lg-form" novalidate aria-labelledby="lgTitle">
+            <div class="lg-head">
+              <h1 id="lgTitle">Reset Your Password</h1>
+              <p class="lg-lead">Choose a new password for <strong data-lg-email>gregor.samsa@coastalhotels.com</strong></p>
+            </div>
+            <input type="email" name="username" autocomplete="username" data-lg-username hidden />
+            <div class="lg-new-password">
+              <div class="rp-text-field rp-text-field-full-width">
+                <label class="rp-field-label" for="newPassword">New password</label>
+                <div class="rp-field-box">
+                  <input class="rp-field-input" id="newPassword" name="new-password" type="password" autocomplete="new-password" passwordrules="minlength: 8; required: upper; required: lower; required: digit; required: special;" aria-describedby="newPasswordHelp newPasswordRules" autofocus />
+                  <button type="button" class="rp-icon-button rp-icon-button-size-small" data-lg-eye aria-label="Show new password" aria-pressed="false"><span class="rp-icon rp-icon-eye"></span></button>
+                </div>
+                <span class="rp-field-helper" id="newPasswordHelp" hidden></span>
+              </div>
+              <div class="rp-progress-bar rp-progress-bar-size-small lg-strength" data-level="">
+                <div class="rp-progress-bar-label"><span>Strength</span><span data-lg-level aria-live="polite"></span></div>
+                <div class="rp-progress-bar-track" aria-hidden="true"><div class="rp-progress-bar-value" style="width: 0%"></div></div>
+              </div>
+              <ul class="lg-rules" id="newPasswordRules" aria-label="Password requirements">
+                <li data-lg-rule="length"><span class="rp-icon rp-icon-radiobutton-off" aria-hidden="true"></span>At least 8 characters<span class="rp-visually-hidden">, not yet</span></li>
+                <li data-lg-rule="upper"><span class="rp-icon rp-icon-radiobutton-off" aria-hidden="true"></span>An uppercase letter (A–Z)<span class="rp-visually-hidden">, not yet</span></li>
+                <li data-lg-rule="lower"><span class="rp-icon rp-icon-radiobutton-off" aria-hidden="true"></span>A lowercase letter (a–z)<span class="rp-visually-hidden">, not yet</span></li>
+                <li data-lg-rule="number"><span class="rp-icon rp-icon-radiobutton-off" aria-hidden="true"></span>A number (0–9)<span class="rp-visually-hidden">, not yet</span></li>
+                <li data-lg-rule="special"><span class="rp-icon rp-icon-radiobutton-off" aria-hidden="true"></span>A symbol, like ! or #<span class="rp-visually-hidden">, not yet</span></li>
+              </ul>
+            </div>
+            <div class="rp-text-field rp-text-field-full-width">
+              <label class="rp-field-label" for="confirmPassword">Confirm new password</label>
+              <div class="rp-field-box">
+                <input class="rp-field-input" id="confirmPassword" name="confirm-password" type="password" autocomplete="new-password" aria-describedby="confirmPasswordHelp" />
+                <button type="button" class="rp-icon-button rp-icon-button-size-small" data-lg-eye aria-label="Show password confirmation" aria-pressed="false"><span class="rp-icon rp-icon-eye"></span></button>
+              </div>
+              <span class="rp-field-helper" id="confirmPasswordHelp" hidden></span>
+            </div>
+            <div class="lg-actions">
+              <button type="submit" class="rp-main-button rp-main-button-full-width">Save password</button>
+              <a class="rp-link" href="password.html" data-lg-email-link>Back to log in</a>
+            </div>
+          </form>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="shared.js"></script>
+  <script src="motion-v2.js"></script>
+  <script src="loading.js"></script>
+  <script src="login.js"></script>
+  <script>lg('reset');</script>
+</body>
+</html>

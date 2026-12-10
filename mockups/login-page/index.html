@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-rp-version="v2" data-rp-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,37 +9,45 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="shared.css" />
   <link rel="stylesheet" href="rp-icons.css" />
+  <link rel="stylesheet" href="theme-v2.css" />
+  <link rel="stylesheet" href="login-tokens.css" />
   <link rel="stylesheet" href="login.css" />
+  <link rel="stylesheet" href="loading.css" />
   <style>
-    /* Page layout only. Redesign concept, step 1 of the log in: the email. The page around the form is login.css and login.js. */
-    html, body { margin: 0; }
+    /* Page layout only. Redesign concept (one look, always the Shiji navy), step 1 of the log in: the email. The frame, the carousel and the footer are login.css and login.js. */
+    html[data-rp-version="v2"], html[data-rp-version="v2"] body { margin: 0; background: var(--brand-drpp100); }
   </style>
-  <link rel="alternate" data-rp-version="v2" href="index-v2.html" title="Modernised">
 </head>
 <body>
   <div class="lg">
-    <main class="lg-panel" id="main-content">
-      <div class="lg-form-wrap">
-        <form class="lg-form" novalidate aria-labelledby="lgTitle">
-          <h1 id="lgTitle">Log In to Reviewpro</h1>
-          <p class="lg-lead">Enter the email of your Reviewpro account.</p>
-          <div class="rp-text-field rp-text-field-full-width">
-            <label class="rp-field-label" for="email">Email</label>
-            <div class="rp-field-box"><input class="rp-field-input" id="email" name="email" type="email" autocomplete="username" placeholder="name@hotel.com" aria-describedby="emailHelp" /></div>
-            <span class="rp-field-helper" id="emailHelp" hidden></span>
-          </div>
-          <div class="lg-status" role="status" hidden>
-            <span class="rp-icon rp-icon-security-checked"></span>
-            <p>Your company logs in with its own sign-in. We’re taking you there.</p>
-          </div>
-          <div class="lg-actions">
-            <button type="submit" class="rp-main-button rp-main-button-full-width">Next</button>
-          </div>
-        </form>
-      </div>
-    </main>
+    <div class="lg-stage">
+      <main class="lg-panel" id="main-content">
+        <div class="lg-form-wrap">
+          <form class="lg-form" novalidate aria-labelledby="lgTitle">
+            <div class="lg-head">
+              <h1 id="lgTitle">Log In to Reviewpro</h1>
+              <p class="lg-lead">Enter the email of your Reviewpro account</p>
+            </div>
+            <div class="rp-text-field rp-text-field-full-width">
+              <label class="rp-field-label" for="email">Email</label>
+              <div class="rp-field-box"><input class="rp-field-input" id="email" name="email" type="email" autocomplete="username" placeholder="name@hotel.com" aria-describedby="emailHelp" /></div>
+              <span class="rp-field-helper" id="emailHelp" hidden></span>
+            </div>
+            <div class="lg-status" role="status" hidden>
+              <span class="rp-icon rp-icon-security-checked"></span>
+              <p>Your company uses its own login page. Taking you there.</p>
+            </div>
+            <div class="lg-actions">
+              <button type="submit" class="rp-main-button rp-main-button-full-width">Next</button>
+            </div>
+          </form>
+        </div>
+      </main>
+    </div>
   </div>
   <script src="shared.js"></script>
+  <script src="motion-v2.js"></script>
+  <script src="loading.js"></script>
   <script src="login.js"></script>
   <script>lg('email');</script>
 </body>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-rp-version="v2" data-rp-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,31 +9,38 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="shared.css" />
   <link rel="stylesheet" href="rp-icons.css" />
+  <link rel="stylesheet" href="theme-v2.css" />
+  <link rel="stylesheet" href="login-tokens.css" />
   <link rel="stylesheet" href="login.css" />
+  <link rel="stylesheet" href="loading.css" />
   <style>
-    /* Page layout only. Redesign concept, step 4: the reset link is sent. */
-    html, body { margin: 0; }
+    /* Page layout only. Redesign concept (one look, always the Shiji navy), step 4: the reset link is sent. In this mockup Send again opens step 5 (reset.html), as the link in the email would. */
+    html[data-rp-version="v2"], html[data-rp-version="v2"] body { margin: 0; background: var(--brand-drpp100); }
   </style>
-  <link rel="alternate" data-rp-version="v2" href="sent-v2.html" title="Modernised">
 </head>
 <body>
   <div class="lg">
-    <main class="lg-panel" id="main-content">
-      <div class="lg-form-wrap">
-        <div class="lg-form" role="region" aria-labelledby="lgTitle">
-          <h1 id="lgTitle">Check Your Email</h1>
-          <p class="lg-lead">We’ve sent a link to set a new password to <strong data-lg-email>gregor.samsa@coastalhotels.com</strong>. It can take a few minutes to arrive.</p>
-          <p class="lg-lead">No email? Check your spam folder, or send it again.</p>
-          <div class="lg-actions">
-            <a class="rp-main-button rp-main-button-full-width" href="password.html" data-lg-email-link>Back to log in</a>
-            <button type="button" class="rp-default-button rp-default-button-full-width" id="lgResend">Send again</button>
+    <div class="lg-stage">
+      <main class="lg-panel" id="main-content">
+        <div class="lg-form-wrap">
+          <div class="lg-form" role="region" aria-labelledby="lgTitle">
+            <div class="lg-head">
+              <h1 id="lgTitle">Check Your Email</h1>
+              <p class="lg-lead">We’ve sent a reset link to <strong data-lg-email>gregor.samsa@coastalhotels.com</strong>. It can take a few minutes to arrive.</p>
+            </div>
+            <p class="lg-lead">No email? Check your spam folder, or send it again.</p>
+            <div class="lg-actions">
+              <a class="rp-main-button rp-main-button-full-width" href="password.html" data-lg-email-link>Back to log in</a>
+              <button type="button" class="rp-default-button rp-default-button-full-width" id="lgResend">Send again</button>
+            </div>
           </div>
-          <p class="lg-note">Questions? Email <a class="rp-link" href="mailto:reviewpro.accountmanagement@shijigroup.com">reviewpro.accountmanagement@shijigroup.com</a></p>
         </div>
-      </div>
-    </main>
+      </main>
+    </div>
   </div>
   <script src="shared.js"></script>
+  <script src="motion-v2.js"></script>
+  <script src="loading.js"></script>
   <script src="login.js"></script>
   <script>lg('sent');</script>
 </body>
